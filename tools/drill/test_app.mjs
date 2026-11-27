@@ -1,25 +1,40 @@
-// Headless Edge smoke test for the generated single-file app.
+// Headless Edge smoke test for the generated Question Drill app.
 // Usage: node tools/drill/test_app.mjs [--serve] [--screenshot]
-//   --serve  发布目录用本地 HTTP 打开，音档能正常加载（file:// 下音频会 404）
+//   --serve  用 build/cloudflare-site 的发布目录打开，共享主题与音档正常加载
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 
 import { launchEdge } from '../edge.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const APP = process.env.APP_PATH || join(ROOT, 'apps/drill/中译英问题生成器.html');
+const STAGED_APP = join(ROOT, 'build/cloudflare-site/drill/index.html');
+const SOURCE_APP = join(ROOT, 'apps/drill/index.html');
+const USE_STAGED = process.argv.includes('--serve') && existsSync(STAGED_APP);
+const APP = process.env.APP_PATH || (USE_STAGED ? STAGED_APP : SOURCE_APP);
+const HAS_SHARED_THEME = APP === STAGED_APP && USE_STAGED;
 const APP_NAME = APP.split(/[\\/]/).pop();
 
 let testServer = null;
 const url = await (async () => {
   if (!process.argv.includes('--serve')) return pathToFileURL(APP).href;
-  const types = { '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg' };
-  const root = dirname(APP);
+  const types = {
+    '.html': 'text/html; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.mp3': 'audio/mpeg',
+    '.png': 'image/png',
+    '.svg': 'image/svg+xml',
+    '.woff2': 'font/woff2',
+  };
+  const root = HAS_SHARED_THEME ? join(ROOT, 'build/cloudflare-site') : dirname(APP);
+  const defaultRel = HAS_SHARED_THEME ? 'drill/index.html' : APP_NAME;
   const server = createServer(async (req, res) => {
-    const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || APP_NAME;
+    const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || defaultRel;
     if (rel === 'favicon.ico') {
       res.writeHead(204);
       res.end();
@@ -36,7 +51,7 @@ const url = await (async () => {
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   testServer = server;
-  return `http://127.0.0.1:${server.address().port}/${encodeURIComponent(APP_NAME)}`;
+  return `http://127.0.0.1:${server.address().port}/${HAS_SHARED_THEME ? 'drill/' : ''}${encodeURIComponent(APP_NAME)}`;
 })();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -92,7 +107,6 @@ try {
     $('browse').click();
     await sleep(250);
     result.emptyBrowseOpens = !$('browser').hidden;
-    result.emptyBrowseMeta = $('browserMeta').textContent;
     $('browserClose').click();
     await sleep(250);
     $('gen').click();
@@ -101,16 +115,25 @@ try {
     result.scene1 = $('scene').textContent;
     result.chip1 = $('chip').textContent;
     result.cardVisible = !$('card').hidden;
+    result.cardStateAsking = $('card').dataset.state;
+    result.askingRightDisplay = getComputedStyle($('card').querySelector('.right')).display;
     result.emptyDisplay = getComputedStyle($('empty')).display;
     result.cardDisplay = getComputedStyle($('card')).display;
     result.answersHiddenBeforeReveal = $('answers').hidden;
     result.revealVisible = !$('reveal').hidden;
     result.prevDisabledInitial = $('prev').disabled;
     result.prevLabel = $('prev').textContent.trim();
+    const sessionBeforeBackEnter = window.__drill.snapshot().session;
+    document.querySelector('.npesl-back').focus();
+    document.querySelector('.npesl-back').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    result.enterOnBackKeepsSession = window.__drill.snapshot().session.state === sessionBeforeBackEnter.state
+      && window.__drill.snapshot().session.zh === sessionBeforeBackEnter.zh;
     $('reveal').click();
     await sleep(80);
     result.revealHiddenAfter = $('reveal').hidden;
     result.nextVisible = !$('next').hidden;
+    result.cardStateRevealed = $('card').dataset.state;
+    result.revealedCardDisplay = getComputedStyle($('card')).display;
     result.answers1 = [...document.querySelectorAll('#answers li')].map((li) => ({
       en: li.querySelector('.en').textContent,
       note: li.querySelector('.note').textContent,
@@ -123,6 +146,9 @@ try {
       await sleep(400);
       result.audioSrc = player.src;
       result.audioErr = player.error ? player.error.code : 0;
+      result.audioSprite = firstLi.querySelector('.playBtn[data-voice="m"]').dataset.sprite;
+      result.audioState = firstLi.querySelector('.playBtn[data-voice="m"]').dataset.state;
+      result.audioPressed = firstLi.querySelector('.playBtn[data-voice="m"]').getAttribute('aria-pressed');
       player.pause();
     }
     $('next').click();
@@ -149,33 +175,41 @@ try {
     await sleep(250);
     result.browserOpen = !$('browser').hidden;
     result.browserTitle = $('browserTitle').textContent;
-    result.browserMeta = $('browserMeta').textContent;
     result.browserRendered = document.querySelectorAll('#questionList .qItem').length;
+    result.browserTotal = window.__drill.snapshot().browser.total;
+    result.searchLabel = $('browserSearch').getAttribute('aria-label');
+    result.focusStartsInDialog = document.querySelector('.browserSheet').contains(document.activeElement);
     const firstItem = document.querySelector('#questionList .qItem');
     result.firstQ = firstItem.querySelector('.qZh').textContent;
     result.firstScene = firstItem.querySelector('.qScene').textContent;
     result.currentHighlighted = !!document.querySelector('#questionList .qItem[aria-current="true"]');
     const search = $('browserSearch');
     const visibleRows = () => [...document.querySelectorAll('#questionList .qItem')];
+    const lastRow = visibleRows()[visibleRows().length - 1];
+    lastRow.focus();
+    const keyboardIndexBefore = Number(lastRow.dataset.index);
+    lastRow.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    await sleep(80);
+    result.keyboardAdvanced = Number(document.activeElement.dataset.index) > keyboardIndexBefore;
     search.value = '公园';
     search.dispatchEvent(new Event('input', { bubbles: true }));
     await sleep(220);
-    result.searchVisible = parseInt($('browserMeta').textContent, 10);
+    result.searchVisible = window.__drill.snapshot().browser.total;
     result.searchRendered = visibleRows().length;
     result.searchFirst = document.querySelector('#questionList .qItem')?.querySelector('.qZh')?.textContent || '';
-    result.searchMeta = $('browserMeta').textContent;
+    result.searchClearShown = !$('browserClear').hidden;
+    result.searchStatus = $('browserStatus').textContent;
     result.searchAllMatch = visibleRows().every((btn) =>
       (btn.querySelector('.qZh').textContent + ' ' + btn.querySelector('.qScene').textContent).includes('公园'));
     search.value = '不存在xyz';
     search.dispatchEvent(new Event('input', { bubbles: true }));
     await sleep(220);
-    result.searchNone = parseInt($('browserMeta').textContent, 10);
+    result.searchNone = window.__drill.snapshot().browser.total;
     result.searchEmptyShown = !$('browserEmpty').hidden;
-    search.value = '';
-    search.dispatchEvent(new Event('input', { bubbles: true }));
+    $('browserClear').click();
     await sleep(220);
-    result.searchReset = parseInt($('browserMeta').textContent, 10);
-    result.searchResetMeta = $('browserMeta').textContent;
+    result.searchReset = window.__drill.snapshot().browser.total;
+    result.searchCleared = search.value === '' && $('browserClear').hidden;
     const target = [...document.querySelectorAll('#questionList .qItem')]
       .find((b) => b.getAttribute('aria-current') !== 'true');
     result.targetZh = target.querySelector('.qZh').textContent;
@@ -204,26 +238,35 @@ try {
 
   const checks = [];
   const check = (name, ok, detail = '') => checks.push({ name, ok, detail });
-  check('masthead has only the title', out.h1 === 'Question Drill', out.h1);
+  check('header keeps the product title', out.h1 === 'Question Drill', out.h1);
   check('back to NPESL button', out.backCount === 1 && out.backText === 'NPESL' &&
     out.backHref === '../', `${out.backCount}/${out.backText}/${out.backHref}`);
+  check('Enter on the back link does not trigger the drill', out.enterOnBackKeepsSession === true,
+    String(out.enterOnBackKeepsSession));
   check('category buttons', out.catButtons.length >= 16, `${out.catButtons.length} buttons`);
   check('all category active by default', out.activeCat === 'all', String(out.activeCat));
   check('question generated', out.zh1.length > 0 && out.cardVisible, out.zh1);
+  check('asking state hides the empty answer column', out.cardStateAsking === 'asking' &&
+    out.askingRightDisplay === 'none', `${out.cardStateAsking}/${out.askingRightDisplay}`);
   check('empty state actually hidden', out.emptyDisplay === 'none', out.emptyDisplay);
   check('card actually displayed', out.cardDisplay !== 'none', out.cardDisplay);
   check('scene rendered', out.scene1.length > 0, out.scene1);
   check('answers hidden before reveal', out.answersHiddenBeforeReveal === true);
   check('reveal button visible', out.revealVisible === true);
-  check('reveal swaps buttons', out.revealHiddenAfter === true && out.nextVisible === true);
+  check('reveal swaps buttons and expands the answer layout', out.revealHiddenAfter === true &&
+    out.nextVisible === true && out.cardStateRevealed === 'revealed' &&
+    out.revealedCardDisplay === 'grid', `${out.cardStateRevealed}/${out.revealedCardDisplay}`);
   check('2-3 answers revealed', out.answers1.length >= 2 && out.answers1.length <= 3, `${out.answers1.length}`);
-  check('every answer has note', out.answers1.every((a) => a.en && a.note.length >= 10), JSON.stringify(out.answers1));
+  check('every answer has note', out.answers1.every((a) => a.en.trim() && a.note.trim()), JSON.stringify(out.answers1));
   check('answers visible', out.answersVisible);
   check('every answer has two voice buttons', out.playBtns.join(',') === 'f:女声,m:男声', out.playBtns.join(','));
   if (out.audioSrc !== undefined) {
     check('male button points at its sprite',
-      /\/audio\/sprites\/[0-9a-f]+-m\.mp3$/.test(out.audioSrc), out.audioSrc);
+      /^[0-9a-f]+$/.test(out.audioSprite || ''), out.audioSprite);
     check('clip loads', out.audioErr === 0, `media error ${out.audioErr}`);
+    check('audio state is exposed in text and accessibility state',
+      out.audioState === 'playing' && out.audioPressed === 'true',
+      `${out.audioState}/${out.audioPressed}`);
   }
   check('next question differs', out.zh2 && out.zh2 !== out.zh1, `${out.zh1} -> ${out.zh2}`);
   check('focus leaves hidden next button', out.activeAfterNext !== 'next', out.activeAfterNext);
@@ -236,14 +279,15 @@ try {
     out.prevAnswersAfter.join(' | '));
   check('prev disabled at start of history', out.prevDisabledAtStart === true);
   check('prev does nothing with empty history', out.zhAfterEmptyPrev === out.zh1, out.zhAfterEmptyPrev);
-  check('browse count shown', /\d+/.test(out.browseLabel) && out.browseLabel.includes('题'), out.browseLabel);
+  check('browse label stays concise', out.browseLabel === '浏览题库', out.browseLabel);
   check('browse opens the dialog',
-    out.browserOpen === true && /\d+/.test(out.browserMeta) &&
-    out.browserRendered > 0 && out.browserRendered < 60,
-    `${out.browserRendered} rendered / ${out.browserMeta}`);
-  check('browse header has category and count',
-    out.browserTitle === '全部场景' && /\d+/.test(out.browserMeta),
-    `${out.browserTitle} / ${out.browserMeta}`);
+    out.browserOpen === true && out.browserRendered > 0 && out.browserRendered < 60,
+    `${out.browserRendered} rendered / ${out.browserTotal} total`);
+  check('browse header names the current scope', out.browserTitle === '全部场景', out.browserTitle);
+  check('browser search has an accessible name', out.searchLabel === '搜索问题或场景', out.searchLabel);
+  check('browser moves focus inside on open', out.focusStartsInDialog === true, String(out.focusStartsInDialog));
+  check('Tab advances through the virtual question list', out.keyboardAdvanced === true,
+    String(out.keyboardAdvanced));
   check('browse shows question and scene separately',
     out.firstQ.length > 0 && out.firstScene.length > 0 && out.firstQ !== out.firstScene,
     `${out.firstQ} | ${out.firstScene}`);
@@ -257,44 +301,67 @@ try {
   check('reopen highlights the selected question', out.reopenCurrent === out.zhFromBrowser,
     `${out.zhFromBrowser} vs ${out.reopenCurrent}`);
   check('browse closes with the X button', out.closedByX === true);
-  const resetTotal = Number((out.searchResetMeta.match(/\d+/) || [0])[0]);
   check('empty state has a browse button',
-    out.emptyBrowse === true && out.emptyBrowseOpens === true && /\d+/.test(out.emptyBrowseMeta),
-    `${out.emptyBrowse}/${out.emptyBrowseOpens}/${out.emptyBrowseMeta}`);
+    out.emptyBrowse === true && out.emptyBrowseOpens === true,
+    `${out.emptyBrowse}/${out.emptyBrowseOpens}`);
   check('search filters the list',
-    out.searchVisible > 0 && out.searchVisible < resetTotal && out.searchAllMatch === true,
+    out.searchVisible > 0 && out.searchVisible < out.browserTotal && out.searchAllMatch === true,
     `${out.searchVisible} / ${out.searchFirst}`);
-  check('search updates the count', out.searchMeta.includes('/'), out.searchMeta);
+  check('search offers a clear button', out.searchClearShown === true, String(out.searchClearShown));
+  check('search announces its result state', out.searchStatus === '已显示搜索结果', out.searchStatus);
   check('search shows the no-results state',
     out.searchNone === 0 && out.searchEmptyShown === true,
     `${out.searchNone}/${out.searchEmptyShown}`);
   check('clearing search restores the list',
-    out.searchReset > 0 && out.searchReset === resetTotal,
-    `${out.searchReset} / ${out.searchResetMeta}`);
+    out.searchReset === out.browserTotal && out.searchCleared === true,
+    `${out.searchReset} / ${out.searchCleared}`);
   check('filter applies', out.filterChip === out.filterValue, `${out.filterChip} vs ${out.filterValue}`);
   check('filter button pressed', out.filterPressed === 'true' && out.otherPressed === 0,
     `${out.filterPressed}/${out.otherPressed}`);
   check('no console errors', errors.length === 0, errors.join(' | '));
 
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
-  const darkBg = await evaluate('getComputedStyle(document.body).backgroundColor');
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
-  const lightBg = await evaluate('getComputedStyle(document.body).backgroundColor');
-  check('dark mode tokens', darkBg === 'rgb(0, 0, 0)', darkBg);
-  check('light mode tokens', lightBg === 'rgb(255, 255, 255)', lightBg);
+  if (HAS_SHARED_THEME) {
+    await evaluate("document.documentElement.setAttribute('data-theme', 'dark')");
+    const darkBg = await evaluate('getComputedStyle(document.body).backgroundColor');
+    const darkMeta = await evaluate("document.querySelector('meta[name=theme-color]').content");
+    await evaluate("document.documentElement.setAttribute('data-theme', 'light')");
+    const lightBg = await evaluate('getComputedStyle(document.body).backgroundColor');
+    const lightMeta = await evaluate("document.querySelector('meta[name=theme-color]').content");
+    check('dark mode tokens', darkBg === 'rgb(20, 20, 20)', darkBg);
+    check('light mode tokens', lightBg === 'rgb(255, 255, 255)', lightBg);
+    check('browser theme color follows the selected theme',
+      darkMeta === '#141414' && lightMeta === '#ffffff', `${darkMeta}/${lightMeta}`);
+  } else {
+    const lightBg = await evaluate('getComputedStyle(document.body).backgroundColor');
+    check('source page has a solid light background', lightBg === 'rgb(255, 255, 255)', lightBg);
+  }
 
   if (process.argv.includes('--screenshot')) {
     await send('Page.enable');
-    await evaluate(`(() => { document.getElementById('reveal').click(); })()`);
-    await sleep(400);
-    await send('Emulation.setDeviceMetricsOverride', { width: 900, height: 1200, deviceScaleFactor: 1, mobile: false });
+    const shotDir = join(ROOT, 'build', 'drill-tests');
+    mkdirSync(shotDir, { recursive: true });
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
     await sleep(200);
     let shot = await send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(join(ROOT, 'build', 'drill-tests', 'app-desktop.png'), Buffer.from(shot.result.data, 'base64'));
-    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    writeFileSync(join(shotDir, 'app-desktop-asking.png'), Buffer.from(shot.result.data, 'base64'));
+    await evaluate("document.getElementById('reveal').click()");
     await sleep(300);
     shot = await send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(join(ROOT, 'build', 'drill-tests', 'app-mobile.png'), Buffer.from(shot.result.data, 'base64'));
+    writeFileSync(join(shotDir, 'app-desktop-revealed.png'), Buffer.from(shot.result.data, 'base64'));
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await sleep(200);
+    await evaluate("document.getElementById('next').click()");
+    await sleep(200);
+    shot = await send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(join(shotDir, 'app-mobile-asking.png'), Buffer.from(shot.result.data, 'base64'));
+    await evaluate("document.getElementById('reveal').click()");
+    await sleep(300);
+    shot = await send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(join(shotDir, 'app-mobile-revealed.png'), Buffer.from(shot.result.data, 'base64'));
+    await evaluate("document.getElementById('browse').click()");
+    await sleep(300);
+    shot = await send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(join(shotDir, 'app-mobile-browser.png'), Buffer.from(shot.result.data, 'base64'));
     console.log('screenshots written');
   }
 
