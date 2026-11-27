@@ -17,35 +17,18 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <style>
   :root {
-    --bg: #ffffff;
-    --fg: #1d1d1f;
-    --muted: #6e6e73;
-    --rule: #e5e5ea;
-    --surface: #f5f5f7;
-    --surface-strong: #e8e8ed;
-    --blue: #0071e3;
-    --blue-hover: #0077ed;
-    --blue-tint: #e8f2ff;
-    --on-blue: #ffffff;
-    --radius: 24px;
-    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
-      "Segoe UI Variable", "Segoe UI", "PingFang SC", "Hiragino Sans GB",
-      "Microsoft YaHei", sans-serif;
-    color-scheme: light dark;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #000000;
-      --fg: #f5f5f7;
-      --muted: #98989d;
-      --rule: #38383a;
-      --surface: #1c1c1e;
-      --surface-strong: #2c2c2e;
-      --blue: #2997ff;
-      --blue-hover: #40a9ff;
-      --blue-tint: #102a43;
-      --on-blue: #ffffff;
-    }
+    --bg: var(--background, #ffffff);
+    --fg: var(--foreground, #262626);
+    --muted: var(--muted-foreground, #6e6e73);
+    --rule: var(--border, #e5e5ea);
+    --surface: var(--card, #f5f5f7);
+    --surface-strong: var(--muted-surface, #e8e8ed);
+    --blue: var(--primary, #262626);
+    --blue-hover: color-mix(in srgb, var(--blue) 88%, var(--fg));
+    --blue-tint: var(--accent-surface, #efefef);
+    --on-blue: var(--primary-foreground, #ffffff);
+    --radius: var(--radius-card, 16px);
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -53,7 +36,8 @@
   body {
     background: var(--bg);
     color: var(--fg);
-    font-family: var(--font);
+    font-family: var(--font, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      "PingFang SC", "Microsoft YaHei", sans-serif);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -73,7 +57,7 @@
     margin: 0 0 14px;
     padding: 7px 13px;
     border: 1px solid var(--rule);
-    border-radius: 999px;
+    border-radius: 10px;
     background: var(--surface);
     color: var(--fg);
     font-size: 13px;
@@ -112,7 +96,8 @@
     font-size: 12px;
     font-weight: 600;
     padding: 6px 10px;
-    border-radius: 999px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
   .browseBtn:hover { background: var(--blue-tint); }
@@ -133,8 +118,9 @@
     display: flex;
     flex-direction: column;
     background: var(--surface);
-    border-radius: var(--radius-card, 24px);
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    box-shadow: var(--shadow-popover, 0 24px 80px rgba(0, 0, 0, 0.28));
     overflow: hidden;
     animation: sheetIn 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
@@ -161,7 +147,8 @@
     place-items: center;
     background: var(--surface-strong);
     color: var(--fg);
-    border-radius: 999px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
   .browserClose:hover { background: var(--blue-tint); color: var(--blue); }
@@ -172,7 +159,8 @@
     align-items: center;
     gap: 8px;
     background: var(--surface-strong);
-    border-radius: 999px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
     padding: 9px 14px;
   }
   .searchField svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
@@ -222,7 +210,7 @@
     background: transparent;
     color: var(--fg);
     padding: 0 12px;
-    border-radius: var(--radius-control, 12px);
+    border-radius: 10px;
     transition: background-color 0.15s ease;
   }
   .qItem:hover { background: var(--surface-strong); }
@@ -267,12 +255,15 @@
     font-size: 13px;
     font-weight: 500;
     padding: 7px 12px;
-    border-radius: 999px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    box-shadow: var(--shadow-control, none);
     transition: background-color 0.15s ease, color 0.15s ease;
   }
   .catBtn:hover { background: var(--surface-strong); }
   .catBtn[aria-pressed="true"] {
     background: var(--blue);
+    border-color: var(--blue);
     color: var(--on-blue);
   }
   .catBtn[aria-pressed="true"]:hover { background: var(--blue-hover); }
@@ -285,7 +276,9 @@
   .stage { position: relative; margin-top: clamp(10px, 1.8vh, 22px); }
   .empty, .card {
     background: var(--surface);
+    border: 1px solid var(--rule);
     border-radius: var(--radius);
+    box-shadow: var(--shadow-card, none);
     padding: clamp(28px, 5vw, 44px);
   }
   .empty {
@@ -312,7 +305,7 @@
     color: var(--blue);
     background: var(--blue-tint);
     padding: 4px 11px;
-    border-radius: 999px;
+    border-radius: 6px;
     letter-spacing: 0.02em;
   }
   .scene {
@@ -348,7 +341,8 @@
     font-size: 16px;
     font-weight: 600;
     padding: 13px 26px;
-    border-radius: 999px;
+    border-radius: 10px;
+    box-shadow: var(--shadow-primary, none);
     letter-spacing: -0.01em;
     transition: background-color 0.15s ease, transform 0.1s ease;
   }
@@ -360,7 +354,8 @@
     font-size: 16px;
     font-weight: 500;
     padding: 13px 18px;
-    border-radius: 999px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
     transition: background-color 0.15s ease;
   }
   .ghost:hover { background: var(--blue-tint); }
@@ -429,13 +424,14 @@
     font-weight: 600;
     line-height: 1;
     padding: 8px 11px;
-    border-radius: 999px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
     transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
   }
   .playBtn svg { width: 15px; height: 15px; flex: none; }
   .playBtn:hover { background: var(--blue-tint); color: var(--blue); }
   .playBtn:active { transform: scale(0.96); }
-  .playBtn.is-playing { background: var(--blue); color: var(--on-blue); }
+  .playBtn.is-playing { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
   .note {
     margin: 7px 0 0;
     padding-left: 10px;
@@ -459,7 +455,7 @@
     font-size: 12px;
     border: 1px solid var(--rule);
     border-bottom-width: 2px;
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 2px 6px;
     color: var(--muted);
   }
@@ -488,7 +484,7 @@
     .browserSheet {
       width: 100%;
       height: 84vh;
-      border-radius: 24px 24px 0 0;
+      border-radius: 16px 16px 0 0;
       animation: sheetUp 0.24s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     }
     .browser.is-closing .browserSheet { animation: sheetDown 0.16s ease both; }
@@ -518,7 +514,7 @@
     h1 { font-size: clamp(26px, 2.4vw, 36px); }
     .controls { margin-top: clamp(12px, 2vh, 22px); }
     .catBtn { font-size: 13px; padding: 7px 12px; }
-    .card, .empty { padding: clamp(16px, 2vw, 28px); }
+    .card, .empty { padding: clamp(16px, 2vw, 24px); }
     .card {
       display: flex;
       align-items: stretch;
@@ -566,7 +562,7 @@
     .catBtn { font-size: 12px; padding: 6px 10px; }
     .controls { margin-top: 8px; }
     .stage { margin-top: 8px; }
-    .card, .empty { padding: 12px 18px; }
+    .card, .empty { padding: 12px 16px; }
     .zh { font-size: 24px; margin-top: 10px; }
     .actions { margin-top: 12px; }
     .primary, .ghost { font-size: 14px; padding: 8px 16px; }
@@ -601,7 +597,7 @@
     }
     .controls::-webkit-scrollbar { display: none; }
     .catBtn { flex: none; }
-    .card { display: flex; flex-direction: column; padding: 24px 20px 28px; }
+    .card { display: flex; flex-direction: column; padding: 20px; }
     .empty { padding-left: 20px; padding-right: 20px; }
     .actions { margin-top: 28px; }
     .primary, .ghost { font-size: 15px; }
