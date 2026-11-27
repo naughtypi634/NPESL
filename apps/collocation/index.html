@@ -183,6 +183,39 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
   .card { padding: 14px; }
   .searchbar kbd { display: none; }
 }
+
+/* 样板模式（?sample=1）：只重排「跟人聊天」前 24 条，其余页面照旧。 */
+.sample-list { gap: 0; }
+.sample-list .prow,
+html[data-theme] .sample-list .prow {
+  padding: 10px 2px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+}
+.sample-list .prow:nth-of-type(-n+3),
+.sample-list .prow[aria-expanded="true"],
+html[data-theme] .sample-list .prow:nth-of-type(-n+3),
+html[data-theme] .sample-list .prow[aria-expanded="true"] {
+  padding: 13px 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control, 10px);
+}
+.sample-list .prow .en { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.sample-list .prow .zh { font-size: 14px; }
+.sample-list .card { margin: 8px 0 14px; }
+.sample-sep { height: 14px; margin: 14px 0 6px; border-top: 1px solid var(--rule); }
+.sample-list .playbtn.paused .play { background: var(--soft); border-color: var(--accent); }
+.sample-list .playbtn.paused .play-ico { opacity: 0.35; }
+@media (max-width: 560px) {
+  .sample-list .prow { padding: 12px 2px; }
+  .sample-list .prow:nth-of-type(-n+3),
+  .sample-list .prow[aria-expanded="true"],
+  html[data-theme] .sample-list .prow:nth-of-type(-n+3),
+  html[data-theme] .sample-list .prow[aria-expanded="true"] { padding: 12px; }
+}
 </style>
 </head>
 <body>
@@ -197,11 +230,12 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 <div id="view"></div>
 <div class="sr-only" id="live" role="status" aria-live="polite"></div>
 </div>
-<script src="data.3dc2618387.js"></script>
+<script src="data.3dc78f25aa.js"></script>
 <script>
 /* 短语搭配交互。构建时内联进 index.html；不依赖构建工具。 */
 (function () {
   var D = window.COLLOCATION_INDEX;
+  var sampleMode = /(?:^|[?&])sample=1(?:&|$)/.test(location.search);
   var view = document.getElementById('view');
   var search = document.getElementById('q');
   var clearBtn = document.getElementById('qclear');
@@ -331,12 +365,27 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
     }
     return out + '</div>';
   }
+  function sampleRows(t) {
+    if (!sampleMode || t.id !== 'chatting') return null;
+    var rows = t.rows.slice(0, 24);
+    var lastKind = D.entries[rows[0]].kind;
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      var kind = D.entries[rows[i]].kind;
+      if (i && kind !== lastKind) html += '<div class="sample-sep" role="separator" aria-hidden="true"></div>';
+      html += rowButton(rows[i]);
+      lastKind = kind;
+    }
+    return html;
+  }
   function sceneHtml() {
     return D.scene.map(function (g) {
       return '<section class="group" data-cat="' + g.id + '">' + g.themes.map(function (t) {
+        var rows = sampleRows(t);
         return '<h3 class="theme" data-theme="' + t.id + '">' + esc(t.zh) +
           '<span class="stage-en">' + esc(t.en) + '</span></h3>' +
-          '<div class="list">' + t.rows.map(rowButton).join('') + '</div>';
+          '<div class="list' + (rows === null ? '' : ' sample-list') + '">' +
+          (rows === null ? t.rows.map(rowButton).join('') : rows) + '</div>';
       }).join('') + '</section>';
     }).join('');
   }
@@ -399,6 +448,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
     window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - offset), behavior: 'smooth' });
   }
   function applyFilters() {
+    if (sampleMode && audioState !== 'idle') { playGen++; stopPlayback(false); }
     var token = q.toLowerCase();
     if (token) {
       modeViews.scene.hidden = true;
@@ -432,6 +482,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
     persistState();
   }
   function closeCard() {
+    if (sampleMode && audioState !== 'idle') { playGen++; stopPlayback(false); }
     var cardEl = view.querySelector('.card');
     if (cardEl) cardEl.remove();
     var prev = view.querySelector('.prow[aria-expanded="true"]');
@@ -447,11 +498,18 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
     btn.setAttribute('aria-expanded', 'true');
     btn.insertAdjacentHTML('afterend', card(i));
     stopPlayback(false);
+    if (sampleMode) {
+      var c = view.querySelector('.card[data-card="' + i + '"]');
+      if (c && c.getBoundingClientRect().bottom > window.innerHeight - 16) scrollToEl(c);
+    }
   }
   function showOppReturn() { histbar.hidden = !oppOrigin; }
   function openOppTarget(i) {
     var e = D.entries[i];
     if (!e) return false;
+    if (sampleMode && q) {
+      q = ''; search.value = ''; clearBtn.hidden = true; beforeSearchY = 0; applyFilters();
+    }
     if (e.c && filter.scene !== e.c) setMode('scene', e.c);
     var row = view.querySelector('.prow[data-i="' + i + '"]');
     if (!row) return false;
@@ -659,6 +717,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
     var s = voice === 'f' ? span[0] : span[2], en = voice === 'f' ? span[1] : span[3];
     if (s == null || en == null) return;
     if (lastEl === el && (audioState === 'playing' || audioState === 'loading')) {
+      if (sampleMode) playGen++;
       clearTimers();
       try { audio.pause(); } catch (e) {}
       pausedAt = audio.currentTime;
@@ -706,6 +765,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
   for (var v = 0; v < voiceBtns.length; v++) {
     voiceBtns[v].addEventListener('click', function (e) {
       stopPlayback(false);
+      if (sampleMode) playGen++;
       voice = e.currentTarget.getAttribute('data-voice');
       try { localStorage.setItem(KEY_VOICE, voice); } catch (err) {}
       paintVoice();
@@ -782,7 +842,11 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
       e.preventDefault(); search.focus(); search.select();
     } else if (e.key === 'Escape') {
       if (search.value) { search.value = ''; runSearch(); }
-      else if (open != null) closeCard();
+      else if (open != null) {
+        var row = sampleMode ? view.querySelector('.prow[data-i="' + open + '"]') : null;
+        closeCard();
+        if (row) row.focus();
+      }
       else if (document.activeElement === search) search.blur();
     }
   });

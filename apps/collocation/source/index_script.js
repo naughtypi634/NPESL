@@ -1,6 +1,7 @@
 /* 短语搭配交互。构建时内联进 index.html；不依赖构建工具。 */
 (function () {
   var D = window.COLLOCATION_INDEX;
+  var sampleMode = /(?:^|[?&])sample=1(?:&|$)/.test(location.search);
   var view = document.getElementById('view');
   var search = document.getElementById('q');
   var clearBtn = document.getElementById('qclear');
@@ -130,12 +131,27 @@
     }
     return out + '</div>';
   }
+  function sampleRows(t) {
+    if (!sampleMode || t.id !== 'chatting') return null;
+    var rows = t.rows.slice(0, 24);
+    var lastKind = D.entries[rows[0]].kind;
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      var kind = D.entries[rows[i]].kind;
+      if (i && kind !== lastKind) html += '<div class="sample-sep" role="separator" aria-hidden="true"></div>';
+      html += rowButton(rows[i]);
+      lastKind = kind;
+    }
+    return html;
+  }
   function sceneHtml() {
     return D.scene.map(function (g) {
       return '<section class="group" data-cat="' + g.id + '">' + g.themes.map(function (t) {
+        var rows = sampleRows(t);
         return '<h3 class="theme" data-theme="' + t.id + '">' + esc(t.zh) +
           '<span class="stage-en">' + esc(t.en) + '</span></h3>' +
-          '<div class="list">' + t.rows.map(rowButton).join('') + '</div>';
+          '<div class="list' + (rows === null ? '' : ' sample-list') + '">' +
+          (rows === null ? t.rows.map(rowButton).join('') : rows) + '</div>';
       }).join('') + '</section>';
     }).join('');
   }
@@ -198,6 +214,7 @@
     window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - offset), behavior: 'smooth' });
   }
   function applyFilters() {
+    if (sampleMode && audioState !== 'idle') { playGen++; stopPlayback(false); }
     var token = q.toLowerCase();
     if (token) {
       modeViews.scene.hidden = true;
@@ -231,6 +248,7 @@
     persistState();
   }
   function closeCard() {
+    if (sampleMode && audioState !== 'idle') { playGen++; stopPlayback(false); }
     var cardEl = view.querySelector('.card');
     if (cardEl) cardEl.remove();
     var prev = view.querySelector('.prow[aria-expanded="true"]');
@@ -246,11 +264,18 @@
     btn.setAttribute('aria-expanded', 'true');
     btn.insertAdjacentHTML('afterend', card(i));
     stopPlayback(false);
+    if (sampleMode) {
+      var c = view.querySelector('.card[data-card="' + i + '"]');
+      if (c && c.getBoundingClientRect().bottom > window.innerHeight - 16) scrollToEl(c);
+    }
   }
   function showOppReturn() { histbar.hidden = !oppOrigin; }
   function openOppTarget(i) {
     var e = D.entries[i];
     if (!e) return false;
+    if (sampleMode && q) {
+      q = ''; search.value = ''; clearBtn.hidden = true; beforeSearchY = 0; applyFilters();
+    }
     if (e.c && filter.scene !== e.c) setMode('scene', e.c);
     var row = view.querySelector('.prow[data-i="' + i + '"]');
     if (!row) return false;
@@ -458,6 +483,7 @@
     var s = voice === 'f' ? span[0] : span[2], en = voice === 'f' ? span[1] : span[3];
     if (s == null || en == null) return;
     if (lastEl === el && (audioState === 'playing' || audioState === 'loading')) {
+      if (sampleMode) playGen++;
       clearTimers();
       try { audio.pause(); } catch (e) {}
       pausedAt = audio.currentTime;
@@ -505,6 +531,7 @@
   for (var v = 0; v < voiceBtns.length; v++) {
     voiceBtns[v].addEventListener('click', function (e) {
       stopPlayback(false);
+      if (sampleMode) playGen++;
       voice = e.currentTarget.getAttribute('data-voice');
       try { localStorage.setItem(KEY_VOICE, voice); } catch (err) {}
       paintVoice();
@@ -581,7 +608,11 @@
       e.preventDefault(); search.focus(); search.select();
     } else if (e.key === 'Escape') {
       if (search.value) { search.value = ''; runSearch(); }
-      else if (open != null) closeCard();
+      else if (open != null) {
+        var row = sampleMode ? view.querySelector('.prow[data-i="' + open + '"]') : null;
+        closeCard();
+        if (row) row.focus();
+      }
       else if (document.activeElement === search) search.blur();
     }
   });
