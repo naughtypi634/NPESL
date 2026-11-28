@@ -357,5 +357,10 @@
       try { document.fonts.ready.then(layout).catch(function () {}); } catch (e) {}
     }
     layout();
+
+    // 页面在布局完成后恢复保存的滚动位置；两脚本只通过事件通信。
+    try {
+      document.dispatchEvent(new CustomEvent('npesl:scroll-layout'));
+    } catch (e) {}
   });
 })();

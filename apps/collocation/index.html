@@ -145,6 +145,8 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 .playbtn.on .bars i { transform-origin: bottom; animation: say-wave 0.8s ease-in-out infinite; }
 .playbtn.on .bars i:nth-child(2) { animation-delay: 0.16s; }
 .playbtn.on .bars i:nth-child(3) { animation-delay: 0.32s; }
+.playbtn.paused .play { background: var(--soft); border-color: var(--accent); }
+.playbtn.paused .play-ico { opacity: 0.35; }
 @keyframes say-wave { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) {
   .playbtn.on .bars i { animation: none; }
@@ -232,8 +234,15 @@ html[data-theme] .sample-list .prow[aria-expanded="true"] {
 </div>
 <script src="data.3dc78f25aa.js"></script>
 <script>
-/* 短语搭配交互。构建时内联进 index.html；不依赖构建工具。 */
+/* 短语搭配交互。构建时内联进 index.html；不依赖构建工具。
+ *
+ * 页面状态集中在 state，音频状态集中在 playback。每个事件只走
+ * transition/log 入口，渲染再从状态生成。window.__collocation.getState()
+ * 提供只读快照，便于检查和自动化；它不提供修改入口。
+ */
 (function () {
+  'use strict';
+
   var D = window.COLLOCATION_INDEX;
   var sampleMode = /(?:^|[?&])sample=1(?:&|$)/.test(location.search);
   var view = document.getElementById('view');
@@ -249,44 +258,113 @@ html[data-theme] .sample-list .prow[aria-expanded="true"] {
   var voiceBtns = document.querySelectorAll('[data-voice]');
   var KEY_STATE = 'pv-index-state-v1';
   var KEY_VOICE = 'pv-voice';
-  var mode = 'scene';
-  var filter = { scene: 'all', particle: 'all' };
-  var positions = { scene: 0, particle: 0 };
-  var chipsExpanded = true;
-  var atCategories = false;
-  var open = null;
-  var q = '';
-  var beforeSearchY = 0;
-  var oppOrigin = null;
+
   var labels = {};
   var searchIndex = [];
   var modeViews = {};
+  var results = null;
+  var renderedQuery = null;
+  var themeRowKey = null;
+  var events = [];
 
-  try {
-    var saved = JSON.parse(sessionStorage.getItem(KEY_STATE) || 'null');
-    if (saved && saved.state && saved.positions) {
-      if (saved.mode === 'scene' || saved.mode === 'particle') mode = saved.mode;
-      if (saved.state.scene === 'all' || D.scene.some(function (g) { return g.id === saved.state.scene; })) filter.scene = saved.state.scene;
-      if (saved.state.particle === 'all' || D.particle.some(function (g) { return g.p === saved.state.particle; })) filter.particle = saved.state.particle;
-      if (Number.isFinite(saved.positions.scene) && saved.positions.scene >= 0) positions.scene = saved.positions.scene;
-      if (Number.isFinite(saved.positions.particle) && saved.positions.particle >= 0) positions.particle = saved.positions.particle;
-    }
-  } catch (e) {}
-  var voice = 'f';
-  try { var sv = localStorage.getItem(KEY_VOICE); if (sv === 'f' || sv === 'm') voice = sv; } catch (e2) {}
+  function clone(value) {
+    if (value == null) return value;
+    return JSON.parse(JSON.stringify(value));
+  }
 
-  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
-  function say(text) { return '<span class="play" aria-hidden="true"><svg class="play-ico" viewBox="0 0 24 24" width="9" height="9" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span class="bars"><i></i><i></i><i></i></span></span>'; }
+  function logEvent(name, detail) {
+    events.push({ name: name, detail: detail == null ? null : detail, t: Date.now() });
+    if (events.length > 60) events.shift();
+  }
+
+  function initialState() {
+    return {
+      browse: {
+        mode: 'scene',
+        filter: { scene: 'all', particle: 'all' },
+        chipsExpanded: true,
+        atCategories: false
+      },
+      search: { q: '', originY: 0, hasOriginY: false },
+      card: { i: null, container: null },
+      opposite: null,
+      scroll: { positions: { scene: 0, particle: 0 } },
+      voice: 'f'
+    };
+  }
+
+  var state = initialState();
+
+  function validCategory(m, value) {
+    return value === 'all' || D[m].some(function (g) { return (g.id || g.p) === value; });
+  }
+
+  function restoreState() {
+    try {
+      var saved = JSON.parse(sessionStorage.getItem(KEY_STATE) || 'null');
+      if (saved && saved.state && saved.positions) {
+        if (saved.mode === 'scene' || saved.mode === 'particle') {
+          state.browse.mode = saved.mode;
+        }
+        if (validCategory('scene', saved.state.scene)) {
+          state.browse.filter.scene = saved.state.scene;
+        }
+        if (validCategory('particle', saved.state.particle)) {
+          state.browse.filter.particle = saved.state.particle;
+        }
+        ['scene', 'particle'].forEach(function (m) {
+          var y = saved.positions[m];
+          if (Number.isFinite(y) && y >= 0) state.scroll.positions[m] = y;
+        });
+        logEvent('state:restore', { mode: state.browse.mode, filter: clone(state.browse.filter) });
+      }
+    } catch (e) {}
+    try {
+      var v = localStorage.getItem(KEY_VOICE);
+      if (v === 'f' || v === 'm') state.voice = v;
+    } catch (e2) {}
+  }
+
+  function persistState() {
+    try {
+      sessionStorage.setItem(KEY_STATE, JSON.stringify({
+        mode: state.browse.mode,
+        state: state.browse.filter,
+        positions: state.scroll.positions
+      }));
+    } catch (e) {}
+  }
+
+  restoreState();
+
+  function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s == null ? '' : s;
+    return d.innerHTML;
+  }
+
+  function say() {
+    return '<span class="play" aria-hidden="true"><svg class="play-ico" viewBox="0 0 24 24" width="9" height="9" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>' +
+      '<span class="bars"><i></i><i></i><i></i></span></span>';
+  }
+
   function sayBtn(i, k, text) {
     return '<button class="say playbtn" type="button" data-i="' + i + '" data-k="' + k +
       '" aria-label="播放：' + esc(text || D.entries[i].h) + '">' + say() + '</button>';
   }
+
   function buildLabels() {
     D.entries.forEach(function (e, i) {
       labels[i] = { 0: e.h };
       e.sen.forEach(function (s, n) { labels[i][n + 1] = s[1]; });
-      e.var.forEach(function (v) { labels[i][v[7]] = v[0]; labels[i][v[8]] = v[4]; });
-      e.use.forEach(function (u) { labels[i][u[4]] = u[0]; labels[i][u[5]] = u[2]; });
+      e.var.forEach(function (v) {
+        labels[i][v[7]] = v[0];
+        labels[i][v[8]] = v[4];
+      });
+      e.use.forEach(function (u) {
+        labels[i][u[4]] = u[0];
+        labels[i][u[5]] = u[2];
+      });
       searchIndex[i] = [e.h, e.zh, e.ipa].concat(
         e.sen.map(function (s) { return s[0] + ' ' + s[1] + ' ' + s[2]; }),
         e.var.map(function (v) { return v.slice(0, 7).join(' '); }),
@@ -296,7 +374,6 @@ html[data-theme] .sample-list .prow[aria-expanded="true"] {
       ).join(' ').toLowerCase();
     });
   }
-  buildLabels();
 
   function rowButton(i) {
     var e = D.entries[i];
@@ -304,6 +381,7 @@ html[data-theme] .sample-list .prow[aria-expanded="true"] {
       '<span class="en">' + esc(e.h) + '</span><span class="zh">' + esc(e.zh) + '</span>' +
       '<span class="arw" aria-hidden="true">›</span></button>';
   }
+
   function card(i) {
     var e = D.entries[i];
     var out = '<div class="card" data-card="' + i + '">';
@@ -352,19 +430,31 @@ html[data-theme] .sample-list .prow[aria-expanded="true"] {
     }
     var notes = '';
     if (e.l1) notes += '<p class="hint-line"><b>易错</b>' + esc(e.l1) + '</p>';
-    if (e.coll.length) notes += '<p class="hint-line"><b>搭配</b>' + e.coll.map(function (c) { return esc(c[0]) + (c[1] ? '：' + esc(c[1]) : ''); }).join(' · ') + '</p>';
-    if (e.conf.length) notes += '<p class="hint-line"><b>易混</b>' + e.conf.map(function (c) { return esc(c[0]) + (c[1] ? '：' + esc(c[1]) : ''); }).join(' · ') + '</p>';
-    if (e.opp.length) notes += '<p class="hint-line"><b>反义</b>' + e.opp.map(function (o) {
-      return '<button type="button" class="opp-btn" data-opp-i="' + o.i + '">' + esc(o.h) +
-        '<span class="zh">' + esc(o.zh) + '</span></button>';
-    }).join('<span class="opp-sep">·</span>') + '</p>';
+    if (e.coll.length) {
+      notes += '<p class="hint-line"><b>搭配</b>' + e.coll.map(function (c) {
+        return esc(c[0]) + (c[1] ? '：' + esc(c[1]) : '');
+      }).join(' · ') + '</p>';
+    }
+    if (e.conf.length) {
+      notes += '<p class="hint-line"><b>易混</b>' + e.conf.map(function (c) {
+        return esc(c[0]) + (c[1] ? '：' + esc(c[1]) : '');
+      }).join(' · ') + '</p>';
+    }
+    if (e.opp.length) {
+      notes += '<p class="hint-line"><b>反义</b>' + e.opp.map(function (o) {
+        return '<button type="button" class="opp-btn" data-opp-i="' + o.i + '">' + esc(o.h) +
+          '<span class="zh">' + esc(o.zh) + '</span></button>';
+      }).join('<span class="opp-sep">·</span>') + '</p>';
+    }
     if (notes) out += '<div class="notes">' + notes + '</div>';
-    if (oppOrigin && oppOrigin.target === i) {
+    if (state.opposite && state.opposite.target === i) {
       out += '<button class="opp-btn" type="button" data-opp-return-inline>‹ 返回 ' +
-        esc(D.entries[oppOrigin.open] ? D.entries[oppOrigin.open].h : '') + '</button>';
+        esc(D.entries[state.opposite.origin.card.i] ? D.entries[state.opposite.origin.card.i].h : '') +
+        '</button>';
     }
     return out + '</div>';
   }
+
   function sampleRows(t) {
     if (!sampleMode || t.id !== 'chatting') return null;
     var rows = t.rows.slice(0, 24);
@@ -378,6 +468,7 @@ html[data-theme] .sample-list .prow[aria-expanded="true"] {
     }
     return html;
   }
+
   function sceneHtml() {
     return D.scene.map(function (g) {
       return '<section class="group" data-cat="' + g.id + '">' + g.themes.map(function (t) {
@@ -389,6 +480,7 @@ html[data-theme] .sample-list .prow[aria-expanded="true"] {
       }).join('') + '</section>';
     }).join('');
   }
+
   function partHtml() {
     return D.particle.map(function (g) {
       return '<section class="group" data-particle="' + g.p + '"><h3 class="theme">' +
@@ -396,204 +488,397 @@ html[data-theme] .sample-list .prow[aria-expanded="true"] {
         '</div></section>';
     }).join('');
   }
-  view.innerHTML = '<div class="modeview" data-mv="scene">' + sceneHtml() + '</div>' +
-    '<div class="modeview" data-mv="particle" hidden>' + partHtml() + '</div>' +
-    '<div id="results" hidden></div>';
-  modeViews.scene = view.querySelector('[data-mv="scene"]');
-  modeViews.particle = view.querySelector('[data-mv="particle"]');
-  var results = document.getElementById('results');
 
-  function themeGroup(cat) {
-    for (var i = 0; i < D.scene.length; i++) if (D.scene[i].id === cat) return D.scene[i];
+  // ---------------------------------------------------------------- view state
+
+  function currentView() {
+    return state.search.q ? 'search' : 'browse';
+  }
+
+  function showThemeLevel() {
+    return state.browse.mode === 'scene' && state.browse.filter.scene !== 'all' &&
+      !state.browse.atCategories;
+  }
+
+  function containerByName(name) {
+    if (name === 'results') return results;
+    if (name === 'scene' || name === 'particle') return modeViews[name];
     return null;
   }
-  function showThemeLevel() { return mode === 'scene' && filter.scene !== 'all' && !atCategories; }
+
+  function containerOfButton(btn) {
+    if (btn.closest('#results')) return 'results';
+    if (btn.closest('[data-mv="particle"]')) return 'particle';
+    return 'scene';
+  }
+
+  function findRow(i, container) {
+    if (!container) return null;
+    return container.querySelector('.prow[data-i="' + i + '"]');
+  }
+
+  function isVisible(el) {
+    return !!el && el.getClientRects().length > 0;
+  }
+
+  function themeGroup(cat) {
+    for (var i = 0; i < D.scene.length; i++) {
+      if (D.scene[i].id === cat) return D.scene[i];
+    }
+    return null;
+  }
+
   function renderThemeRow() {
-    var g = themeGroup(filter.scene);
+    var key = state.browse.filter.scene + '|' + (sampleMode ? '1' : '0');
+    if (themeRowKey === key) return;
+    themeRowKey = key;
+    var g = themeGroup(state.browse.filter.scene);
     rowTheme.innerHTML = '<button type="button" class="sp-chip-back" data-theme-back="1">‹ 全部分类</button>' +
       (g ? g.themes.map(function (t) {
         return '<button type="button" data-theme="' + t.id + '">' + esc(t.zh) + '</button>';
       }).join('') : '');
   }
-  function setChips(m) {
-    var l3 = showThemeLevel();
-    rowScene.hidden = (m !== 'scene') || l3;
-    rowPart.hidden = (m !== 'particle');
-    rowTheme.hidden = !l3;
-    if (l3) renderThemeRow();
-    for (var i = 0; i < modeBtns.length; i++) {
-      var active = modeBtns[i].getAttribute('data-mode') === m;
-      modeBtns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
-      modeBtns[i].setAttribute('aria-expanded', active && chipsExpanded ? 'true' : 'false');
-    }
-    var chips = (m === 'scene' ? rowScene : rowPart).querySelectorAll('button');
-    for (var c = 0; c < chips.length; c++) {
-      chips[c].setAttribute('aria-pressed', chips[c].getAttribute('data-' + m) === filter[m] ? 'true' : 'false');
-    }
-  }
-  function setChipsExpanded(v) {
-    chipsExpanded = !!v;
-    document.documentElement.classList.toggle('sp-chips-open', chipsExpanded);
-    for (var i = 0; i < modeBtns.length; i++) {
-      modeBtns[i].setAttribute('aria-expanded', modeBtns[i].getAttribute('data-mode') === mode && chipsExpanded ? 'true' : 'false');
-    }
-  }
-  function persistState() {
-    try { sessionStorage.setItem(KEY_STATE, JSON.stringify({ mode: mode, state: filter, positions: positions })); } catch (e) {}
-  }
-  function scrollToEl(el) {
-    if (!el) return;
-    var banner = document.querySelector('.sp-context');
-    var offset = banner ? banner.getBoundingClientRect().height + (parseFloat(getComputedStyle(banner).top) || 0) + 12 : 0;
-    window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - offset), behavior: 'smooth' });
-  }
-  function applyFilters() {
-    if (sampleMode && audioState !== 'idle') { playGen++; stopPlayback(false); }
-    var token = q.toLowerCase();
-    if (token) {
+
+  function renderResults(force) {
+    var q = state.search.q;
+    if (q) {
+      if (force || renderedQuery !== q) {
+        var token = q.toLowerCase();
+        var html = '';
+        for (var i = 0; i < searchIndex.length; i++) {
+          if (searchIndex[i].indexOf(token) >= 0) html += rowButton(i);
+        }
+        results.innerHTML = html ? '<div class="list">' + html + '</div>' :
+          '<p class="empty">没有匹配的词条</p>';
+        renderedQuery = q;
+        bindRows();
+      }
       modeViews.scene.hidden = true;
       modeViews.particle.hidden = true;
       results.hidden = false;
-      var html = '';
-      for (var i = 0; i < searchIndex.length; i++) {
-        if (searchIndex[i].indexOf(token) >= 0) html += rowButton(i);
-      }
-      results.innerHTML = html ? '<div class="list">' + html + '</div>' :
-        '<p class="empty">没有匹配的词条</p>';
-      open = null;
-    } else {
-      results.hidden = true;
+      return;
+    }
+    if (renderedQuery !== '') {
       results.innerHTML = '';
-      modeViews.scene.hidden = mode !== 'scene';
-      modeViews.particle.hidden = mode !== 'particle';
-      var attr = mode === 'scene' ? 'cat' : 'particle';
-      var groups = modeViews[mode].querySelectorAll('.group');
-      for (var g = 0; g < groups.length; g++) {
-        groups[g].hidden = filter[mode] !== 'all' && groups[g].getAttribute('data-' + attr) !== filter[mode];
+      renderedQuery = '';
+    }
+    results.hidden = true;
+    modeViews.scene.hidden = state.browse.mode !== 'scene';
+    modeViews.particle.hidden = state.browse.mode !== 'particle';
+    var attr = state.browse.mode === 'scene' ? 'cat' : 'particle';
+    var groups = modeViews[state.browse.mode].querySelectorAll('.group');
+    for (var g = 0; g < groups.length; g++) {
+      groups[g].hidden = state.browse.filter[state.browse.mode] !== 'all' &&
+        groups[g].getAttribute('data-' + attr) !== state.browse.filter[state.browse.mode];
+    }
+  }
+
+  function renderChips() {
+    var m = state.browse.mode;
+    var l3 = showThemeLevel();
+    rowScene.hidden = m !== 'scene' || l3;
+    rowPart.hidden = m !== 'particle';
+    rowTheme.hidden = !l3;
+    if (l3) renderThemeRow();
+
+    for (var i = 0; i < modeBtns.length; i++) {
+      var btn = modeBtns[i];
+      var active = btn.getAttribute('data-mode') === m;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.setAttribute('aria-expanded', active && state.browse.chipsExpanded ? 'true' : 'false');
+    }
+    for (var j = 0; j < 2; j++) {
+      var row = j === 0 ? rowScene : rowPart;
+      var chips = row.querySelectorAll('button');
+      for (var c = 0; c < chips.length; c++) {
+        var key = j === 0 ? 'scene' : 'particle';
+        var attr = j === 0 ? 'data-scene' : 'data-particle';
+        chips[c].setAttribute('aria-pressed', chips[c].getAttribute(attr) === state.browse.filter[key] ? 'true' : 'false');
       }
     }
-    setChips(mode);
   }
-  function setMode(m, value) {
-    if (m !== mode) positions[mode] = window.scrollY;
-    mode = m;
-    if (value !== undefined) filter[m] = value;
-    applyFilters();
-    persistState();
+
+  function setChipsExpanded(v) {
+    state.browse.chipsExpanded = !!v;
+    document.documentElement.classList.toggle('sp-chips-open', state.browse.chipsExpanded);
+    renderChips();
   }
-  function closeCard() {
-    if (sampleMode && audioState !== 'idle') { playGen++; stopPlayback(false); }
-    var cardEl = view.querySelector('.card');
-    if (cardEl) cardEl.remove();
-    var prev = view.querySelector('.prow[aria-expanded="true"]');
-    if (prev) prev.setAttribute('aria-expanded', 'false');
-    open = null;
+
+  function renderDebugState() {
+    var root = document.documentElement;
+    root.setAttribute('data-collocation-view', currentView());
+    root.setAttribute('data-collocation-mode', state.browse.mode);
+    root.setAttribute('data-collocation-audio', playback.status);
+    root.setAttribute('data-collocation-card', state.card.i == null ? '' : String(state.card.i));
+    root.setAttribute('data-collocation-voice', state.voice);
+    root.setAttribute('data-collocation-opposite', state.opposite ? String(state.opposite.target) : '');
   }
-  function toggleCard(btn) {
-    var i = +btn.getAttribute('data-i');
-    if (open === i) { closeCard(); return; }
-    closeCard();
-    prefetchAt(i);
-    open = i;
-    btn.setAttribute('aria-expanded', 'true');
-    btn.insertAdjacentHTML('afterend', card(i));
-    stopPlayback(false);
-    if (sampleMode) {
-      var c = view.querySelector('.card[data-card="' + i + '"]');
-      if (c && c.getBoundingClientRect().bottom > window.innerHeight - 16) scrollToEl(c);
+
+  function render(opts) {
+    opts = opts || {};
+    renderResults(!!opts.results);
+    renderChips();
+    histbar.hidden = !state.opposite;
+    renderDebugState();
+    if (playback.status !== 'idle' && state.card.i != null) {
+      var row = findRow(state.card.i, containerByName(state.card.container));
+      if (!isVisible(row)) cancelPlayback(false);
     }
   }
-  function showOppReturn() { histbar.hidden = !oppOrigin; }
-  function openOppTarget(i) {
-    var e = D.entries[i];
-    if (!e) return false;
-    if (sampleMode && q) {
-      q = ''; search.value = ''; clearBtn.hidden = true; beforeSearchY = 0; applyFilters();
-    }
-    if (e.c && filter.scene !== e.c) setMode('scene', e.c);
-    var row = view.querySelector('.prow[data-i="' + i + '"]');
-    if (!row) return false;
-    closeCard();
-    prefetchAt(i);
-    open = i;
-    row.setAttribute('aria-expanded', 'true');
-    row.insertAdjacentHTML('afterend', card(i));
-    var c = view.querySelector('.card[data-card="' + i + '"]');
-    if (c) { c.classList.add('opp-focus'); scrollToEl(c); }
-    showOppReturn();
-    return true;
+
+  // ---------------------------------------------------------------- scroll state
+
+  var scrollToken = 0;
+  var scrollTimer = 0;
+  var scrollRestoreDone = false;
+
+  function scrollToY(y, smooth) {
+    var token = ++scrollToken;
+    state.scroll.programmatic = true;
+    renderDebugState();
+    var done = function () {
+      clearTimeout(timer);
+      try { window.removeEventListener('scrollend', done); } catch (e) {}
+      if (token === scrollToken) {
+        state.scroll.programmatic = false;
+        renderDebugState();
+      }
+    };
+    var timer = setTimeout(done, smooth ? 1000 : 60);
+    try { window.addEventListener('scrollend', done, { once: true }); } catch (e) {}
+    window.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'auto' });
   }
-  function jumpToOpp(i) {
-    if (oppOrigin && oppOrigin.target === i) { returnToOppOrigin(); return; }
-    if (!oppOrigin) oppOrigin = { mode: mode, scene: filter.scene, particle: filter.particle, atCategories: atCategories, open: open, y: window.scrollY };
-    oppOrigin.target = i;
-    if (!openOppTarget(i)) { oppOrigin = null; showOppReturn(); }
+
+  function scrollToEl(el, smooth) {
+    if (!el) return;
+    var banner = document.querySelector('.sp-context');
+    var offset = banner ? banner.getBoundingClientRect().height + (parseFloat(getComputedStyle(banner).top) || 0) + 12 : 0;
+    scrollToY(window.scrollY + el.getBoundingClientRect().top - offset, smooth !== false);
   }
-  function returnToOppOrigin() {
-    var o = oppOrigin;
-    if (!o) return;
-    oppOrigin = null;
-    showOppReturn();
-    atCategories = o.atCategories;
-    if (mode !== o.mode || filter.scene !== o.scene || filter.particle !== o.particle) {
-      mode = o.mode; filter.scene = o.scene; filter.particle = o.particle; applyFilters();
-    }
-    closeCard();
-    var row = view.querySelector('.prow[data-i="' + o.open + '"]');
-    if (row) {
-      open = o.open;
-      row.setAttribute('aria-expanded', 'true');
-      row.insertAdjacentHTML('afterend', card(o.open));
-      var c = view.querySelector('.card[data-card="' + o.open + '"]');
-      if (c) c.classList.add('opp-focus');
-    }
-    window.scrollTo(0, o.y || 0);
-    persistState();
+
+  function saveScroll() {
+    if (state.scroll.programmatic) return;
+    state.scroll.positions[state.browse.mode] = window.scrollY;
+    if (scrollTimer) clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(persistState, 120);
   }
+
+  function restoreInitialScroll() {
+    if (scrollRestoreDone) return;
+    scrollRestoreDone = true;
+    var y = state.scroll.positions[state.browse.mode];
+    if (y > 0) scrollToY(y, false);
+  }
+
+  // ---------------------------------------------------------------- audio session
 
   var audio = new Audio();
   audio.preload = 'auto';
   window.__phAudio = audio;
   window.__mediaErrors = window.__mediaErrors || [];
-  var srcCache = {}, blobOrder = [], prefetched = {}, io = null, visibleRows = [];
-  var raf = 0, stopTimer = 0, playGen = 0, stopAt = 0, playFrom = 0, onEl = null;
-  var audioState = 'idle', lastEl = null, lastPlay = null, pausedAt = 0;
+
+  function newPlayback() {
+    return {
+      status: 'idle', token: 0, el: null, i: null, k: null, voice: null,
+      span: null, rel: null, src: null, sourceUrl: null,
+      pausedAt: 0, stopAt: 0, playFrom: 0,
+      raf: 0, stopTimer: 0, loadTimer: 0, seekTimer: 0,
+      metadataHandler: null, seekedHandler: null
+    };
+  }
+
+  var playback = newPlayback();
+  var srcCache = {};
+  var blobOrder = [];
+  var prefetched = {};
+
+  function labelOf(el) {
+    if (!el) return '';
+    var i = +el.getAttribute('data-i');
+    var k = +el.getAttribute('data-k');
+    return labels[i] && labels[i][k] != null ? labels[i][k] : D.entries[i].h;
+  }
+
+  function paintButton(el, status) {
+    if (!el) return;
+    var label = labelOf(el);
+    el.classList.remove('on', 'paused', 'err');
+    el.removeAttribute('aria-busy');
+    if (status === 'loading') {
+      el.classList.add('on');
+      el.setAttribute('aria-busy', 'true');
+      el.setAttribute('aria-label', '正在加载：' + label);
+    } else if (status === 'playing') {
+      el.classList.add('on');
+      el.setAttribute('aria-label', '正在播放：' + label);
+    } else if (status === 'paused') {
+      el.classList.add('paused');
+      el.setAttribute('aria-label', '继续播放：' + label);
+    } else if (status === 'error') {
+      el.classList.add('err');
+      el.setAttribute('aria-label', '播放失败，点此重试：' + label);
+    } else {
+      el.setAttribute('aria-label', '播放：' + label);
+    }
+  }
+
+  function clearPlaybackEffects() {
+    if (playback.raf) cancelAnimationFrame(playback.raf);
+    if (playback.stopTimer) clearTimeout(playback.stopTimer);
+    if (playback.loadTimer) clearTimeout(playback.loadTimer);
+    if (playback.seekTimer) clearTimeout(playback.seekTimer);
+    playback.raf = 0;
+    playback.stopTimer = 0;
+    playback.loadTimer = 0;
+    playback.seekTimer = 0;
+    if (playback.metadataHandler) {
+      audio.removeEventListener('loadedmetadata', playback.metadataHandler);
+      playback.metadataHandler = null;
+    }
+    if (playback.seekedHandler) {
+      audio.removeEventListener('seeked', playback.seekedHandler);
+      playback.seekedHandler = null;
+    }
+  }
+
+  function resetPlayback(record) {
+    if (record && playback.stopAt && playback.status === 'playing') {
+      window.__phLast = { mode: 'ha', s: playback.playFrom, en: playback.stopAt, t: audio.currentTime };
+    }
+    var oldEl = playback.el;
+    var oldStatus = playback.status;
+    ++playback.token;
+    clearPlaybackEffects();
+    try { audio.pause(); } catch (e) {}
+    if (oldEl) paintButton(oldEl, 'idle');
+    playback.status = 'idle';
+    playback.el = null;
+    playback.i = null;
+    playback.k = null;
+    playback.voice = null;
+    playback.span = null;
+    playback.rel = null;
+    playback.src = null;
+    playback.sourceUrl = null;
+    playback.pausedAt = 0;
+    playback.stopAt = 0;
+    playback.playFrom = 0;
+    if (oldStatus !== 'idle') {
+      logEvent('audio:cancel', oldStatus);
+      renderDebugState();
+    }
+  }
+
+  function finishPlayback(token, record) {
+    if (token !== playback.token) return;
+    if (record && playback.stopAt) {
+      window.__phLast = { mode: 'ha', s: playback.playFrom, en: playback.stopAt, t: audio.currentTime };
+    }
+    var oldEl = playback.el;
+    ++playback.token;
+    clearPlaybackEffects();
+    try { audio.pause(); } catch (e) {}
+    if (oldEl) paintButton(oldEl, 'idle');
+    playback.status = 'idle';
+    playback.el = null;
+    playback.span = null;
+    playback.rel = null;
+    playback.src = null;
+    playback.sourceUrl = null;
+    playback.pausedAt = 0;
+    playback.stopAt = 0;
+    playback.playFrom = 0;
+    logEvent('audio:finish');
+    renderDebugState();
+  }
+
+  function invalidateSource(rel) {
+    delete srcCache[rel];
+    delete prefetched[rel];
+    for (var i = blobOrder.length - 1; i >= 0; i--) {
+      if (blobOrder[i][0] === rel) {
+        try { URL.revokeObjectURL(blobOrder[i][1]); } catch (e) {}
+        if (srcCache[rel] === blobOrder[i][2]) delete srcCache[rel];
+        blobOrder.splice(i, 1);
+      }
+    }
+    try { audio.removeAttribute('src'); audio.load(); } catch (e) {}
+  }
+
+  function failPlayback(token) {
+    if (token !== playback.token) return;
+    var el = playback.el;
+    var rel = playback.sourceUrl;
+    ++playback.token;
+    clearPlaybackEffects();
+    try { audio.pause(); } catch (e) {}
+    if (rel) invalidateSource(rel);
+    playback.status = 'error';
+    if (el) paintButton(el, 'error');
+    live.textContent = '音频播放失败，请点播放按钮重试';
+    window.__mediaErrors.push('playback error');
+    logEvent('audio:error', rel || '');
+    renderDebugState();
+  }
+
+  function trimBlobCache() {
+    while (blobOrder.length > 12) {
+      var idx = -1;
+      for (var i = 0; i < blobOrder.length; i++) {
+        if (blobOrder[i][1] !== audio.src) { idx = i; break; }
+      }
+      if (idx < 0) break;
+      var old = blobOrder.splice(idx, 1)[0];
+      try { URL.revokeObjectURL(old[1]); } catch (e) {}
+      if (srcCache[old[0]] === old[2]) delete srcCache[old[0]];
+    }
+  }
 
   function srcFor(url) {
     if (srcCache[url]) return srcCache[url];
     var can = location.protocol !== 'file:' && window.fetch && window.URL && URL.createObjectURL;
-    if (!can) { srcCache[url] = Promise.resolve(url); return srcCache[url]; }
-    var p = fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
-      .then(function (b) { return URL.createObjectURL(b); })
-      .catch(function () { throw new Error('audio fetch failed'); });
-    srcCache[url] = p;
-    p.then(function (src) {
-      if (src.indexOf('blob:') !== 0) return;
+    if (!can) {
+      srcCache[url] = Promise.resolve(url);
+      return srcCache[url];
+    }
+    var p = fetch(url).then(function (r) {
+      if (!r.ok) throw 0;
+      return r.blob();
+    }).then(function (b) {
+      var src = URL.createObjectURL(b);
       blobOrder.push([url, src, p]);
-      while (blobOrder.length > 12) {
-        var old = blobOrder.shift();
-        if (old[1] === audio.src) { blobOrder.push(old); break; }
-        try { URL.revokeObjectURL(old[1]); } catch (e) {}
-        if (srcCache[old[0]] === old[2]) delete srcCache[old[0]];
-      }
-    }, function () { delete srcCache[url]; });
+      trimBlobCache();
+      return src;
+    }).catch(function (e) {
+      delete srcCache[url];
+      throw e;
+    });
+    srcCache[url] = p;
     return p;
   }
+
   function chunkRel(i, v) {
     var rel = D.entries[i] && D.entries[i].sp;
     var row = rel && D.spr[rel - 1];
-    var href = row && row[v || voice];
+    var href = row && row[v || state.voice];
     return href ? 'audio/' + href : '';
   }
+
   function prefetchAt(i, v) {
     if (location.protocol === 'file:' || !window.fetch) return;
     if (navigator.connection && navigator.connection.saveData) return;
     var rel = chunkRel(i, v);
     if (!rel || prefetched[rel]) return;
     prefetched[rel] = 1;
-    fetch(rel, { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
-      .catch(function () { delete prefetched[rel]; });
+    fetch(rel, { cache: 'force-cache' }).then(function (r) {
+      if (!r.ok) throw 0;
+      return r.arrayBuffer();
+    }).catch(function () { delete prefetched[rel]; });
   }
+
+  var io = null;
+  var visibleRows = [];
+
   function bindRows() {
     if (!('IntersectionObserver' in window)) return;
     if (io) io.disconnect();
@@ -604,202 +889,484 @@ html[data-theme] .sample-list .prow[aria-expanded="true"] {
         if (item.isIntersecting) {
           if (at < 0) visibleRows.push(row);
           prefetchAt(+row.getAttribute('data-i'));
-        } else if (at >= 0) visibleRows.splice(at, 1);
+        } else if (at >= 0) {
+          visibleRows.splice(at, 1);
+        }
       });
     }, { rootMargin: '400px 0px' });
     view.querySelectorAll('.prow').forEach(function (row) { io.observe(row); });
   }
-  function prefetchVisible(v) { visibleRows.forEach(function (row) { prefetchAt(+row.getAttribute('data-i'), v); }); }
 
-  function clearTimers() {
-    if (raf) cancelAnimationFrame(raf);
-    if (stopTimer) clearTimeout(stopTimer);
-    raf = 0; stopTimer = 0;
+  function prefetchVisible(v) {
+    visibleRows.forEach(function (row) { prefetchAt(+row.getAttribute('data-i'), v); });
   }
-  function clearOn() { if (onEl) { onEl.classList.remove('on', 'paused'); onEl = null; } }
-  function finishStop() {
-    if (stopAt) window.__phLast = { mode: 'ha', s: playFrom, en: stopAt, t: audio.currentTime };
-    clearTimers();
-    try { audio.pause(); } catch (e) {}
-    stopAt = 0;
-    clearOn();
-    audioState = 'idle';
-    lastEl = null;
-  }
-  function stopPlayback(record) {
-    if (!record) stopAt = 0;
-    finishStop();
-  }
-  function fail(el) {
-    clearTimers();
-    stopAt = 0;
-    try { audio.pause(); } catch (e) {}
-    clearOn();
-    if (el) {
-      el.classList.add('err');
-      el.setAttribute('aria-label', '播放失败，点此重试：' + (lastPlay ? lastPlay.text : ''));
+
+  function tick(token) {
+    if (token !== playback.token || playback.status !== 'playing') return;
+    if (playback.stopAt && audio.currentTime >= playback.stopAt - 0.008) {
+      finishPlayback(token, true);
+      return;
     }
-    live.textContent = '音频播放失败，请点播放按钮重试';
-    window.__mediaErrors.push('playback error');
-    audioState = 'error';
+    playback.raf = requestAnimationFrame(function () { tick(token); });
   }
-  function tick() {
-    if (!stopAt) return;
-    if (audio.currentTime >= stopAt - 0.008) { finishStop(); return; }
-    raf = requestAnimationFrame(tick);
-  }
-  function armStop(from, to) {
+
+  function armStop(token, from, to) {
+    if (token !== playback.token || playback.status !== 'playing') return;
+    if (playback.stopTimer) clearTimeout(playback.stopTimer);
     var ms = Math.max(0, (to - Math.max(from, audio.currentTime)) * 1000) - 20;
-    stopTimer = setTimeout(function () {
-      if (!stopAt) return;
-      if (audio.currentTime >= stopAt - 0.05) finishStop();
-      else armStop(audio.currentTime, stopAt);
+    playback.stopTimer = setTimeout(function () {
+      if (token !== playback.token || playback.status !== 'playing') return;
+      if (audio.currentTime >= to - 0.05) finishPlayback(token, true);
+      else armStop(token, audio.currentTime, to);
     }, Math.max(0, ms));
   }
-  function startPlay(el, span) {
-    var gen = ++playGen;
-    clearTimers();
-    var rel = chunkRel(+el.getAttribute('data-i'));
-    if (!rel) return;
-    lastPlay = { el: el, s: span[0], en: span[1], text: labels[+el.getAttribute('data-i')][+el.getAttribute('data-k')] };
-    el.classList.remove('err', 'paused');
-    el.classList.add('on');
-    el.setAttribute('aria-busy', 'true');
-    el.setAttribute('aria-label', '正在播放：' + lastPlay.text);
-    onEl = el;
-    audioState = 'loading';
-    srcFor(rel).then(function (src) {
-      if (gen !== playGen) return;
-      var abs = new URL(src, location.href).href, changed = audio.src !== abs;
-      if (changed) audio.src = src;
-      stopAt = lastPlay.en;
-      playFrom = lastPlay.s;
-      window.__phEnd = stopAt;
-      var from = Math.max(0, lastPlay.s - 0.12), started = false, timer = 0;
-      function go() {
-        if (started || gen !== playGen) return;
-        started = true;
-        audio.playbackRate = 1;
-        var p = audio.play();
-        if (p && p.catch) p.catch(function () { if (gen === playGen) fail(el); });
-        audioState = 'playing';
-        el.removeAttribute('aria-busy');
-        clearTimers();
-        raf = requestAnimationFrame(tick);
-        armStop(from, stopAt);
-      }
-      function seek() {
-        if (gen !== playGen) return;
-        if (Math.abs(audio.currentTime - from) < 0.02) { go(); return; }
-        var done = false;
-        function onSeeked() {
-          if (done) return;
-          done = true; audio.removeEventListener('seeked', onSeeked); clearTimeout(timer); go();
-        }
-        audio.addEventListener('seeked', onSeeked);
-        timer = setTimeout(function () {
-          if (done) return;
-          done = true; audio.removeEventListener('seeked', onSeeked);
-          if (Math.abs(audio.currentTime - from) > 0.05) { try { audio.currentTime = from; } catch (e) {} }
-          go();
-        }, 600);
-        try { audio.currentTime = from; }
-        catch (e) { audio.removeEventListener('seeked', onSeeked); clearTimeout(timer); go(); }
-      }
-      if (!changed && audio.readyState > 0) seek();
-      else audio.addEventListener('loadedmetadata', seek, { once: true });
-    }).catch(function () { if (gen === playGen) fail(el); });
+
+  function beginPlayback(token) {
+    if (token !== playback.token || playback.status !== 'loading') return;
+    clearPlaybackEffects();
+    playback.status = 'playing';
+    var el = playback.el;
+    if (el) paintButton(el, 'playing');
+    audio.playbackRate = 1;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () {
+      if (token === playback.token) failPlayback(token);
+    });
+    var from = Math.max(0, playback.playFrom - 0.12);
+    playback.raf = requestAnimationFrame(function () { tick(token); });
+    armStop(token, from, playback.stopAt);
+    logEvent('audio:play', { i: playback.i, k: playback.k, voice: playback.voice });
   }
+
+  function seekPlayback(token, from) {
+    var done = false;
+    var finishSeek = function () {
+      if (done) return;
+      done = true;
+      if (playback.seekedHandler) {
+        audio.removeEventListener('seeked', playback.seekedHandler);
+        playback.seekedHandler = null;
+      }
+      if (playback.seekTimer) {
+        clearTimeout(playback.seekTimer);
+        playback.seekTimer = 0;
+      }
+      beginPlayback(token);
+    };
+    if (Math.abs(audio.currentTime - from) < 0.02) { finishSeek(); return; }
+    playback.seekedHandler = finishSeek;
+    audio.addEventListener('seeked', finishSeek, { once: true });
+    playback.seekTimer = setTimeout(function () {
+      if (done || token !== playback.token) return;
+      try { audio.currentTime = from; } catch (e) {}
+      finishSeek();
+    }, 600);
+    try { audio.currentTime = from; }
+    catch (e) {
+      if (playback.seekedHandler) {
+        audio.removeEventListener('seeked', playback.seekedHandler);
+        playback.seekedHandler = null;
+      }
+      finishSeek();
+    }
+  }
+
+  function waitMetadata(token) {
+    var handler = function () {
+      if (token !== playback.token || playback.status !== 'loading') return;
+      if (playback.metadataHandler) {
+        audio.removeEventListener('loadedmetadata', playback.metadataHandler);
+        playback.metadataHandler = null;
+      }
+      if (playback.loadTimer) {
+        clearTimeout(playback.loadTimer);
+        playback.loadTimer = 0;
+      }
+      seekPlayback(token, Math.max(0, playback.playFrom - 0.12));
+    };
+    playback.metadataHandler = handler;
+    audio.addEventListener('loadedmetadata', handler, { once: true });
+    playback.loadTimer = setTimeout(function () {
+      if (token === playback.token && playback.status === 'loading') failPlayback(token);
+    }, 5000);
+  }
+
+  function startPlay(el, span) {
+    resetPlayback(false);
+    var token = ++playback.token;
+    var i = +el.getAttribute('data-i');
+    var k = +el.getAttribute('data-k');
+    var rel = chunkRel(i);
+    if (!rel || !span) return;
+    playback.status = 'loading';
+    playback.el = el;
+    playback.i = i;
+    playback.k = k;
+    playback.voice = state.voice;
+    playback.span = span.slice();
+    playback.rel = rel;
+    playback.sourceUrl = rel;
+    playback.stopAt = span[1];
+    playback.playFrom = span[0];
+    window.__phEnd = span[1];
+    paintButton(el, 'loading');
+    live.textContent = '正在加载音频';
+    logEvent('audio:load', { i: i, k: k, voice: state.voice });
+
+    srcFor(rel).then(function (src) {
+      if (token !== playback.token || playback.status !== 'loading') return;
+      playback.src = src;
+      var abs = new URL(src, location.href).href;
+      var changed = audio.src !== abs;
+      if (changed) audio.src = src;
+      if (!changed && audio.readyState > 0) {
+        seekPlayback(token, Math.max(0, playback.playFrom - 0.12));
+      } else {
+        waitMetadata(token);
+        if (changed) audio.load();
+      }
+    }).catch(function () {
+      if (token === playback.token) failPlayback(token);
+    });
+  }
+
+  function pausePlayback() {
+    var token = ++playback.token;
+    clearPlaybackEffects();
+    playback.pausedAt = audio.currentTime;
+    try { audio.pause(); } catch (e) {}
+    playback.status = 'paused';
+    var el = playback.el;
+    if (el) paintButton(el, 'paused');
+    live.textContent = '已暂停';
+    logEvent('audio:pause', token);
+    renderDebugState();
+  }
+
+  function resumePlayback() {
+    var token = ++playback.token;
+    clearPlaybackEffects();
+    playback.status = 'playing';
+    var el = playback.el;
+    if (el) paintButton(el, 'playing');
+    try { audio.currentTime = playback.pausedAt; } catch (e) {}
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () {
+      if (token === playback.token) failPlayback(token);
+    });
+    playback.raf = requestAnimationFrame(function () { tick(token); });
+    armStop(token, playback.pausedAt, playback.stopAt);
+    live.textContent = '';
+    logEvent('audio:resume', token);
+    renderDebugState();
+  }
+
   function playSay(el) {
-    var i = +el.getAttribute('data-i'), k = +el.getAttribute('data-k');
+    var i = +el.getAttribute('data-i');
+    var k = +el.getAttribute('data-k');
     var span = D.entries[i].au[k];
     if (!span || !chunkRel(i)) return;
-    var s = voice === 'f' ? span[0] : span[2], en = voice === 'f' ? span[1] : span[3];
+    var s = state.voice === 'f' ? span[0] : span[2];
+    var en = state.voice === 'f' ? span[1] : span[3];
     if (s == null || en == null) return;
-    if (lastEl === el && (audioState === 'playing' || audioState === 'loading')) {
-      if (sampleMode) playGen++;
-      clearTimers();
-      try { audio.pause(); } catch (e) {}
-      pausedAt = audio.currentTime;
-      stopAt = 0;
-      clearOn();
-      el.classList.add('paused');
-      onEl = el;
-      audioState = 'paused';
-      el.setAttribute('aria-label', '继续播放：' + labels[i][k]);
-      live.textContent = '已暂停';
-      return;
+
+    if (playback.el === el) {
+      if (playback.status === 'loading') {
+        resetPlayback(false);
+        live.textContent = '已取消加载';
+        return;
+      }
+      if (playback.status === 'playing') { pausePlayback(); return; }
+      if (playback.status === 'paused') { resumePlayback(); return; }
+      if (playback.status === 'error') { startPlay(el, [s, en]); return; }
     }
-    if (lastEl === el && audioState === 'paused' && lastPlay) {
-      clearTimers();
-      onEl = el; el.classList.remove('paused'); el.classList.add('on');
-      stopAt = lastPlay.en;
-      playFrom = lastPlay.s;
-      audioState = 'playing';
-      el.setAttribute('aria-label', '正在播放：' + labels[i][k]);
-      try { audio.currentTime = pausedAt; } catch (e) {}
-      var p = audio.play();
-      if (p && p.catch) p.catch(function () { fail(el); });
-      raf = requestAnimationFrame(tick);
-      armStop(pausedAt, stopAt);
-      return;
-    }
-    stopPlayback(false);
-    window.__phEnd = en;
-    lastEl = el;
     startPlay(el, [s, en]);
   }
-  audio.addEventListener('error', function () { if (onEl) fail(onEl); });
-  audio.addEventListener('ended', function () { if (stopAt) finishStop(); });
+
+  audio.addEventListener('error', function () {
+    if (playback.status === 'loading' || playback.status === 'playing' || playback.status === 'paused') {
+      failPlayback(playback.token);
+    }
+  });
+  audio.addEventListener('ended', function () {
+    if (playback.status === 'playing' || playback.status === 'paused') {
+      finishPlayback(playback.token, true);
+    }
+  });
+
+  // ---------------------------------------------------------------- card state
+
+  function closeCard(stopAudio) {
+    var cards = view.querySelectorAll('.card');
+    for (var i = 0; i < cards.length; i++) cards[i].remove();
+    var rows = view.querySelectorAll('.prow[aria-expanded="true"]');
+    for (var j = 0; j < rows.length; j++) rows[j].setAttribute('aria-expanded', 'false');
+    state.card.i = null;
+    state.card.container = null;
+    if (stopAudio !== false) resetPlayback(false);
+    logEvent('card:close');
+  }
+
+  function insertCard(i, containerName, focus) {
+    var container = containerByName(containerName);
+    var row = findRow(i, container);
+    if (!row) return false;
+    closeCard(false);
+    resetPlayback(false);
+    prefetchAt(i);
+    state.card.i = i;
+    state.card.container = containerName;
+    row.setAttribute('aria-expanded', 'true');
+    row.insertAdjacentHTML('afterend', card(i));
+    if (focus) {
+      var c = view.querySelector('.card[data-card="' + i + '"]');
+      if (c) {
+        c.classList.add('opp-focus');
+        scrollToEl(c, true);
+      }
+    }
+    logEvent('card:open', { i: i, container: containerName });
+    return true;
+  }
+
+  function toggleCard(btn) {
+    var i = +btn.getAttribute('data-i');
+    var containerName = containerOfButton(btn);
+    if (state.card.i === i && state.card.container === containerName) {
+      closeCard(true);
+      render();
+      return;
+    }
+    if (insertCard(i, containerName, false) && sampleMode) {
+      var c = view.querySelector('.card[data-card="' + i + '"]');
+      if (c && c.getBoundingClientRect().bottom > window.innerHeight - 16) scrollToEl(c, true);
+    }
+    render();
+  }
+
+  // ---------------------------------------------------------------- transitions
+
+  function setMode(m, value) {
+    if (m !== 'scene' && m !== 'particle') return;
+    resetPlayback(false);
+    if (m !== state.browse.mode) {
+      state.scroll.positions[state.browse.mode] = window.scrollY;
+      state.browse.mode = m;
+      state.browse.atCategories = false;
+      state.browse.chipsExpanded = true;
+      closeCard(false);
+    }
+    if (value !== undefined && validCategory(m, value)) state.browse.filter[m] = value;
+    logEvent('browse:mode', { mode: m, value: value == null ? null : value });
+    render({ results: true });
+    persistState();
+  }
+
+  function commitSearch(force) {
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+      searchTimer = 0;
+    }
+    var q = search.value.trim();
+    if (q === state.search.q && !force) {
+      clearBtn.hidden = !q;
+      return;
+    }
+    if (q && !state.search.hasOriginY) {
+      state.search.originY = window.scrollY;
+      state.search.hasOriginY = true;
+    }
+    state.search.q = q;
+    if (!q) search.value = '';
+    clearBtn.hidden = !q;
+    closeCard(true);
+    logEvent('search:commit', q || '');
+    render({ results: true });
+    if (!q && state.search.hasOriginY) {
+      var y = state.search.originY;
+      state.search.hasOriginY = false;
+      state.search.originY = 0;
+      scrollToY(y, false);
+    }
+  }
+
+  function openOppTarget(i) {
+    var e = D.entries[i];
+    if (!e) return false;
+    resetPlayback(false);
+    closeCard(false);
+    if (state.search.q) {
+      state.search.q = '';
+      search.value = '';
+      clearBtn.hidden = true;
+    }
+    state.browse.mode = 'scene';
+    state.browse.atCategories = false;
+    state.browse.chipsExpanded = true;
+    state.browse.filter.scene = validCategory('scene', e.c) ? e.c : 'all';
+    render({ results: true });
+    if (!insertCard(i, 'scene', true)) return false;
+    render();
+    persistState();
+    return true;
+  }
+
+  function jumpToOpp(i) {
+    if (state.opposite && state.opposite.target === i) {
+      returnToOppOrigin();
+      return;
+    }
+    if (!D.entries[i]) return;
+    var origin;
+    if (state.opposite) {
+      origin = state.opposite.origin;
+    } else {
+      origin = {
+        browse: clone(state.browse),
+        search: clone(state.search),
+        card: clone(state.card),
+        y: window.scrollY
+      };
+    }
+    state.opposite = { origin: origin, target: i };
+    logEvent('opposite:jump', i);
+    if (!openOppTarget(i)) {
+      state.opposite = null;
+      render();
+    }
+  }
+
+  function returnToOppOrigin() {
+    var o = state.opposite;
+    if (!o) return;
+    resetPlayback(false);
+    closeCard(false);
+    state.browse = clone(o.origin.browse);
+    state.search = clone(o.origin.search);
+    state.card = clone(o.origin.card);
+    state.opposite = null;
+    search.value = state.search.q;
+    clearBtn.hidden = !state.search.q;
+    logEvent('opposite:return', o.target);
+    render({ results: true });
+    if (state.card.i != null) {
+      var name = state.search.q ? 'results' : state.browse.mode;
+      var row = findRow(state.card.i, containerByName(name));
+      if (row) {
+        state.card.container = name;
+        row.setAttribute('aria-expanded', 'true');
+        row.insertAdjacentHTML('afterend', card(state.card.i));
+        var c = view.querySelector('.card[data-card="' + state.card.i + '"]');
+        if (c) c.classList.add('opp-focus');
+      } else {
+        state.card.i = null;
+        state.card.container = null;
+      }
+    }
+    render();
+    scrollToY(o.origin.y, false);
+    persistState();
+  }
+
+  // ---------------------------------------------------------------- debug snapshot
+
+  function publicState() {
+    return {
+      view: currentView(),
+      browse: clone(state.browse),
+      search: clone(state.search),
+      card: clone(state.card),
+      opposite: state.opposite ? clone(state.opposite) : null,
+      scroll: {
+        positions: clone(state.scroll.positions),
+        programmatic: !!state.scroll.programmatic
+      },
+      voice: state.voice,
+      audio: {
+        status: playback.status,
+        token: playback.token,
+        i: playback.i,
+        k: playback.k,
+        voice: playback.voice,
+        pausedAt: playback.pausedAt,
+        stopAt: playback.stopAt,
+        src: playback.src
+      },
+      events: clone(events)
+    };
+  }
+
+  var debugApi = { getState: publicState };
+  if (Object.freeze) Object.freeze(debugApi);
+  window.__collocation = debugApi;
+
+  // ---------------------------------------------------------------- wire up
 
   rowScene.innerHTML = '<button type="button" data-scene="all">全部</button>' +
-    D.scene.map(function (g) { return '<button type="button" data-scene="' + g.id + '">' + esc(g.zh) + '</button>'; }).join('');
+    D.scene.map(function (g) {
+      return '<button type="button" data-scene="' + g.id + '">' + esc(g.zh) + '</button>';
+    }).join('');
   rowPart.innerHTML = '<button type="button" data-particle="all">全部</button>' +
-    D.particle.map(function (g) { return '<button type="button" data-particle="' + g.p + '">' + esc(g.label || g.p) + '</button>'; }).join('');
+    D.particle.map(function (g) {
+      return '<button type="button" data-particle="' + g.p + '">' + esc(g.label || g.p) + '</button>';
+    }).join('');
 
   function paintVoice() {
     for (var i = 0; i < voiceBtns.length; i++) {
-      voiceBtns[i].setAttribute('aria-pressed', voiceBtns[i].getAttribute('data-voice') === voice ? 'true' : 'false');
+      voiceBtns[i].setAttribute('aria-pressed', voiceBtns[i].getAttribute('data-voice') === state.voice ? 'true' : 'false');
     }
+    renderDebugState();
   }
+
   for (var v = 0; v < voiceBtns.length; v++) {
     voiceBtns[v].addEventListener('click', function (e) {
-      stopPlayback(false);
-      if (sampleMode) playGen++;
-      voice = e.currentTarget.getAttribute('data-voice');
-      try { localStorage.setItem(KEY_VOICE, voice); } catch (err) {}
+      resetPlayback(false);
+      state.voice = e.currentTarget.getAttribute('data-voice');
+      try { localStorage.setItem(KEY_VOICE, state.voice); } catch (err) {}
       paintVoice();
-      setTimeout(function () { prefetchVisible(voice); }, 0);
+      logEvent('voice', state.voice);
+      setTimeout(function () { prefetchVisible(state.voice); }, 0);
     });
   }
-  paintVoice();
+
   rowScene.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
-    atCategories = false;
+    state.browse.atCategories = false;
     setMode('scene', b.getAttribute('data-scene'));
   });
+
   rowPart.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
     setMode('particle', b.getAttribute('data-particle'));
   });
+
   rowTheme.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
-    if (b.hasAttribute('data-theme-back')) { atCategories = true; setChips(mode); return; }
-    var target = view.querySelector('.theme[data-theme="' + b.getAttribute('data-theme') + '"]');
-    scrollToEl(target);
+    if (b.hasAttribute('data-theme-back')) {
+      state.browse.atCategories = true;
+      logEvent('browse:theme-back');
+      render();
+      return;
+    }
+    scrollToEl(view.querySelector('.theme[data-theme="' + b.getAttribute('data-theme') + '"]'));
   });
+
   for (var m = 0; m < modeBtns.length; m++) {
     modeBtns[m].addEventListener('click', function (e) {
       var next = e.currentTarget.getAttribute('data-mode');
-      if (next === mode) { setChipsExpanded(!chipsExpanded); return; }
-      atCategories = false;
+      if (next === state.browse.mode) {
+        setChipsExpanded(!state.browse.chipsExpanded);
+        return;
+      }
+      state.browse.atCategories = false;
       setChipsExpanded(true);
-      setMode(next, filter[next]);
+      setMode(next, state.browse.filter[next]);
     });
   }
+
   view.addEventListener('click', function (e) {
     var ret = e.target.closest('[data-opp-return-inline]');
     if (ret) { returnToOppOrigin(); return; }
@@ -810,78 +1377,98 @@ html[data-theme] .sample-list .prow[aria-expanded="true"] {
     var b = e.target.closest('.prow');
     if (b) toggleCard(b);
   });
+
   histback.addEventListener('click', returnToOppOrigin);
 
-  function runSearch() {
-    q = search.value.trim();
-    if (q) closeCard();
-    clearBtn.hidden = !q;
-    if (q && !beforeSearchY) beforeSearchY = window.scrollY;
-    applyFilters();
-    if (!q && beforeSearchY) {
-      window.scrollTo(0, beforeSearchY);
-      beforeSearchY = 0;
-    }
-    if (q) live.textContent = '搜索已更新';
-  }
   var searchTimer = 0;
   search.addEventListener('input', function () {
     if (searchTimer) clearTimeout(searchTimer);
-    searchTimer = setTimeout(runSearch, 80);
+    searchTimer = setTimeout(function () {
+      searchTimer = 0;
+      commitSearch(false);
+    }, 80);
   });
-  clearBtn.addEventListener('click', function () { search.value = ''; runSearch(); search.focus(); });
+  clearBtn.addEventListener('click', function () {
+    search.value = '';
+    commitSearch(true);
+    search.focus();
+  });
   search.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') {
-      var first = results.querySelector('.prow');
-      if (first) { toggleCard(first); scrollToEl(first); }
+    if (e.key !== 'Enter') return;
+    commitSearch(true);
+    var first = results.querySelector('.prow');
+    if (first) {
+      toggleCard(first);
+      scrollToEl(first);
     }
   });
+
   document.addEventListener('keydown', function (e) {
     var tag = (e.target.tagName || '').toLowerCase();
     if (e.key === '/' && tag !== 'input' && tag !== 'textarea') {
-      e.preventDefault(); search.focus(); search.select();
+      e.preventDefault();
+      search.focus();
+      search.select();
     } else if (e.key === 'Escape') {
-      if (search.value) { search.value = ''; runSearch(); }
-      else if (open != null) {
-        var row = sampleMode ? view.querySelector('.prow[data-i="' + open + '"]') : null;
-        closeCard();
+      search.value = '';
+      commitSearch(true);
+      if (state.search.q) return;
+      if (state.card.i != null) {
+        var row = findRow(state.card.i, containerByName(state.card.container));
+        closeCard(true);
+        render();
         if (row) row.focus();
+      } else if (document.activeElement === search) {
+        search.blur();
       }
-      else if (document.activeElement === search) search.blur();
     }
   });
 
   document.addEventListener('npesl:context', function (e) {
     var d = (e && e.detail) || {};
     if (d.particle) {
-      if (d.kind === 'root') { filter.particle = 'all'; applyFilters(); window.scrollTo(0, 0); }
-      else {
-        var pg = view.querySelector('.group[data-particle="' + d.group + '"]');
-        scrollToEl(pg);
+      if (d.kind === 'root') {
+        setMode('particle', 'all');
+        scrollToY(0, false);
+      } else {
+        scrollToEl(view.querySelector('.group[data-particle="' + d.group + '"]'));
       }
       return;
     }
     if (d.kind === 'root') {
-      filter.scene = 'all'; atCategories = true; applyFilters(); window.scrollTo(0, 0);
+      state.browse.atCategories = true;
+      setMode('scene', 'all');
+      scrollToY(0, false);
       return;
     }
     scrollToEl(d.theme ? view.querySelector('.theme[data-theme="' + d.theme + '"]') : null);
   });
 
-  var stateTimer = 0;
   window.addEventListener('scroll', function () {
-    positions[mode] = window.scrollY;
-    if (stateTimer) clearTimeout(stateTimer);
-    stateTimer = setTimeout(persistState, 120);
+    saveScroll();
   }, { passive: true });
-  window.addEventListener('pagehide', function () { positions[mode] = window.scrollY; persistState(); });
+  window.addEventListener('pagehide', function () {
+    if (!state.scroll.programmatic) {
+      state.scroll.positions[state.browse.mode] = window.scrollY;
+    }
+    persistState();
+  });
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+  document.addEventListener('npesl:scroll-layout', restoreInitialScroll, { once: true });
+  requestAnimationFrame(function () { requestAnimationFrame(restoreInitialScroll); });
 
-  applyFilters();
-  setChipsExpanded(chipsExpanded);
-  showOppReturn();
+  buildLabels();
+  view.innerHTML = '<div class="modeview" data-mv="scene">' + sceneHtml() + '</div>' +
+    '<div class="modeview" data-mv="particle" hidden>' + partHtml() + '</div>' +
+    '<div id="results" hidden></div>';
+  modeViews.scene = view.querySelector('[data-mv="scene"]');
+  modeViews.particle = view.querySelector('[data-mv="particle"]');
+  results = document.getElementById('results');
+  setChipsExpanded(state.browse.chipsExpanded);
+  paintVoice();
+  render({ results: true });
   bindRows();
-  if (positions[mode]) requestAnimationFrame(function () { window.scrollTo(0, positions[mode]); });
+  logEvent('state:init', { mode: state.browse.mode, view: currentView() });
 })();
 
 </script>

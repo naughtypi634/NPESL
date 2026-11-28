@@ -224,6 +224,57 @@ const audioState = () => evaluate(`(() => {
   } : null;
 })()`);
 
+// Collocation 专用辅助：每个探针都从干净的浏览/音色状态开始。
+// 音频请求可暂停再放行，用来验证加载中取消、切音色和失败重试。
+const resetCollocation = async () => {
+  await evaluate(`(() => {
+    try { sessionStorage.removeItem('pv-index-state-v1'); } catch {}
+    try { localStorage.setItem('pv-voice', 'f'); } catch {}
+    try { localStorage.setItem('npesl-theme', 'light'); } catch {}
+  })()`);
+  await goto('/collocation/');
+  return waitFor('!!window.__collocation', 3000);
+};
+
+const collocationState = () => evaluate('window.__collocation.getState()');
+
+const installCollocationAudioSpy = () => evaluate(`(() => {
+  window.__playLog = [];
+  window.__pauseCount = 0;
+  window.__fetchUrls = [];
+  window.__audioFetchResolvers = [];
+  window.__playPolicy = 'deferred';
+  const realFetch = window.fetch.bind(window);
+  window.fetch = function (url, init) {
+    if (!init || init.cache !== 'force-cache') {
+      window.__fetchUrls.push(String(url));
+      return new Promise((resolve, reject) => {
+        window.__audioFetchResolvers.push(() => realFetch(url, init).then(resolve, reject));
+      });
+    }
+    return realFetch(url, init);
+  };
+  const realPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    window.__playLog.push(this.src || this.currentSrc);
+    if (window.__playPolicy === 'reject') return Promise.reject(new Error('stub'));
+    return realPlay.apply(this, arguments);
+  };
+  const realPause = HTMLMediaElement.prototype.pause;
+  HTMLMediaElement.prototype.pause = function () {
+    window.__pauseCount++;
+    return realPause.apply(this, arguments);
+  };
+  return true;
+})()`);
+
+const flushCollocationAudio = () => evaluate(`(() => {
+  const rs = window.__audioFetchResolvers || [];
+  window.__audioFetchResolvers = [];
+  rs.forEach((r) => r());
+  return true;
+})()`);
+
 const results = [];
 function record(name, ok, detail) {
   results.push({ name, ok, detail });
@@ -862,7 +913,285 @@ async function probeCollocationState() {
   };
 }
 
+async function probeCollocationMode() {
+  if (!await resetCollocation()) return { ok: false, detail: '页面未准备好' };
+  await click('[data-mode="particle"]');
+  const particle = await evaluate(`(() => {
+    const s = window.__collocation.getState();
+    const saved = JSON.parse(sessionStorage.getItem('pv-index-state-v1') || 'null');
+    return {
+      mode: s.browse.mode, card: s.card.i, saved: saved && saved.mode,
+      sceneHidden: document.querySelector('[data-mv="scene"]').hidden,
+      partHidden: document.querySelector('[data-mv="particle"]').hidden,
+    };
+  })()`);
+  await click('[data-mv="particle"] .prow');
+  const cardOpened = await waitFor("!!document.querySelector('[data-mv=\"particle\"] .card')", 2000);
+  await click('[data-mode="scene"]');
+  const scene = await evaluate(`(() => {
+    const s = window.__collocation.getState();
+    const saved = JSON.parse(sessionStorage.getItem('pv-index-state-v1') || 'null');
+    return {
+      mode: s.browse.mode, cards: document.querySelectorAll('.card').length,
+      saved: saved && saved.mode,
+      sceneHidden: document.querySelector('[data-mv="scene"]').hidden,
+    };
+  })()`);
+  const picked = await evaluate(`(() => {
+    const b = [...document.querySelectorAll('[data-chips="scene"] button')]
+      .find((x) => x.getAttribute('data-scene') !== 'all');
+    if (!b) return null;
+    const cat = b.getAttribute('data-scene');
+    b.click();
+    const s = window.__collocation.getState();
+    const saved = JSON.parse(sessionStorage.getItem('pv-index-state-v1') || 'null');
+    const shown = [...document.querySelectorAll('[data-mv="scene"] .group')]
+      .filter((g) => !g.hidden);
+    return {
+      cat, filter: s.browse.filter.scene, saved: saved && saved.state.scene,
+      shown: shown.length, only: shown.length === 1
+        && shown[0].getAttribute('data-cat') === cat,
+    };
+  })()`);
+  const rootReady = await waitFor("!!document.querySelector('.sp-context-root')?.textContent", 2000);
+  await click('.sp-context-root');
+  const root = await evaluate(`(() => {
+    const s = window.__collocation.getState();
+    const saved = JSON.parse(sessionStorage.getItem('pv-index-state-v1') || 'null');
+    return { filter: s.browse.filter.scene, atCategories: s.browse.atCategories,
+      saved: saved && saved.state.scene };
+  })()`);
+  const ok = particle.mode === 'particle' && particle.card === null && particle.saved === 'particle'
+    && particle.sceneHidden && !particle.partHidden && cardOpened
+    && scene.mode === 'scene' && scene.cards === 0 && scene.saved === 'scene'
+    && !scene.sceneHidden && picked && picked.only && picked.filter === picked.cat
+    && picked.saved === picked.cat && rootReady && root.filter === 'all'
+    && root.atCategories && root.saved === 'all';
+  return {
+    ok,
+    detail: `mode=${particle.mode}/${scene.mode} card=${cardOpened}/${scene.cards} filter=${picked?.cat} root=${root.filter}`,
+  };
+}
+
+async function probeCollocationSearchKeys() {
+  if (!await resetCollocation()) return { ok: false, detail: '页面未准备好' };
+  const pick = await evaluate(`(() => {
+    const es = window.COLLOCATION_INDEX.entries;
+    const count = (q) => es.reduce((n, e) => n
+      + (JSON.stringify(e).toLowerCase().indexOf(q.toLowerCase()) >= 0 ? 1 : 0), 0);
+    const a = es.find((e) => e.zh && e.zh.length >= 5
+      && count(e.zh.slice(0, 4).toLowerCase()) === 1);
+    if (!a) return null;
+    const q1 = a.zh.slice(0, 4);
+    const b = es.find((e) => e !== a && e.zh && e.zh.length >= 5
+      && count(e.zh.slice(0, 4).toLowerCase()) === 1
+      && e.zh.slice(0, 4) !== q1 && e.zh.indexOf(q1) < 0 && q1.indexOf(e.zh.slice(0, 4)) < 0);
+    if (!b) return null;
+    return { q1, q2: b.zh.slice(0, 4), i1: es.indexOf(a), i2: es.indexOf(b), h2: b.h };
+  })()`);
+  if (!pick) return { ok: false, detail: '找不到两个可区分的中文词条' };
+  await evaluate(`(() => {
+    const q = document.getElementById('q');
+    q.value = ${JSON.stringify(pick.q1)};
+    q.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  })()`);
+  const firstRows = await waitFor("document.querySelectorAll('#results .prow').length > 0", 3000);
+  const stale = await evaluate("Number(document.querySelector('#results .prow')?.dataset.i)");
+  const entered = await evaluate(`(() => {
+    const q = document.getElementById('q');
+    q.value = ${JSON.stringify(pick.q2)};
+    q.dispatchEvent(new Event('input', { bubbles: true }));
+    q.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    return window.__collocation.getState().search.q;
+  })()`);
+  await waitFor("!!document.querySelector('#results .card')", 3000);
+  const card = await evaluate(`(() => {
+    const s = window.__collocation.getState();
+    const c = document.querySelector('#results .card');
+    const b = c && c.querySelector('.say');
+    return {
+      q: s.search.q, i: s.card.i, staleDifferent: s.card.i !== ${Number(stale)},
+      head: c ? c.querySelector('.w').textContent : '',
+      extraBadges: c ? c.querySelectorAll('.badge.kind, .badge.reg, .badge.split').length : -1,
+      label: b ? b.getAttribute('aria-label') : '',
+      width: b ? b.getBoundingClientRect().width : 0,
+    };
+  })()`);
+  await evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+  const cleared = await waitFor("document.getElementById('results').hidden && !document.querySelector('.card')", 2000);
+  const q = await evaluate("document.getElementById('q').value");
+  const ok = firstRows && entered === pick.q2 && card.q === pick.q2 && card.i === pick.i2
+    && card.staleDifferent && card.head === pick.h2 && card.extraBadges === 0
+    && card.label.startsWith('播放：') && card.width >= 40 && cleared && q === '';
+  return {
+    ok,
+    detail: `q=${entered} card=${card.i}/${pick.i2} stale=${stale} label=${card.label} clear=${cleared}`,
+  };
+}
+
+async function probeCollocationOppSearch() {
+  if (!await resetCollocation()) return { ok: false, detail: '页面未准备好' };
+  const pick = await evaluate(`(() => {
+    const es = window.COLLOCATION_INDEX.entries;
+    for (let i = 0; i < es.length; i++) {
+      const e = es[i];
+      if (!e.opp || !e.opp.length || !e.zh || e.zh.length < 5) continue;
+      const j = e.opp.find((o) => es[o.i] && o.i !== i);
+      if (j) return { i, j: j.i, q: e.zh.slice(0, 4) };
+    }
+    return null;
+  })()`);
+  if (!pick) return { ok: false, detail: '找不到可用于搜索的反义词条' };
+  await evaluate(`(() => {
+    const q = document.getElementById('q');
+    q.value = ${JSON.stringify(pick.q)};
+    q.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  if (!await waitFor(`!!document.querySelector('#results .prow[data-i="${pick.i}"]')`, 3000)) {
+    return { ok: false, detail: '搜索结果里没有来源词' };
+  }
+  await click(`#results .prow[data-i="${pick.i}"]`);
+  if (!await waitFor(`!!document.querySelector('#results .card[data-card="${pick.i}"] .opp-btn')`, 2000)) {
+    return { ok: false, detail: '来源词卡片没有反义按钮' };
+  }
+  await click(`#results .card[data-card="${pick.i}"] .opp-btn[data-opp-i="${pick.j}"]`);
+  await waitFor(`!!document.querySelector('.card[data-card="${pick.j}"] [data-opp-return-inline]')`, 3000);
+  const jumped = await evaluate(`(() => {
+    const s = window.__collocation.getState();
+    const c = document.querySelector('.card[data-card="${pick.j}"]');
+    return {
+      visible: !!c && c.offsetParent !== null, card: s.card.i, target: s.opposite && s.opposite.target,
+      view: s.view, mode: s.browse.mode, histbar: !document.getElementById('histbar').hidden,
+      q: document.getElementById('q').value,
+    };
+  })()`);
+  await click(`.card[data-card="${pick.j}"] [data-opp-return-inline]`);
+  await waitFor(`!!document.querySelector('#results .card[data-card="${pick.i}"]')`, 3000);
+  const back = await evaluate(`(() => {
+    const s = window.__collocation.getState();
+    const c = document.querySelector('#results .card[data-card="${pick.i}"]');
+    return {
+      visible: !!c && c.offsetParent !== null, card: s.card.i, q: s.search.q,
+      input: document.getElementById('q').value, histbar: !document.getElementById('histbar').hidden,
+    };
+  })()`);
+  const ok = jumped.visible && jumped.card === pick.j && jumped.target === pick.j
+    && jumped.view === 'browse' && jumped.mode === 'scene' && jumped.histbar && jumped.q === ''
+    && back.visible && back.card === pick.i && back.q === pick.q
+    && back.input === pick.q && !back.histbar;
+  return { ok, detail: `jump=${jumped.card}/${jumped.mode} back=${back.card}/${back.q}` };
+}
+
+async function probeCollocationPlayCancel() {
+  if (!await resetCollocation()) return { ok: false, detail: '页面未准备好' };
+  await installCollocationAudioSpy();
+  await click('.prow');
+  if (!await waitFor("!!document.querySelector('.card .say')", 2000)) {
+    return { ok: false, detail: '卡片未打开' };
+  }
+  await click('.card .say');
+  const loading = await waitFor("document.querySelector('.card .say')?.getAttribute('aria-busy') === 'true'", 2000);
+  await click('.card .say');
+  const cancelled = await evaluate(`(() => {
+    const b = document.querySelector('.card .say');
+    return {
+      status: window.__collocation.getState().audio.status,
+      busy: b.hasAttribute('aria-busy'), on: b.classList.contains('on'),
+    };
+  })()`);
+  await flushCollocationAudio();
+  await sleep(200);
+  const noLatePlay = await evaluate("(window.__playLog || []).length === 0");
+  await evaluate("window.__playPolicy = 'ok'");
+  await click('.card .say');
+  await flushCollocationAudio();
+  const played = await waitFor("(window.__playLog || []).length === 1 && !!document.querySelector('.card .say.on')", 4000);
+  const before = await evaluate('window.__pauseCount');
+  await evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+  await sleep(200);
+  const after = await evaluate(`(() => ({
+    cards: document.querySelectorAll('.card').length,
+    expanded: document.querySelectorAll('.prow[aria-expanded="true"]').length,
+    pauses: window.__pauseCount, plays: window.__playLog.length,
+  }))()`);
+  const ok = loading && cancelled.status === 'idle' && !cancelled.busy && !cancelled.on
+    && noLatePlay && played && after.cards === 0 && after.expanded === 0
+    && after.pauses > before && after.plays === 1;
+  return {
+    ok,
+    detail: `load=${loading} cancel=${cancelled.status} late=${!noLatePlay} play=${played} pause=${after.pauses - before}`,
+  };
+}
+
+async function probeCollocationVoiceRace() {
+  if (!await resetCollocation()) return { ok: false, detail: '页面未准备好' };
+  await installCollocationAudioSpy();
+  await click('.prow');
+  if (!await waitFor("!!document.querySelector('.card .say')", 2000)) {
+    return { ok: false, detail: '卡片未打开' };
+  }
+  const want = await evaluate(`(() => {
+    const i = Number(document.querySelector('.card').dataset.card);
+    const d = window.COLLOCATION_INDEX;
+    const e = d.entries[i];
+    return 'audio/' + d.spr[e.sp - 1].m;
+  })()`);
+  await click('.card .say');
+  const loading = await waitFor("document.querySelector('.card .say')?.getAttribute('aria-busy') === 'true'", 2000);
+  await click('[data-voice="m"]');
+  await flushCollocationAudio();
+  await sleep(200);
+  const stale = await evaluate(`(() => ({
+    plays: (window.__playLog || []).length,
+    voice: window.__collocation.getState().voice,
+    saved: localStorage.getItem('pv-voice'),
+  }))()`);
+  await click('.card .say');
+  await flushCollocationAudio();
+  const played = await waitFor("(window.__playLog || []).length === 1 && !!document.querySelector('.card .say.on')", 4000);
+  const urls = await evaluate('(window.__fetchUrls || []).slice()');
+  const ok = loading && stale.plays === 0 && stale.voice === 'm' && stale.saved === 'm'
+    && played && urls.length > 0 && urls[urls.length - 1] === want;
+  return { ok, detail: `load=${loading} stalePlay=${stale.plays} voice=${stale.voice} play=${played} want=${want}` };
+}
+
+async function probeCollocationPlayError() {
+  if (!await resetCollocation()) return { ok: false, detail: '页面未准备好' };
+  await installCollocationAudioSpy();
+  await evaluate("window.__playPolicy = 'reject'");
+  await click('.prow');
+  if (!await waitFor("!!document.querySelector('.card .say')", 2000)) {
+    return { ok: false, detail: '卡片未打开' };
+  }
+  await click('.card .say');
+  await flushCollocationAudio();
+  const failed = await waitFor("document.querySelector('.card .say')?.classList.contains('err')", 3000);
+  const err = await evaluate(`(() => {
+    const b = document.querySelector('.card .say');
+    return {
+      status: window.__collocation.getState().audio.status,
+      busy: b.hasAttribute('aria-busy'), on: b.classList.contains('on'),
+      live: document.getElementById('live').textContent,
+    };
+  })()`);
+  await evaluate("window.__playPolicy = 'ok'");
+  await click('.card .say');
+  await flushCollocationAudio();
+  const retried = await waitFor("document.querySelector('.card .say')?.classList.contains('on') && !document.querySelector('.card .say').classList.contains('err')", 4000);
+  const plays = await evaluate('(window.__playLog || []).length');
+  const ok = failed && err.status === 'error' && !err.busy && !err.on
+    && err.live.includes('失败') && retried && plays === 1;
+  return { ok, detail: `err=${failed}/${err.status} busy=${err.busy} retry=${retried} plays=${plays}` };
+}
+
 if (!SKIP_PLAYBACK) {
+  await probe('collocation-mode', probeCollocationMode);
+  await probe('collocation-search-keys', probeCollocationSearchKeys);
+  await probe('collocation-opp-search', probeCollocationOppSearch);
+  await probe('collocation-play-cancel', probeCollocationPlayCancel);
+  await probe('collocation-voice-race', probeCollocationVoiceRace);
+  await probe('collocation-play-error', probeCollocationPlayError);
   await probe('collocation-search', probeCollocationSearch);
   await probe('collocation-audio', probeCollocationAudioStates);
   await probe('collocation-state', probeCollocationState);
