@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Validate B2 logical-stress annotations and write a review page.
+"""Validate Conversation logical-stress annotations and write a review page.
 
-    .venv\\Scripts\\python.exe -I tools\\stress_report.py
-    .venv\\Scripts\\python.exe -I tools\\stress_report.py --require-all
+    .venv\\Scripts\\python.exe -I tools\\stress_report.py --level A1 --unit 1
+    .venv\\Scripts\\python.exe -I tools\\stress_report.py --level B1 --unit 1
+    .venv\\Scripts\\python.exe -I tools\\stress_report.py --level ESLSE --unit 1
+    .venv\\Scripts\\python.exe -I tools\\stress_report.py --level A1 --unit 1 --require-all
 
-Each annotated line needs one primary stress and at least one secondary
-stress.  The review page lives in ``build/prosody-b2-unit1/`` and compares
-the old Edge clip with the new Azure clip when both exist.  No network calls.
+Use ``--level A1|B1|ESLSE`` explicitly.  Lines selected for review need one to
+three primary stresses; secondary stresses are optional and may be zero.  The
+report also checks mark counts, primary/secondary overlap, rise/fall conflicts
+and invalid token positions.  Without ``--require-all``, unannotated body and
+question lines are warnings; with it, they are errors.
+
+The review page lives in ``build/prosody-<level>-unit<unit>/``.  It reads only
+existing plain and stressed clips from ``build/tts/cs/`` for side-by-side
+listening, shows missing audio explicitly, and never synthesizes or calls the
+network.
 """
 
 from __future__ import annotations

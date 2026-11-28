@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
-"""Assemble reviewed zh-en question batches into the single-file practice app.
+"""Generate the Question Drill pages and keep the authoritative bank in sync.
 
-Reads content/drill/final/batch-*.json (falling back to reviewed/ then raw/),
-validates every item, removes duplicate Chinese prompts, and injects the bank
-into tools/drill/template.html.
+By default (also explicit with ``--from-json``), read
+``content/drill/questions.json``, fill missing third answers from
+``third-answers.json``, merge non-duplicate items from
+``extra-questions.json``, then write the updated bank back to
+``questions.json``.  The same pass rebuilds per-question sprites and renders
+both the hosted page and the standalone page from ``tools/drill/template.html``.
+
+Only ``--from-batches`` rebuilds the bank from ``final/batch-*.json`` (falling
+back to ``reviewed/`` then ``raw/``), validates and deduplicates the batches,
+and then renders the pages.  Batch files cannot reproduce every item in the
+authoritative bank, so this mode must be chosen deliberately.
 """
 
 from __future__ import annotations
@@ -86,7 +94,7 @@ def build_sprites(bank: list[dict]) -> None:
     """每题每音色拼一条 sprite，并把每句的时间区间写回题库。
 
     逐条母版仍留在 audio/{f,m}/，重拼 sprite 或补录单句都靠它；
-    网页只引用 sprite，部署文件从 8,772 个降到 2,740 个。
+    网页只引用 sprite，部署包不需要逐条母版。
     """
     root = DRILL_APP / "audio"
     sprite_dir = root / "sprites"

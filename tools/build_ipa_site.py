@@ -3,23 +3,25 @@
 """美式英语音标表 -> NPESL 网页版。
 
 源：content/phonetics/Pronunciation音标表.md
-    40 个音标 × 10 个单词，单词里用 ** 标出该音标的拼写字母。
+    单词里用 ** 标出该音标的拼写字母。
 
-音频：先把已发布的 apps/ipa/Pronunciation音标表.pdf 里的内嵌录音抽出来，
-    只用于核对 400 条注记的顺序（注记 Rendition 里的 `voice-word.mp3`）。
-    页面默认（`--tts azure`）不再使用 PDF 原声：300 个单词全部用 Azure
-    Ava / Andrew（语速 -10%）各生成男女两版，整页音色一致。凭证在
-    ~/.azure-speech/key.txt。`--tts edge` 保留 PDF 原声、只给缺失性别补
-    Edge 录音，那是旧的混合方案。
+参考 PDF：content/phonetics/Pronunciation音标表.pdf
+    构建时抽出内嵌录音并核对注记顺序，但默认网页录音不使用 PDF 原声。
+    `--tts edge` 是保留 PDF 原声、只补缺失性别的旧混合方案。
 
-输出：apps/ipa/index.html + audio/*.mp3
-    页面自带返回按钮和主题切换（主题样式直接内联自 apps/site/），
-    所以本地直接打开也完整；组装站点时 build_cloudflare_site.py
-    看到内联标记就不再重复注入。
+音频：单独运行本脚本默认全量重新录制男女两版；`--skip-audio` 只复用已有
+    录音并重建页面与 sprite。统一入口 build_all.py 日常默认传
+    `--skip-audio`，只有明确要求重录时才使用 `--refresh-ipa-audio`。
+    在线语音凭证与当前音源见 docs/status.md。
+
+输出：apps/ipa/index.html + audio/ 下的逐条录音与 sprites/
+    页面使用全站主题文件；组装站点时由 build_cloudflare_site.py 统一处理。
+    每次重建都会先清空旧 sprite，再按当前录音重新生成。
 
 用法：
-    python -I tools/build_ipa_site.py              # 默认 azure 全量
-    python -I tools/build_ipa_site.py --tts edge   # 回退到 PDF + Edge 混合
+    python -I tools/build_ipa_site.py              # 单独运行：默认全量重录
+    python -I tools/build_ipa_site.py --skip-audio # 复用录音，只重建页面
+    python -I tools/build_ipa_site.py --tts edge   # 旧的 PDF + Edge 混合方案
 """
 
 from __future__ import annotations

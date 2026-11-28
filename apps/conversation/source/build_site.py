@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """Build the Conversation Starters web app.
 
-Source:  content/conversation/<LEVEL>/content.py（10 units × 5 stories）
+Source:  content/conversation/<LEVEL>/content.py（正文与可选 stress 标注）
+         content/conversation/<LEVEL>/stress/*.json（逻辑重音）
          content/conversation/zh/<level>.json（逐段中文翻译）
          content/conversation/zh/vocab-<level>.json（逐条词汇中文释义）
 Output:  apps/conversation/  —— 直接作为站点根下的 conversation/ 使用，
@@ -12,24 +13,30 @@ Output:  apps/conversation/  —— 直接作为站点根下的 conversation/ �
         source/build_site.py       本脚本
         source/pron.py             发音标注
         index.html                 级别菜单
-        a1/index.html              50 篇故事
-        a1/01-01-family.html       故事页（标题、词汇、句子可点读，可朗读全文）
-        audio/ava/sprites/         女声 Edge 语音（每页一条 sprite，gitignore）
-        audio/andrew/sprites/      男声 Edge 语音（每页一条 sprite，gitignore）
+        a1/index.html              级别入口
+        a1/<unit>-<story>.html     故事页（标题、词汇、句子可点读，可朗读全文）
+        audio/h2/sprites/          女声语音（每页一条 sprite）
+        audio/c/sprites/           男声语音（每页一条 sprite）
+
+普通故事默认使用 qwen-h2 / qwen-c 克隆音色；带 stress 标注的故事在加载时
+进入 Azure 重音路线。两类录音与逐词时间 sidecar 都必须先在
+build/tts/cs/ 中准备好；构建只复用匹配缓存，不会静默改用别的音源。
+当前语音环境与重建流程见 docs/status.md。
 
 页面里的音频地址指向 Cloudflare Pages 的独立音频项目
-（https://npesl-audio.pages.dev/audio/），因为主站加上两套语音会超过
-Cloudflare Pages 单次部署 20,000 个文件的上限。页面统一引用音频站的绝对地址。
+（https://npesl-audio.pages.dev/audio/）。主站与音频站分开部署，页面统一
+引用音频站的绝对地址；本地预览可用 --audio-base 覆盖。
 
-故事正文按整句点读，句内不再插意群隔断；连读（含 j/w 滑音）、省略、变音
-标记由 pron.py 生成。中文翻译逐句排在英文下面，不生成语音。
+故事正文按整句点读；连读（含 j/w 滑音）、省略、变音标记由 pron.py 生成。
+中文翻译逐句排在英文下面，不生成语音。正文逐词高亮依赖录音旁的 sidecar，
+缺时间文件的句子不会出现逐词高亮。
 
 用法：
     python -I apps/conversation/source/build_site.py                 # 全部页面 + 男女两套语音
     python -I apps/conversation/source/build_site.py --levels A1
     python -I apps/conversation/source/build_site.py --audio-levels A1,B1
     python -I apps/conversation/source/build_site.py --voices female
-    python -I apps/conversation/source/build_site.py --no-audio      # 只建页面
+    python -I apps/conversation/source/build_site.py --no-audio      # 只建页面，不补语音
 """
 
 from __future__ import annotations
@@ -411,9 +418,10 @@ def clip_key(text: str, spec: StressSpec = NO_STRESS,
              engine: str = "edge") -> str:
     """Cache key.
 
-    Plain Edge text keeps the original hash so existing masters are reused.
-    Azure lines (stressed or not) get a separate key: their audio and sidecar
-    must never overwrite the Edge master used by other levels.
+    The internal ``"edge"`` engine name denotes the legacy plain-text cache
+    namespace; the current default qwen voices reuse it.  Azure lines (stressed
+    or not) get a separate key so their audio and sidecar never overwrite a
+    plain master used by other stories.
     """
     if engine != "azure":
         return clip_hash(text)
@@ -428,7 +436,7 @@ def story_tts(story: dict) -> str:
 
 
 def azure_ready(mp3: Path, text: str, spec: StressSpec) -> bool:
-    """Sidecar belongs to this Azure clip and this stress variant."""
+    """Sidecar matches this stress variant, text and audio file size."""
     side = timing_path(mp3)
     if not side.exists():
         return False
@@ -452,10 +460,10 @@ def timing_path(mp3: Path) -> Path:
 def timing_ready(mp3: Path) -> bool:
     """True when the sidecar still describes this exact mp3 (size match).
 
-    Edge TTS is not byte-deterministic, so timings are only valid for the
-    audio produced by the same request.  The build hashes the bytes again
-    before trusting a sidecar; this cheap check only decides whether the
-    clip must be synthesized again.
+    A timed clip without a matching sidecar must be regenerated: its old word
+    boundaries would not line up with the audio on disk.  The build hashes the
+    bytes again before trusting a sidecar; this cheap check only decides which
+    clips need attention.
     """
     side = timing_path(mp3)
     if not side.exists():
@@ -484,7 +492,7 @@ def _words_match(edge_word: str, token: str) -> bool:
 
 
 def align_word_starts(text: str, words: list) -> list | None:
-    """Map Edge word boundaries onto WORD_RE tokens.
+    """Map cached word boundaries onto WORD_RE tokens.
 
     ``words`` is ``[[text, start, duration], ...]`` from the TTS sidecar.
     Returns one start time (seconds, relative to the clip) per token, or None
@@ -559,8 +567,9 @@ def story_texts(story: dict) -> list:
 def unique_entries(data: dict, levels) -> list[tuple[str, StressSpec, str]]:
     """(text, stress spec, engine) in clip order.
 
-    A story with ``"tts": "azure"`` renders every line with Azure, so one
-    page never mixes Edge and Azure timbre.  Other stories stay on Edge.
+    A story with ``"tts": "azure"`` renders every line with an Azure
+    stress-variant cache key, so one page never mixes plain and stressed audio.
+    Other stories use the plain cache keys reused by the default qwen voices.
     """
     seen = set()
     out: list[tuple[str, StressSpec, str]] = []
@@ -660,7 +669,7 @@ def synth_azure_one(text: str, spec: StressSpec, voice: str,
     """Azure SSML synthesis with primary/secondary prosody lifts.
 
     Runs in a worker thread (the Speech SDK is blocking).  The sidecar keeps
-    the same ``words`` shape the Edge path writes, so karaoke needs no change.
+    the same ``words`` shape as the plain clip path, so karaoke needs no change.
     """
     error = ""
     for attempt in range(1, 4):
@@ -706,7 +715,7 @@ def synth_azure_one(text: str, spec: StressSpec, voice: str,
 
 
 async def synth_all(items: list, voice: str, jobs: int, on_batch) -> tuple:
-    """items: [(text, spec, engine, target)] —— 按批并发，Edge/Azure 混合。"""
+    """items: [(text, spec, engine, target)] —— 按批并发，按引擎选择合成路径。"""
     started = time.time()
     done = 0
     failures = []
@@ -733,14 +742,14 @@ async def synth_all(items: list, voice: str, jobs: int, on_batch) -> tuple:
 
 def generate(voices: list, entries: list[tuple[str, StressSpec, str]],
              jobs: int, timed_texts: set | None = None) -> dict:
-    """Synthesize missing clips for every requested voice.
+    """Prepare missing clips for every requested voice.
 
-    ``entries`` are ``(text, stress spec, engine)``.  Azure lines (stressed
-    or not) use SSML and an engine-separated cache key; plain Edge lines keep
-    their existing masters.  ``timed_texts`` are the body sentences that need
-    word-boundary sidecars.  Edge TTS audio is not byte-deterministic, so an
-    existing clip without a matching sidecar has to be synthesized again: its
-    old boundaries would not line up with the audio on disk.
+    ``entries`` are ``(text, stress spec, engine)``.  Azure-routed lines use
+    SSML and an engine-separated cache key; plain lines keep their existing
+    masters.  ``timed_texts`` are the body sentences that need word-boundary
+    sidecars.  A timed clip without a matching sidecar must be regenerated.
+    The default qwen voices require locally generated masters; missing qwen
+    cache stops the build instead of silently changing voice.
     """
     timed_texts = timed_texts or set()
     CACHE.mkdir(parents=True, exist_ok=True)

@@ -18,6 +18,8 @@ Four layers, all against the current build/cloudflare-site:
                  errors, failed requests, blank pages, horizontal overflow)
                  and drives playback in every app from the local audio tree.
 
+A lightweight documentation check runs before these four layers.
+
 Exit code 0 = every hard check passed.
 """
 
@@ -29,6 +31,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_docs import check_docs  # noqa: E402
 from lib.cli import utf8_stdout  # noqa: E402
 from paths import AUDIO_OUT, SITE_OUT  # noqa: E402
 from verify.content import (  # noqa: E402
@@ -69,6 +72,17 @@ def main() -> int:
     site = Path(args.site)
     audio = Path(args.audio)
     failures: list[str] = []
+
+    print("\n=== 文档检查 ===")
+    doc_problems = check_docs()
+    if doc_problems:
+        failures.append(f"文档检查 {len(doc_problems)} 项")
+        for problem in doc_problems[:20]:
+            print(f"  FAIL {problem.location()} · {problem.detail}")
+        if len(doc_problems) > 20:
+            print(f"  … 另有 {len(doc_problems) - 20} 项")
+    else:
+        print("  PASS 文档链接、导入、路由目标和不可见控制字符")
 
     if args.label or args.diff:
         print("\n=== 产物快照 ===")

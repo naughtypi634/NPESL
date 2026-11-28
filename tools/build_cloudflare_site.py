@@ -295,10 +295,11 @@ def collocation_ignore(directory, names):
 
 
 def ipa_ignore(directory, names):
-    """部署只要拼好的 sprite，不搬逐词母版。"""
+    """部署只要页面、sprite 和必要资源，不搬逐词母版或说明文档。"""
+    skip = set(shutil.ignore_patterns("*.md")(directory, names))
     if Path(directory).name == "audio":
-        return {n for n in names if n.endswith(".mp3")}
-    return set()
+        skip |= {n for n in names if n.endswith(".mp3")}
+    return skip
 
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):

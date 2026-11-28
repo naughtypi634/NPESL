@@ -1,130 +1,84 @@
-# 短语搭配内容源
+# 短语搭配模块运行说明
 
-页面在 `apps/collocation/`，由 `apps/collocation/source/build.py` 生成。改内容只改这里。
+本说明只讲内容源、维护入口和生成方式。词条格式与写作要求见 [内容规范](../../apps/collocation/source/AUTHORING.md)；当前数量与语音后端见 [状态记录](../../docs/status.md)。
 
-41 个主题，共 **3,296 条**：原 30 个场景 1,279 条（短语动词 / 介词搭配 / 习语），
-其余从《日常英语短语手册》并入，另含 84 条近义锚点。
-`kind` 有 phrasal / prep / idiom / chunk 四种；`chunk` 覆盖单词、`be + -ed 形容词`、
-整句和日常短语。每条都有 `freq`（1–5），主题内按频率从高到低排：
-原顺序 70% + wordfreq 20% + tier 10%。页面不显示类型徽章给 `chunk`，
-短语动词显式显示【可分】/【不可分】。
+## 文件地图
 
-近义替换写在锚点词条的 `variants` 里（固定 3 条），每条带音标、语域、
-短例句和必填的差别说明；页面在卡片内显示。
+| 路径 | 用途 |
+|---|---|
+| `themes.json` | 主题顺序、分类、中英文标题、简介和允许的场景标签 |
+| `<主题 id>.json` | 每个主题的词条；文件内的 `theme` 必须与文件名一致 |
+| `opposites.json` | 可跳转的反义词条配对，以及只显示单词提示的反义关系 |
+| `frequency-overrides.json` | 人工锁定的使用频率 |
+| `phrasebook/theme-map.json` | 参考材料话题到现有主题的映射，只供导入维护使用 |
+| `../../apps/collocation/source/build.py` | 内容打包、音频拼接和页面生成 |
+| `../../apps/collocation/source/validate.py` | 内容结构与写作校验 |
+| `../../apps/collocation/source/index_script.js` | 目录、筛选、卡片、反义跳转和播放交互 |
+| `../../apps/collocation/source/index_style.css` | 索引页样式 |
+| `../../apps/collocation/source/*_worker.py` | 本地语音后端的工作脚本，由构建器调用 |
 
-`opposites.json` 存反义关系：`pairs` 是两两配对的词条 id（可跨主题、一条可挂多个），
-`word_opposites` 是「反义是单个单词」的提示（如 `take off` 起飞义 → `land`），只显示不跳转。
+正常构建不读取参考 PDF，也不执行导入脚本。`phrasebook/` 与导入产物不是页面运行时的数据源。
 
-```
-themes.json          41 个主题：分类、英文标题、中文标题、简介、对应 chip
-opposites.json       反义词条配对 + 单词反义提示
-frequency-overrides.json  人工锁定的 freq（如 be-tired = 5）
-phrasebook/
-  theme-map.json     200 个 PDF 话题 → 主题的映射，每个话题只用一次
-```
+## 构建
 
-【日常生活】
-errands.json              办事跑腿
-cooking.json              做饭采购
-weather.json              天气
-technology.json           科技数码
-shopping.json             购物
-ootd.json                 今日穿搭
-makeup.json               化妆流程
-weekend-plan.json         周末计划
-home.json                 居家
-eating-out.json           外出吃饭
+从库根目录运行：
 
-【出行与金钱】
-getting-around.json       出行
-transportation.json       交通
-directions.json           问路
-travel.json               旅行住宿
-money-banking.json        金钱银行
-
-【身体与健康】
-feeling-off.json          身体不适
-doctor.json               看病拿药
-fitness.json              运动与饮食
-
-【人际与情绪】
-feelings.json             情绪感受
-gossip.json               八卦
-conflicts.json            冲突
-frustrations.json         日常糟心事
-relationships.json        恋爱与家庭
-chatting.json             跟人聊天
-
-【工作与学习】
-office.json               办公室
-meetings.json             会议与项目
-job-hunting.json          求职面试
-study.json                学习考试
-
-【沟通与思考】
-decisions.json            想法与决定
-communication.json        沟通
-
+```powershell
+.venv\Scripts\python.exe -I apps\collocation/source/validate.py
+.venv\Scripts\python.exe -I tools\build_all.py --only collocation,site
 ```
 
-主题文件从原来的 30 个场景扩到 41 个，每章条数不再固定。`tier` / `level` 是可选字段。
-写内容的规矩见 `apps/collocation/source/AUTHORING.md`。
+只验证内容时运行 `validate.py`。只调试页面、且所需录音缓存已经齐全时，可以跳过语音合成：
 
-## 来源与取舍
+```powershell
+.venv\Scripts\python.exe -I apps\collocation/source/build.py --skip-audio
+```
 
-结构参考《口语-常见词组 完全版》（Harlan Jant）的编排方式：按人生场景分章、
-每条带 IPA / 语域 / 中译 / 例句 / 搭配 / 易混。**例句、释义、中文提示全部重写**，
-没有搬运原书句子（原书标明受版权保护）。
+构建器选项：
 
-2026-11-02 又按《Illustrated Phrasal Verb Dictionary》和《Work on Your Phrasal Verbs》
-做了全量对齐，补入 310 条（154 条短语动词、98 条介词搭配、58 条习语），按场景归入
-现有 30 章。两本书里重复的、英式专用的（排队类表达、knock up 等）和书页标题
-（your turn!）没有重复入库，所以总数是 1,277 而不是 1,308。后来又补了两条反义配对缺的词条
-（`sign out`、`get off on the wrong foot`），当时共 1,279 条。
+| 选项 | 作用 |
+|---|---|
+| `--skip-audio` | 不合成缺失录音，但仍检查并打包已有录音 |
+| `--keep-sprites` | 本地预览时保留旧拼接音频，避免反复重拼；正式构建不要用 |
+| `--tts` | 临时指定语音后端；当前使用情况见状态记录 |
 
-相对原书改掉的地方：
+## 生成物与音频边界
 
-- 场景从「中国留学生在英国」换成 2026 年中国成年人生活；
-- 英式英语统一改美式（原书的加油站、排队、妈妈、宿舍一类说法都换掉了）；
-- IPA 统一为美式一套（原书 `pass` 同时标 /pɑːs/ 和 /pæs/，`over` 同时标
-  /ˈoʊvər/ 和 /ˈəʊvə/）；
-- 去掉生造或极低频条目（原书 `X-ray through` 的例句不合语法，`Make after`、
-  `Zone in`、`Track back` 也不是母语者的日常说法），以及不算短语动词的
-  `Go home` / `Go outside` / `Make sense`；
-- 新增 `l1_note` 字段，专写中文母语者的迁移错误（代词夹中间、介词悬空、
-  turn on 不是 open the light）。
+- `../../apps/collocation/index.html` 是唯一页面，由构建器生成。
+- `../../apps/collocation/data.<摘要>.js` 保存目录和词条详情，文件名随内容变化；构建会删除不再引用的旧数据文件。
+- `../../apps/collocation/audio/f/`、`audio/m/` 保存按文本和音轨生成的单条录音缓存。
+- `../../apps/collocation/audio/sprites/` 保存拼接后的音频。页面只引用拼接音频，不直接引用单条录音。
+- 正式构建会先清理旧拼接音频，再按当前引用重建；`--skip-audio` 也不会保留旧拼接结果。
+- 旧版独立主题页会被构建器清理。不要手改索引页、数据文件、录音或拼接音频。
 
-## 2026-11 并入日常短语
+每个拼接音频覆盖一小段连续词条，页面用时间片播放其中的短语和例句。录音文件名带内容摘要，重录后不会让浏览器继续使用旧文件。
 
-`apps/collocation/Phrasebook-Complete.pdf`（200 个话题 × 10 条）按
-`phrasebook/theme-map.json` 并入现有场景，新增 12 个主题：
+## 页面实现约定
 
-- 日常：`morning` 起床与睡眠
-- 人际与情绪：`emotion-expressions` 情绪表达、`attitude-support` 态度与支持
-- 沟通与思考：`social-formulas` 社交客套、`requests-refusals` 请求与拒绝、
-  `agree-opinions` 同意与观点、`conversation-flow` 对话推进、
-  `explain-describe` 解释与叙述、`needs-obligation` 意愿与义务、
-  `change-comparison` 变化、异同与偏好、`time-place-memory` 时间、地点与记忆
+- 目录提供“场景话题”和“介词”两种浏览方式，都使用当前页展开，不跳转到独立主题页。
+- 场景模式按分类、主题展开；介词模式只收录非 `chunk` 词条。搜索会跨两种模式查找。
+- 点词条就地展开卡片，再点收起。卡片可以播放短语、例句、近义表达和常见用法。
+- `opposites.json` 的 `pairs` 在当前页内跳转，并保留“返回原词”；`word_opposites` 只显示提示，不跳转。
+- 卡片只显示两类徽章：`register: "spoken"` 显示【口语】；`kind: "phrasal"` 且 `separable: true` 显示【可分】。其他类型、等级和频率不显示徽章。
+- 主题内按 `freq` 从高到低排列，同分保持源文件顺序。
 
-导入的 2,000 行里，56 行与现有词条 head 相同且义项一致，没有重复入库；
-其余全部重写例句后并入，`kind` 用 `chunk`，不带 IPA。PDF 本身是 gitignore
-的参考材料，例句一律新写，导入脚本只读英文短语和中文释义。
+## 维护入口
 
-频率由 `tools/collocation/score_frequency.py` 生成，
-`tools/collocation/apply_frequency.py --force` 写回；人工锁定值放
-`frequency-overrides.json`。近义替换用 `tools/collocation/add_variants.py`
-或 `add_entries.py` 的 `variants` 字段写入。
+### 使用频率
 
-## 导航
+频率工具只生成建议，不会直接改内容：
 
-- 目录页只有一级/二级 chip，内容全部在当前页展开，不跳转。
-- 默认「场景话题」+「全部」；「全部」只表示该模式的全部（场景=所有分类，介词=所有介词）。
-- 切换一级时，二级回到该模式的「全部」。
-- 点词条就地展开完整卡片（例句、中文易错、搭配、易混），可再点收起；卡片内可点读。
-- 页面不显示任何计数或统计文案。
-- 数据在 `data.<hash>.js`（含词条详情与音频时间轴），首页 HTML 约 14KB。
+```powershell
+.venv\Scripts\python.exe -I tools\collocation/score_frequency.py
+.venv\Scripts\python.exe -I tools\collocation/apply_frequency.py
+.venv\Scripts\python.exe -I tools\collocation/apply_frequency.py --write
+```
 
-## 还没做
+`apply_frequency.py` 默认只预览；必须加 `--write` 才写回主题文件。默认保留已有 `freq`，`--force` 才会覆盖；人工锁定值优先于报告建议。
 
-- 每章的「三栏辨析」练习（原书按小品词归组、多组补语强制辨析的那种）。
-- 按基础动词（get / take / put…）检索的入口。
+### 导入与批量维护
+
+- [import_phrasebook.py](../../tools/collocation/import_phrasebook.py) 从参考 PDF 提取候选短语、中文释义和话题，写入 `build/phrasebook/`；不把原书例句作为内容导入。
+- [add_entries.py](../../tools/collocation/add_entries.py) 与 [add_variants.py](../../tools/collocation/add_variants.py) 用于批量补词条或近义表达。
+- [build_anchor_candidates.py](../../tools/collocation/build_anchor_candidates.py) 生成近义锚点候选报告。
+- 这些工具是维护入口，不是每次构建的必经步骤。写入内容后仍须运行 `validate.py`，再构建页面。
