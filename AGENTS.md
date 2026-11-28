@@ -72,6 +72,8 @@ NPESL 是面向当代中国成年英语学习者的本地优先学习产品，�
 | 查当前事实或历史 | [docs/status.md](docs/status.md) / [docs/status-history.md](docs/status-history.md) | 当前状态与历史记录分开 |
 | 处理共享内容底线 | [docs/shared/content-core.md](docs/shared/content-core.md) | 只读、不参与构建，修改需 owner 另开维护窗口 |
 
+用户明确指定单一应用，并说“专项”“只改某应用”或“单独修改某应用”时，加载 [单应用专项说明](.claude/skills/single-app-work/SKILL.md)，只读取该说明列出的模块范围；正式校验与完成标准仍按本文件执行。涉及多个应用、主页或共享脚本时不使用专项模式。
+
 应用清单以 `tools/build_all.py` 的 `ORDER` 和 `apps/site/index.html` 为准，不在根说明维护副本。具体命令只写在 [README.md](README.md)。
 
 ## 五 · 跨模块硬规则
