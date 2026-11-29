@@ -83,6 +83,9 @@ export function SpecFigure({
   editor?: ReactNode;
 }) {
   const figureRef = useRef<HTMLElement>(null);
+  // 一次点击的状态由三件事组成：鼠标落点、最近悬停的标记、这次点击是否已处理。
+  // 图库自己的点击和外层容器的点击会在同一次鼠标点击里各触发一次，
+  // handled 用同步标记保证只打开一次输入框；微任务后复位，准备下一次点击。
   const point = useRef({ x: 160, y: 150 });
   const hovered = useRef<ChartEvent<Record<string, unknown>> | null>(null);
   const handled = useRef(false);

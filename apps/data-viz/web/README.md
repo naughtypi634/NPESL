@@ -16,6 +16,7 @@
 | `src/atlas/loader.ts` | 读取构建后的 JSON 内容 |
 | `src/atlas/types.ts` | 前后端共享的数据类型 |
 | `src/atlas/data-tools.ts` | 数据行、数值字段和图表指标的通用处理 |
+| `src/atlas/state/` | 读取、改数会话和输入气泡的明确状态与转移规则 |
 | `src/atlas/use-theme.ts` | 跟随主站深浅主题重新渲染图表 |
 | `scripts/build-content.mjs` | 校验内容、展开模拟数据、生成 JSON 和目录预览图 |
 | `public/data/` | 生成的内容包与静态预览，不手改 |
@@ -83,6 +84,12 @@ npm --prefix apps/data-viz/web ci
 5. 重新构建，检查目录静态预览、详情实时图表、高亮、即时英文、撤销和恢复原始数据。
 
 ## 专项测试
+
+页面里的状态写成三种明确规则：读取（加载中 / 成功 / 失败）、改数会话（原样 / 编辑中 / 已改）、输入气泡（正常 / 填错 / 正在输入）。规则本身可以不开浏览器检查：
+
+```powershell
+node apps\data-viz\web\scripts\check-state.mjs
+```
 
 从库根目录运行：
 

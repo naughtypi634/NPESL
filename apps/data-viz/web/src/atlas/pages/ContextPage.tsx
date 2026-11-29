@@ -5,20 +5,20 @@ import { SpecFigure } from '../components/ChartFigure';
 import { A, Breadcrumb, Eyebrow, Section } from '../components/chrome';
 
 export function ContextPage({ index, id }: { index: AtlasIndex; id: string }) {
-  const { data: context, error } = useAsync(() => loadContext(id), id);
+  const contextState = useAsync(() => loadContext(id), id);
 
-  if (error) {
+  if (contextState.status === 'error') {
     return (
       <div className="page">
         <div className="state">
-          <p>{error}</p>
+          <p>{contextState.error}</p>
           <A href="#/contexts" className="text-link">Back to contexts</A>
         </div>
       </div>
     );
   }
 
-  if (!context) {
+  if (contextState.status !== 'success') {
     return (
       <div className="page">
         <div className="state">
@@ -27,6 +27,8 @@ export function ContextPage({ index, id }: { index: AtlasIndex; id: string }) {
       </div>
     );
   }
+
+  const context = contextState.data;
 
   const groupName = (groupId: string) =>
     index.expressions.find((group) => group.id === groupId)?.name_en ?? groupId;

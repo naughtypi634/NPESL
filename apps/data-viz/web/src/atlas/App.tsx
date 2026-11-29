@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 
 import { loadIndex } from './loader';
+import { useAsync } from './use-async';
 import { Home } from './pages/Home';
 import { Charts } from './pages/Charts';
 import { Expressions } from './pages/Expressions';
@@ -10,7 +11,6 @@ import { Contexts } from './pages/Contexts';
 // 图表详情和场景详情才需要 ztd-charts；目录页只加载静态预览图。
 const ChartPage = lazy(() => import('./pages/ChartPage').then((module) => ({ default: module.ChartPage })));
 const ContextPage = lazy(() => import('./pages/ContextPage').then((module) => ({ default: module.ContextPage })));
-import type { AtlasIndex } from './types';
 import { A } from './components/chrome';
 
 type Route =
@@ -52,25 +52,11 @@ function sectionOf(route: Route): string {
 }
 
 export default function App() {
-  const [index, setIndex] = useState<AtlasIndex | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const indexState = useAsync(loadIndex, 'index');
+  const index = indexState.status === 'success' ? indexState.data : null;
   const route = useRoute();
   const active = sectionOf(route);
   const mainRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    let alive = true;
-    loadIndex()
-      .then((value) => {
-        if (alive) setIndex(value);
-      })
-      .catch((reason: unknown) => {
-        if (alive) setError(reason instanceof Error ? reason.message : String(reason));
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -86,10 +72,10 @@ export default function App() {
   );
 
   let main;
-  if (error) {
+  if (indexState.status === 'error') {
     main = (
       <div className="state">
-        <p>{error}</p>
+        <p>{indexState.error}</p>
       </div>
     );
   } else if (!index) {

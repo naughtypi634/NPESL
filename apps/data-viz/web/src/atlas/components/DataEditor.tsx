@@ -1,17 +1,9 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useReducer, useRef, type KeyboardEvent } from 'react';
 import type { ChartEvent } from 'ztd-charts';
 import type { ChartSpec } from 'ztd-charts';
 import type { ChartRow } from '../data-tools';
 import { getPreferredMetric } from '../data-tools';
-
-export interface PointEdit {
-  rowIndex: number;
-  field: string;
-  label: string;
-  value: number;
-  x: number;
-  y: number;
-}
+import { initialPointDraft, pointDraftReducer, type PointEdit } from '../state';
 
 /** Map a clicked chart mark to the table cell it came from. */
 export function editTargetFor(
@@ -42,14 +34,13 @@ export function PointEditor({
   onChange: (value: number) => void;
   onClose: () => void;
 }) {
-  const [draft, setDraft] = useState(String(edit.value));
-  const [bad, setBad] = useState(false);
-  const focused = useRef(false);
+  const [draftState, dispatch] = useReducer(pointDraftReducer, edit.value, initialPointDraft);
   const inputRef = useRef<HTMLInputElement>(null);
+  const draft = draftState.text;
+  const bad = draftState.invalid;
 
   useEffect(() => {
-    if (!focused.current) setDraft(String(edit.value));
-    setBad(false);
+    dispatch({ type: 'sync', value: edit.value });
   }, [edit.value]);
 
   useEffect(() => {
@@ -58,17 +49,16 @@ export function PointEditor({
   }, []);
 
   const commit = (next: string) => {
-    setDraft(next);
     if (!next.trim()) {
-      setBad(true);
+      dispatch({ type: 'input', text: next, valid: false });
       return;
     }
     const parsed = Number(next);
     if (!Number.isFinite(parsed)) {
-      setBad(true);
+      dispatch({ type: 'input', text: next, valid: false });
       return;
     }
-    setBad(false);
+    dispatch({ type: 'input', text: next, valid: true });
     onChange(parsed);
   };
 
@@ -93,9 +83,12 @@ export function PointEditor({
         value={draft}
         aria-label={`${edit.label} 的新数字`}
         aria-invalid={bad || undefined}
-        onFocus={() => { focused.current = true; }}
+        onFocus={() => dispatch({ type: 'focus' })}
         onChange={(event) => commit(event.target.value)}
-        onBlur={onClose}
+        onBlur={() => {
+          dispatch({ type: 'blur' });
+          onClose();
+        }}
         onKeyDown={handleKeyDown}
       />
       <span className="point-editor-hint">{bad ? '这里要填数字' : '直接输入数字，图和英文会跟着变'}</span>

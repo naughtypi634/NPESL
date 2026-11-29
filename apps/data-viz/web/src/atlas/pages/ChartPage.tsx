@@ -1,10 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import type { ChartEvent, ChartSpec } from 'ztd-charts';
 import type { AtlasIndex, ChartLesson } from '../types';
 import { loadChart } from '../loader';
 import { useAsync } from '../use-async';
 import { ChartFigure } from '../components/ChartFigure';
-import { PointEditor, editTargetFor, type PointEdit } from '../components/DataEditor';
+import { PointEditor, editTargetFor } from '../components/DataEditor';
+import {
+  chartSessionReducer,
+  initialChartSession,
+  sessionEdited,
+  sessionRows,
+} from '../state';
 import { LiveEnglishInsights, LiveEnglishVersions } from '../components/LiveEnglish';
 import { A, Eyebrow, Section } from '../components/chrome';
 import {
@@ -12,7 +18,6 @@ import {
   fieldZh,
   getChartRows,
   getPreferredMetric,
-  type ChartRow,
 } from '../data-tools';
 import { analyzeChart, specWithAnalysis } from '../live';
 
@@ -53,26 +58,20 @@ function CuratedVersions({ lesson }: { lesson: ChartLesson }) {
 }
 
 export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
-  const { data: lesson, error } = useAsync(() => loadChart(id), id);
+  const lessonState = useAsync(() => loadChart(id), id);
+  const lesson = lessonState.status === 'success' ? lessonState.data : null;
+  const error = lessonState.status === 'error' ? lessonState.error : null;
   const summary = index.charts.find((chart) => chart.id === id);
   const family = index.families.find((item) => item.id === (lesson?.family ?? summary?.family));
 
-  const [editedRows, setEditedRows] = useState<ChartRow[] | null>(null);
-  const [history, setHistory] = useState<ChartRow[][]>([]);
-  const [pointEdit, setPointEdit] = useState<PointEdit | null>(null);
-  const [selectedMetric, setSelectedMetric] = useState('');
-  const pendingHistory = useRef(false);
+  const [session, dispatch] = useReducer(chartSessionReducer, initialChartSession);
 
   useEffect(() => {
-    setEditedRows(null);
-    setHistory([]);
-    setPointEdit(null);
-    setSelectedMetric('');
-    pendingHistory.current = false;
+    dispatch({ type: 'reset' });
   }, [id]);
 
   const originalRows = useMemo(() => (lesson ? getChartRows(lesson.spec) : []), [lesson]);
-  const currentRows = editedRows ?? originalRows;
+  const currentRows = sessionRows(session, originalRows);
   const metricOptions = useMemo(
     () => (lesson ? describeMetrics(id, lesson.spec, currentRows) : []),
     [id, lesson, currentRows],
@@ -81,8 +80,8 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
     () => (lesson ? getPreferredMetric(lesson.spec, currentRows) : ''),
     [lesson, currentRows],
   );
-  const activeMetric = metricOptions.includes(selectedMetric)
-    ? selectedMetric
+  const activeMetric = metricOptions.includes(session.metric)
+    ? session.metric
     : metricOptions.includes(defaultMetric)
       ? defaultMetric
       : metricOptions[0] ?? defaultMetric;
@@ -102,37 +101,15 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
     () => (lesson ? specWithAnalysis(lesson.spec, currentRows, analysis) : null),
     [lesson, currentRows, analysis],
   );
-  const isEdited = editedRows !== null;
-
-  const updateRows = useCallback((next: ChartRow[]) => {
-    if (pendingHistory.current) {
-      setHistory((stack) => [...stack, currentRows].slice(-20));
-      pendingHistory.current = false;
-    }
-    setEditedRows(next);
-  }, [currentRows]);
-
-  const beginEdit = useCallback(() => {
-    pendingHistory.current = true;
-  }, []);
-
-  const endEdit = useCallback(() => {
-    pendingHistory.current = false;
-  }, []);
+  const isEdited = sessionEdited(session);
+  const pointEdit = session.mode === 'editing' ? session.target : null;
 
   const undo = useCallback(() => {
-    setHistory((stack) => {
-      if (!stack.length) return stack;
-      const previous = stack[stack.length - 1];
-      setEditedRows(previous === originalRows ? null : previous);
-      return stack.slice(0, -1);
-    });
+    dispatch({ type: 'undo', originalRows });
   }, [originalRows]);
 
   const reset = useCallback(() => {
-    setEditedRows(null);
-    setHistory([]);
-    setPointEdit(null);
+    dispatch({ type: 'restore' });
   }, []);
 
   const handlePointClick = useCallback((
@@ -144,28 +121,26 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
     if (!target) return;
     const raw = currentRows[target.rowIndex][target.field];
     const value = typeof raw === 'number' && Number.isFinite(raw) ? raw : Number(event.value ?? 0);
-    beginEdit();
-    setPointEdit({
-      rowIndex: target.rowIndex,
-      field: target.field,
-      label: `${event.series ? `${event.series} · ` : ''}${event.label || fieldZh(target.field)}`,
-      value,
-      x: point.x,
-      y: point.y,
+    dispatch({
+      type: 'open',
+      target: {
+        rowIndex: target.rowIndex,
+        field: target.field,
+        label: `${event.series ? `${event.series} · ` : ''}${event.label || fieldZh(target.field)}`,
+        value,
+        x: point.x,
+        y: point.y,
+      },
     });
-  }, [lesson, currentRows, beginEdit]);
+  }, [lesson, currentRows]);
 
   const changePoint = useCallback((value: number) => {
-    if (!pointEdit) return;
-    updateRows(currentRows.map((row, index) => (
-      index === pointEdit.rowIndex ? { ...row, [pointEdit.field]: value } : row
-    )));
-  }, [pointEdit, currentRows, updateRows]);
+    dispatch({ type: 'commit', value, originalRows });
+  }, [originalRows]);
 
   const closePoint = useCallback(() => {
-    setPointEdit(null);
-    endEdit();
-  }, [endEdit]);
+    dispatch({ type: 'close' });
+  }, []);
 
   if (error) {
     return (
@@ -337,7 +312,7 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
                   analysis={analysis}
                   metricOptions={metricOptions}
                   selectedMetric={activeMetric}
-                  onMetricChange={setSelectedMetric}
+                  onMetricChange={(value) => dispatch({ type: 'metric', value })}
                   showObservations={false}
                 />
               </Section>

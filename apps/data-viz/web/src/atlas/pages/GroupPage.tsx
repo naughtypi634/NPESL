@@ -29,21 +29,21 @@ function registerZh(value: string): string {
 }
 
 export function GroupPage({ index, id }: { index: AtlasIndex; id: string }) {
-  const { data: group, error } = useAsync(() => loadGroup(id), id);
+  const groupState = useAsync(() => loadGroup(id), id);
   const [scene, setScene] = useState<Scene | 'all'>('all');
 
-  if (error) {
+  if (groupState.status === 'error') {
     return (
       <div className="page">
         <div className="state">
-          <p>{error}</p>
+          <p>{groupState.error}</p>
           <A href="#/expressions" className="text-link">Back to expressions</A>
         </div>
       </div>
     );
   }
 
-  if (!group) {
+  if (groupState.status !== 'success') {
     return (
       <div className="page">
         <div className="state">
@@ -52,6 +52,8 @@ export function GroupPage({ index, id }: { index: AtlasIndex; id: string }) {
       </div>
     );
   }
+
+  const group = groupState.data;
 
   const visible =
     scene === 'all'

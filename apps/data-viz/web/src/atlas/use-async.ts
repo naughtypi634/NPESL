@@ -1,22 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer } from 'react';
 
-export function useAsync<T>(load: () => Promise<T>, key: string): {
-  data: T | null;
-  error: string | null;
-} {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
+import { asyncReducer, type AsyncState } from './state';
+
+/**
+ * 按 key 读取内容。返回明确的读取中 / 成功 / 失败状态，
+ * 切换 key 时立刻回到读取中，旧请求即使后到也不会覆盖新结果。
+ */
+export function useAsync<T>(load: () => Promise<T>, key: string): AsyncState<T> {
+  const [state, dispatch] = useReducer(asyncReducer<T>, { status: 'loading' });
 
   useEffect(() => {
     let alive = true;
-    setData(null);
-    setError(null);
+    dispatch({ type: 'start' });
     load()
       .then((value) => {
-        if (alive) setData(value);
+        if (alive) dispatch({ type: 'succeed', data: value });
       })
       .catch((reason: unknown) => {
-        if (alive) setError(reason instanceof Error ? reason.message : String(reason));
+        if (alive) dispatch({ type: 'fail', error: reason instanceof Error ? reason.message : String(reason) });
       });
     return () => {
       alive = false;
@@ -25,5 +26,5 @@ export function useAsync<T>(load: () => Promise<T>, key: string): {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  return { data, error };
+  return state;
 }
