@@ -149,6 +149,10 @@ html[data-theme="dark"] {
   color:var(--muted); text-transform:uppercase; line-height:1.3;
 }
 .sec-head > .zh-toggle { flex:none; }
+/* 正文标题行里有两个控件：循环朗读只作用于这篇文章，和中文开关放一起。 */
+.sec-actions {
+  display:flex; align-items:center; gap:10px; flex:none;
+}
 /* 篇末翻页：左下上一篇、右下下一篇。颜色、圆角、阴影全部走主题 token，
    glass 是玻璃圆角，不用单独写。 */
 .pager {
@@ -221,57 +225,19 @@ html[data-theme="dark"] {
   gap:14px; flex-wrap:wrap; margin-top:28px;
 }
 .seg {
-  display:inline-flex; padding:3px; border-radius:999px;
-  background:var(--surface);
+  display:inline-flex; gap:2px;
 }
-.seg button {
-  border:0; background:transparent; color:var(--muted); font:inherit;
-  font-size:13.5px; font-weight:600; padding:6px 15px; border-radius:999px;
-  cursor:pointer; transition:background-color .15s ease,color .15s ease;
-}
-.seg button[aria-pressed="true"] { background:var(--bg); color:var(--fg); }
-.seg button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
 .toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.speed-group { display:flex; align-items:center; gap:6px; }
-.speed-btn {
-  display:inline-flex; align-items:center; gap:5px;
-  height:32px; padding:0 10px;
-  border:1px solid var(--rule); border-radius:10px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:12.5px; font-weight:500; line-height:1;
-  white-space:nowrap; cursor:pointer;
-}
-.speed-btn:hover { background:var(--blue-tint); }
-.speed-btn[aria-pressed="true"] {
-  border-color:var(--primary); background:var(--primary); color:var(--primary-foreground);
-}
-.speed-btn:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.speed-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .speed-ico { width:12px; height:12px; flex:none; fill:currentColor; }
 .speed-ico .stroke {
   fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all {
-  display:inline-flex; align-items:center; gap:7px;
-  border:1px solid transparent; background:var(--blue); color:var(--on-blue);
-  font:inherit; font-size:13.5px; font-weight:650; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-  transition:background-color .15s ease,color .15s ease;
+.loop-all svg {
+  width:14px; height:14px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all:hover { background:var(--blue-hover); }
-.play-all:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.play-all svg { width:15px; height:15px; fill:currentColor; flex:none; }
-.play-all .stop-icon { display:none; }
-.play-all[aria-pressed="true"] { background:var(--surface-strong); color:var(--fg); }
-.play-all[aria-pressed="true"] .play-icon { display:none; }
-.play-all[aria-pressed="true"] .stop-icon { display:inline; }
-.marks-toggle {
-  border:1px solid var(--rule); background:transparent; color:var(--muted);
-  font:inherit; font-size:13px; font-weight:600; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-}
-.marks-toggle[aria-pressed="true"] { color:var(--fg); border-color:var(--fg); }
-.marks-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .marks-key {
   display:flex; flex-wrap:wrap; gap:7px 16px; margin:12px 0 0;
   color:var(--muted); font-size:12.5px; line-height:1.5;
@@ -347,15 +313,16 @@ html.marks-off .el { color:inherit; font-weight:inherit; }
   display:block; margin-top:2px; color:var(--muted);
   font-size:14.5px; line-height:1.6; letter-spacing:0;
 }
-.story .stress-note, .qs .stress-note {
-  font-size:13.5px; line-height:1.6; color:var(--muted);
-  background:var(--surface); border-left:3px solid var(--blue);
-  border-radius:0 8px 8px 0; padding:6px 10px; margin-top:7px;
+.story .zh.stress-note, .qs .q-zh.stress-note {
+  display:block; margin-top:8px; padding:5px 10px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--muted);
+  font-size:13px; line-height:1.6;
 }
 .stress-note b {
-  display:inline-block; margin-right:6px; padding:0 6px;
-  border-radius:999px; background:var(--blue-tint); color:var(--blue);
-  font-size:11px; font-weight:700; letter-spacing:.02em;
+  display:inline-block; margin-right:6px; padding:1px 7px;
+  border-radius:8px; background:var(--accent-surface); color:var(--primary);
+  font-size:11px; font-weight:700; line-height:1.5;
   vertical-align:1px;
 }
 /* Karaoke: the spoken part of the sentence lights up word by word. */
@@ -388,21 +355,8 @@ html.zh-hide-conv .qs-conv .q-zh { display:none; }
   font-family:var(--font);
 }
 .zh-float[hidden] { display:none; }
-.zh-toggle {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:106px; height:35px; padding:0 12px;
-  border:1px solid var(--rule); border-radius:999px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:13px; font-weight:650;
-  cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.10);
-  transition:background-color .15s ease, color .15s ease;
-}
-.zh-toggle:hover { background:var(--surface-strong); }
-.zh-toggle .zh-icon { color:var(--blue); font-size:12px; font-weight:700; }
-.zh-toggle .zh-state { color:var(--muted); font-weight:600; }
-.zh-toggle.is-off { color:var(--muted); }
-.zh-toggle.is-off .zh-icon { color:var(--muted); }
-.zh-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.zh-toggle .zh-icon { font-size:12px; font-weight:700; }
+.zh-toggle .zh-state { font-weight:600; }
 body.has-player .page { padding-bottom:140px; }
 /* 播放条贴底、在手机上几乎占满宽度，右下角的主题按钮会被它和关闭键压住。
    按钮不隐藏，只抬到播放条上方（播放条高 62px + 底边 14px + 8px 间隙）。 */
@@ -520,13 +474,136 @@ body.has-player .npesl-theme {
   .kp-speed { padding:8px 6px; }
   .kp-close { width:34px; height:34px; }
   /* .zh-float 的 top/right 不覆盖：和返回按钮同一套 12px / 页面边距。 */
-  .sec-head { gap:12px; }
+  /* 两个控件并排放不下时，整组换到标题下一行右对齐。 */
+  .sec-head { gap:12px; flex-wrap:wrap; }
+  .sec-actions { margin-left:auto; }
   body.has-player .page { padding-bottom:132px; }
   /* 手机上的播放条矮一点（56px），主题按钮跟着降 6px。 */
   body.has-player .npesl-theme {
     bottom:calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background:#ffffff;
+  --foreground:#0f172a;
+  --card:#ffffff;
+  --card-foreground:#0f172a;
+  --popover:#ffffff;
+  --popover-foreground:#0f172a;
+  --primary:#0369a1;
+  --primary-foreground:#ffffff;
+  --secondary:rgba(14,165,233,.07);
+  --secondary-foreground:#0f172a;
+  --muted-surface:rgba(14,165,233,.05);
+  --muted-foreground:#5c6b7a;
+  --accent-surface:rgba(14,165,233,.12);
+  --surface-hover:rgba(14,165,233,.14);
+  --surface-press:rgba(14,165,233,.2);
+  --accent-foreground:#0f172a;
+  --border:#d8e4ee;
+  --input:rgba(3,105,161,.26);
+  --ring:#0284c7;
+  --hairline:inset 0 1px 0 rgba(15,23,42,.04);
+  --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
+  --shadow-control:0 1px 3px rgba(15,23,42,.08);
+  --shadow-popover:var(--hairline),0 12px 36px -12px rgba(15,23,42,.22),
+    0 2px 8px -2px rgba(15,23,42,.1);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.24),
+    0 2px 6px rgba(14,165,233,.28);
+  --pron-link:#0369a1;
+  --pron-change:#b8420c;
+  --pron-elide:#7c3aed;
+  --pron-sg:#64748b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background:#0b1620;
+  --foreground:#e6f3fb;
+  --card:#111f2a;
+  --card-foreground:#e6f3fb;
+  --popover:#162836;
+  --popover-foreground:#e6f3fb;
+  --primary:#38bdf8;
+  --primary-foreground:#082032;
+  --secondary:rgba(56,189,248,.08);
+  --secondary-foreground:#e6f3fb;
+  --muted-surface:rgba(56,189,248,.07);
+  --muted-foreground:#a8bcc9;
+  --accent-surface:rgba(56,189,248,.14);
+  --surface-hover:rgba(56,189,248,.12);
+  --surface-press:rgba(56,189,248,.18);
+  --accent-foreground:#e6f3fb;
+  --border:rgba(120,180,215,.22);
+  --input:rgba(56,189,248,.28);
+  --ring:#7dd3fc;
+  --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
+  --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
+  --shadow-control:0 1px 3px rgba(2,8,14,.35);
+  --shadow-popover:var(--hairline),0 14px 42px -12px rgba(2,8,14,.65),
+    0 2px 8px -2px rgba(2,8,14,.4);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.2),
+    0 2px 8px rgba(2,8,14,.4);
+  --pron-link:#7dd3fc;
+  --pron-change:#fca5a5;
+  --pron-elide:#c4b5fd;
+  --pron-sg:#93a8b6;
+}
+
+/* 五类控件共用一套外观；语义只留在图标和文字上。 */
+html[data-theme] button.ctl {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; min-width:40px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--foreground);
+  font-family:var(--font); font-size:13px; font-weight:600; line-height:1;
+  box-shadow:none; white-space:nowrap; cursor:pointer;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover); color:var(--foreground);
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] button.ctl:focus-visible {
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+/* 分段组的内层按钮嵌在同一层里，只有尺寸小一档。 */
+html[data-theme] .seg { padding:2px; }
+html[data-theme] .seg button.ctl {
+  height:30px; padding:0 12px; border-color:transparent;
+  border-radius:8px; background:transparent; font-weight:600;
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover);
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] .voice-ico {
+  display:inline-flex; align-items:center; padding-left:8px; opacity:.6;
+}
+html[data-theme] button.zh-toggle.ctl { min-width:106px; }
+html[data-theme] button.zh-toggle.ctl .zh-icon { color:inherit; }
+html[data-theme] button.zh-toggle.ctl .zh-state { color:inherit; }
+html[data-theme] button.ctl.is-off { color:var(--muted); }
+html[data-theme] button.ctl.is-off .zh-icon { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -535,15 +612,15 @@ body.has-player .npesl-theme {
 <p class="unit-label">UNIT 7: SPORTS</p>
 <h1><button type="button" class="s title-s" data-start-f="0.000" data-end-f="1.824" data-start-m="0.000" data-end-m="1.584" data-text="Extreme sports" aria-label="朗读标题 Extreme sports">Extreme sports<svg class="spk" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button></h1>
 <p class="zh-title" lang="zh-CN">极限运动</p>
-<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true" style="display:inline-flex;align-items:center;padding-left:10px;opacity:.55"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" data-voice="f" aria-pressed="true">女声</button><button type="button" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn" data-speed-set="1" aria-pressed="true" aria-label="恢复常速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>恢复</span></button><button type="button" class="speed-btn" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="play-all" data-play-all aria-pressed="false"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span data-play-label>朗读全文</span></button><button type="button" class="marks-toggle" data-marks-toggle aria-pressed="true">标记</button></div></div>
+<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" class="ctl" data-voice="f" aria-pressed="true">女声</button><button type="button" class="ctl" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn ctl" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1" aria-pressed="true" aria-label="原速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>原速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="marks-toggle ctl" data-marks-toggle aria-pressed="true">标记</button></div></div>
 <div class="marks-key" aria-label="发音标记说明"><span><b class="lnk">‿</b> 连读 <span class="glide-note">j/w</span></span><span><b class="el">(t)</b> 省略</span><span><b class="chg">变音</b> <sup class="say">didja</sup></span></div>
 <div class="audio-status" data-audio-status role="status" aria-live="polite"></div>
-<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">恢复 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
-<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
-<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="1.824" data-end-f="3.312" data-start-m="1.584" data-end-m="3.168" data-text="dangerous" aria-label="朗读 dangerous">dangerous</button><span class="vocab-zh" lang="zh-CN">危险</span></li><li><button type="button" class="s vocab-s" data-start-f="3.312" data-end-f="5.208" data-start-m="3.168" data-end-m="4.344" data-text="mountain" aria-label="朗读 mountain"><span class="chg">mountain<sup class="say" aria-hidden="true">moun&#x27;in</sup></span></button><span class="vocab-zh" lang="zh-CN">高山</span></li><li><button type="button" class="s vocab-s" data-start-f="5.208" data-end-f="6.312" data-start-m="4.344" data-end-m="5.352" data-text="climb" aria-label="朗读 climb">climb</button><span class="vocab-zh" lang="zh-CN">攀登</span></li><li><button type="button" class="s vocab-s" data-start-f="6.312" data-end-f="7.176" data-start-m="5.352" data-end-m="5.976" data-text="jump" aria-label="朗读 jump">jump</button><span class="vocab-zh" lang="zh-CN">跳跃</span></li><li><button type="button" class="s vocab-s" data-start-f="7.176" data-end-f="8.280" data-start-m="5.976" data-end-m="7.152" data-text="fast" aria-label="朗读 fast">fast</button><span class="vocab-zh" lang="zh-CN">快速</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="8.280" data-end-f="9.528" data-start-m="7.152" data-end-m="8.016" data-text="brave" aria-label="朗读 brave">brave</button><span class="vocab-zh" lang="zh-CN">勇敢</span></li><li><button type="button" class="s vocab-s" data-start-f="9.528" data-end-f="10.776" data-start-m="8.016" data-end-m="9.120" data-text="afraid" aria-label="朗读 afraid">afraid</button><span class="vocab-zh" lang="zh-CN">害怕</span></li><li><button type="button" class="s vocab-s" data-start-f="10.776" data-end-f="11.952" data-start-m="9.120" data-end-m="10.296" data-text="exciting" aria-label="朗读 exciting">exciting</button><span class="vocab-zh" lang="zh-CN">刺激</span></li><li><button type="button" class="s vocab-s" data-start-f="11.952" data-end-f="13.128" data-start-m="10.296" data-end-m="11.640" data-text="snow" aria-label="朗读 snow">snow</button><span class="vocab-zh" lang="zh-CN">积雪</span></li><li><button type="button" class="s vocab-s" data-start-f="13.128" data-end-f="14.472" data-start-m="11.640" data-end-m="12.744" data-text="safe" aria-label="朗读 safe">safe</button><span class="vocab-zh" lang="zh-CN">安全</span></li></ol></div></div></section>
-<div class="sec-head"><h2>The Conversation</h2><button type="button" class="zh-toggle" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.472" data-end-f="17.328" data-start-m="12.744" data-end-m="15.048" data-wi="11" data-text="Some people love extreme sports." aria-label="Some people love extreme sports."><span class="w" data-i="0">Some</span> <span class="w" data-i="1">people</span> <span class="w" data-i="2">love</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">extreme</span> <span class="w" data-i="4">sports</span>.</button><span class="zh" lang="zh-CN">有些人热爱极限运动。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>对比焦点是 extreme，说明是哪一类运动。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="17.328" data-end-f="22.584" data-start-m="15.048" data-end-m="20.064" data-wi="12" data-text="They climb high mountains, jump from planes, and ski very fast on snow." aria-label="They climb high mountains, jump from planes, and ski very fast on snow."><span class="w" data-i="0">They</span> <span class="w" data-i="1">climb</span> <span class="w" data-i="2">high</span> <span class="w" data-i="3">mountains</span>, <span class="w" data-i="4">jump</span> <span class="w" data-i="5">from</span> <span class="w" data-i="6">planes</span>, <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">ski</span> <span class="w" data-i="9">very</span> <span class="w" data-i="10">fast</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="11">on</span> <span class="w" data-i="12">snow</span>.</button><span class="zh" lang="zh-CN">他们攀登高山、从飞机上跳下、在雪地上高速滑雪。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>三个并列动作 climb、jump、ski，mountains、planes 升、snow 降，fast 是程度焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="22.584" data-end-f="26.232" data-start-m="20.064" data-end-m="23.232" data-wi="13" data-text="These sports are dangerous, but they are exciting." aria-label="These sports are dangerous, but they are exciting."><span class="w" data-i="0">These</span> <span class="w" data-i="1">sports</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">are</span> <span class="w" data-i="3">dangerous</span>, <span class="w" data-i="4">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="5">they</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="6">are</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">exciting</span>.</button><span class="zh" lang="zh-CN">这些运动很危险，但也很刺激。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>转折后 exciting 是作者态度落点，dangerous 是让步。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="26.232" data-end-f="28.920" data-start-m="23.232" data-end-m="25.440" data-wi="14" data-text="My cousin is one of these people." aria-label="My cousin is one of these people."><span class="w" data-i="0">My</span> <span class="w" data-i="1">cousin</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">one</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">of</span> <span class="w" data-i="5">these</span> <span class="w" data-i="6">people</span>.</button><span class="zh" lang="zh-CN">我表弟就是这样的人。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>这句的作用是引出主角 cousin。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="28.920" data-end-f="32.256" data-start-m="25.440" data-end-m="29.184" data-wi="15" data-text="Last winter, he climbed a mountain in five days." aria-label="Last winter, he climbed a mountain in five days."><span class="w" data-i="0">Last</span> <span class="chg"><span class="w" data-i="1">winter</span><sup class="say" aria-hidden="true">winner</sup></span>, <span class="w" data-i="2">he</span> <span class="w" data-i="3">climbed</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">a</span> <span class="chg"><span class="w" data-i="5">mountain</span><sup class="say" aria-hidden="true">moun&#x27;in</sup></span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">in</span> <span class="w" data-i="7">five</span> <span class="w" data-i="8">days</span>.</button><span class="zh" lang="zh-CN">去年冬天，他用了五天爬上一座山。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是耗时 five days，winter 只交代时间。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="32.256" data-end-f="35.592" data-start-m="29.184" data-end-m="32.448" data-wi="16" data-text="It was very cold, and the snow was deep." aria-label="It was very cold, and the snow was deep."><span class="w" data-i="0">I<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">very</span> <span class="w" data-i="3">cold</span>, <span class="w" data-i="4">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="5">the</span> <span class="w" data-i="6">snow</span> <span class="w" data-i="7">was</span> <span class="w" data-i="8">deep</span>.</button><span class="zh" lang="zh-CN">天气非常冷，雪很深。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个分句各一个状态焦点：cold 与 deep snow。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="35.592" data-end-f="40.608" data-start-m="32.448" data-end-m="37.872" data-wi="17" data-text="He was tired, but he was not afraid, and he was very happy at the top." aria-label="He was tired, but he was not afraid, and he was very happy at the top."><span class="w" data-i="0">He</span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">tired</span>, <span class="w" data-i="3">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">he</span> <span class="w" data-i="5">was</span> <span class="w" data-i="6">not</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">afraid</span>, <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">he</span> <span class="w" data-i="10">was</span> <span class="w" data-i="11">very</span> <span class="w" data-i="12">happy</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="13">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="14">the</span> <span class="w" data-i="15">top</span>.</button><span class="zh" lang="zh-CN">他很累，但不害怕，站在山顶时非常开心。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>转折核心是 not afraid 与 happy，tired 是铺垫。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="40.608" data-end-f="46.584" data-start-m="37.872" data-end-m="43.128" data-wi="18" data-text="Extreme sports are exciting, but you must be strong and brave, and you must be safe." aria-label="Extreme sports are exciting, but you must be strong and brave, and you must be safe."><span class="w" data-i="0">Extreme</span> <span class="w" data-i="1">sports</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">are</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">exciting</span>, <span class="chg"><span class="w" data-i="4">but</span> <span class="w" data-i="5">you</span><sup class="say" aria-hidden="true">butcha</sup></span> <span class="w" data-i="6">mus<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">be</span> <span class="w" data-i="8">strong</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="10">brave</span>, <span class="w" data-i="11">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="12">you</span> <span class="w" data-i="13">mus<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="14">be</span> <span class="w" data-i="15">safe</span>.</button><span class="zh" lang="zh-CN">极限运动很刺激，但你必须强壮、勇敢，而且要注意安全。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>exciting 在前文已说过，是让步回指；两个 must 的要求 strong、brave 前升后降，最终落点是 safe。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="46.584" data-end-f="49.848" data-start-m="43.128" data-end-m="46.464" data-wi="19" data-text="My cousin always says, &quot;Safety first!&quot;" aria-label="My cousin always says, &quot;Safety first!&quot;"><span class="w" data-i="0">My</span> <span class="w" data-i="1">cousin</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">always</span> <span class="w" data-i="3">says</span>, &quot;<span class="w" data-i="4">Safety</span> <span class="w" data-i="5">first</span>!&quot;</button><span class="zh" lang="zh-CN">我表弟总说：“安全第一！”</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>引语强调安全第一，Safety 是核心。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="49.848" data-end-f="52.872" data-start-m="46.464" data-end-m="49.152" data-wi="20" data-text="He uses good shoes and a good jacket." aria-label="He uses good shoes and a good jacket."><span class="w" data-i="0">He</span> <span class="w" data-i="1">uses</span> <span class="w" data-i="2">goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="3">shoes</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">a</span> <span class="w" data-i="6">goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="7">jacket</span>.</button><span class="zh" lang="zh-CN">他会穿好鞋子和好外套。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两件装备 shoes、jacket 并列前升后降，good 是评价。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="52.872" data-end-f="55.008" data-start-m="49.152" data-end-m="51.288" data-wi="21" data-text="I just watch him on video!" aria-label="I just watch him on video!"><span class="w" data-i="0">I</span> <span class="w" data-i="1">jus<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="2">watch</span> <span class="w" data-i="3"><span class="el"><span class="paren">(</span>h<span class="paren">)</span></span>im</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">on</span> <span class="w" data-i="5">video</span>!</button><span class="zh" lang="zh-CN">我只在视频里看他玩！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与亲自参与对比，落点是在 video 上看，just 强调程度。</span></div></div></div></section>
-<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="55.008" data-end-f="57.936" data-start-m="51.288" data-end-m="54.144" data-text="What do people do in extreme sports?" aria-label="What do people do in extreme sports?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> do people do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> in<span class="lnk" aria-hidden="true">‿</span> extreme sports?</button><span class="q-zh" lang="zh-CN">人们在极限运动中都做些什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问人们做什么，do 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.936" data-end-f="60.000" data-start-m="54.144" data-end-m="56.280" data-text="What did the cousin climb?" aria-label="What did the cousin climb?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> the cousin climb?</button><span class="q-zh" lang="zh-CN">那位表亲爬了什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问爬了什么，climb 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="60.000" data-end-f="62.208" data-start-m="56.280" data-end-m="58.344" data-text="How many days did it take?" aria-label="How many days did it take?">How many days did<span class="lnk" aria-hidden="true">‿</span> i<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> take?</button><span class="q-zh" lang="zh-CN">花了多少天？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问耗时，how many days 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="62.208" data-end-f="63.624" data-start-m="58.344" data-end-m="59.688" data-text="Was he afraid?" aria-label="Was he afraid?">Was he<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> afraid?</button><span class="q-zh" lang="zh-CN">他害怕吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否害怕，afraid 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="63.624" data-end-f="65.688" data-start-m="59.688" data-end-m="61.512" data-text="What does he always say?" aria-label="What does he always say?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does he<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> always say?</button><span class="q-zh" lang="zh-CN">他总是说什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问他说什么，say 是焦点。</span></div></li></ol></section>
-<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="65.688" data-end-f="67.752" data-start-m="61.512" data-end-m="63.576" data-text="Do you like extreme sports?" aria-label="Do you like extreme sports?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like<span class="lnk" aria-hidden="true">‿</span> extreme sports?</button><span class="q-zh" lang="zh-CN">你喜欢极限运动吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢极限运动，extreme 是限定焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="67.752" data-end-f="70.200" data-start-m="63.576" data-end-m="66.024" data-text="Are extreme sports dangerous?" aria-label="Are extreme sports dangerous?">Are<span class="lnk" aria-hidden="true">‿</span> extreme sports dangerous?</button><span class="q-zh" lang="zh-CN">极限运动危险吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否危险，dangerous 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="70.200" data-end-f="71.856" data-start-m="66.024" data-end-m="67.512" data-text="Do you like to climb?" aria-label="Do you like to climb?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like to climb?</button><span class="q-zh" lang="zh-CN">你喜欢攀爬吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否喜欢攀爬，climb 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.856" data-end-f="74.400" data-start-m="67.512" data-end-m="69.576" data-text="Are you afraid of high places?" aria-label="Are you afraid of high places?">Are you<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> afraid<span class="lnk" aria-hidden="true">‿</span> of high places?</button><span class="q-zh" lang="zh-CN">你怕高吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否恐高，afraid 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="74.400" data-end-f="77.016" data-start-m="69.576" data-end-m="72.120" data-text="Do you ski or play in the snow?" aria-label="Do you ski or play in the snow?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> ski or play<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> in the snow?</button><span class="q-zh" lang="zh-CN">你滑雪，或者去雪地里玩吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>选择问句，ski 升、snow 降，snow 是最终落点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="77.016" data-end-f="78.840" data-start-m="72.120" data-end-m="73.944" data-text="Would you jump from a plane?" aria-label="Would you jump from a plane?"><span class="chg">Would you<sup class="say" aria-hidden="true">wouldja</sup></span> jump from<span class="lnk" aria-hidden="true">‿</span> a plane?</button><span class="q-zh" lang="zh-CN">你会从飞机上跳下去吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问敢不敢跳，jump 是焦点，plane 是场景。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.840" data-end-f="80.808" data-start-m="73.944" data-end-m="75.840" data-text="Do you like exciting things?" aria-label="Do you like exciting things?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like<span class="lnk" aria-hidden="true">‿</span> exciting things?</button><span class="q-zh" lang="zh-CN">你喜欢刺激的事吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢刺激的事物，exciting 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.808" data-end-f="83.184" data-start-m="75.840" data-end-m="77.976" data-text="What sport is safe for you?" aria-label="What sport is safe for you?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> sport<span class="lnk" aria-hidden="true">‿</span> is safe for you?</button><span class="q-zh" lang="zh-CN">对你来说，什么运动是安全的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问哪项运动安全，safe 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="83.184" data-end-f="85.968" data-start-m="77.976" data-end-m="80.760" data-text="Do you watch extreme sports on TV?" aria-label="Do you watch extreme sports on TV?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> watch<span class="lnk" aria-hidden="true">‿</span> extreme sports<span class="lnk" aria-hidden="true">‿</span> on TV?</button><span class="q-zh" lang="zh-CN">你在电视上看极限运动吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否在电视上看，TV 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="85.968" data-end-f="88.512" data-start-m="80.760" data-end-m="83.616" data-text="What is the most exciting sport for you?" aria-label="What is the most exciting sport for you?">What<span class="lnk" aria-hidden="true">‿</span> is the most<span class="lnk" aria-hidden="true">‿</span> exciting spor<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> for you?</button><span class="q-zh" lang="zh-CN">对你来说，最刺激的运动是什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问最刺激的运动，exciting 是评价焦点。</span></div></li></ol></section>
+<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">原速 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
+<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle ctl" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
+<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle ctl" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="1.824" data-end-f="3.312" data-start-m="1.584" data-end-m="3.168" data-text="dangerous" aria-label="朗读 dangerous">dangerous</button><span class="vocab-zh" lang="zh-CN">危险</span></li><li><button type="button" class="s vocab-s" data-start-f="3.312" data-end-f="5.208" data-start-m="3.168" data-end-m="4.344" data-text="mountain" aria-label="朗读 mountain"><span class="chg">mountain<sup class="say" aria-hidden="true">moun&#x27;in</sup></span></button><span class="vocab-zh" lang="zh-CN">高山</span></li><li><button type="button" class="s vocab-s" data-start-f="5.208" data-end-f="6.312" data-start-m="4.344" data-end-m="5.352" data-text="climb" aria-label="朗读 climb">climb</button><span class="vocab-zh" lang="zh-CN">攀登</span></li><li><button type="button" class="s vocab-s" data-start-f="6.312" data-end-f="7.176" data-start-m="5.352" data-end-m="5.976" data-text="jump" aria-label="朗读 jump">jump</button><span class="vocab-zh" lang="zh-CN">跳跃</span></li><li><button type="button" class="s vocab-s" data-start-f="7.176" data-end-f="8.280" data-start-m="5.976" data-end-m="7.152" data-text="fast" aria-label="朗读 fast">fast</button><span class="vocab-zh" lang="zh-CN">快速</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="8.280" data-end-f="9.528" data-start-m="7.152" data-end-m="8.016" data-text="brave" aria-label="朗读 brave">brave</button><span class="vocab-zh" lang="zh-CN">勇敢</span></li><li><button type="button" class="s vocab-s" data-start-f="9.528" data-end-f="10.776" data-start-m="8.016" data-end-m="9.120" data-text="afraid" aria-label="朗读 afraid">afraid</button><span class="vocab-zh" lang="zh-CN">害怕</span></li><li><button type="button" class="s vocab-s" data-start-f="10.776" data-end-f="11.952" data-start-m="9.120" data-end-m="10.296" data-text="exciting" aria-label="朗读 exciting">exciting</button><span class="vocab-zh" lang="zh-CN">刺激</span></li><li><button type="button" class="s vocab-s" data-start-f="11.952" data-end-f="13.128" data-start-m="10.296" data-end-m="11.640" data-text="snow" aria-label="朗读 snow">snow</button><span class="vocab-zh" lang="zh-CN">积雪</span></li><li><button type="button" class="s vocab-s" data-start-f="13.128" data-end-f="14.472" data-start-m="11.640" data-end-m="12.744" data-text="safe" aria-label="朗读 safe">safe</button><span class="vocab-zh" lang="zh-CN">安全</span></li></ol></div></div></section>
+<div class="sec-head"><h2>The Conversation</h2><div class="sec-actions"><button type="button" class="loop-all ctl" data-loop-all aria-pressed="false" aria-label="循环朗读正文"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg><span data-loop-label>循环朗读</span></button><button type="button" class="zh-toggle ctl" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.472" data-end-f="17.328" data-start-m="12.744" data-end-m="15.048" data-wi="11" data-text="Some people love extreme sports." aria-label="Some people love extreme sports."><span class="w" data-i="0">Some</span> <span class="w" data-i="1">people</span> <span class="w" data-i="2">love</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">extreme</span> <span class="w" data-i="4">sports</span>.</button><span class="zh" lang="zh-CN">有些人热爱极限运动。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>对比焦点是 extreme，说明是哪一类运动。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="17.328" data-end-f="22.584" data-start-m="15.048" data-end-m="20.064" data-wi="12" data-text="They climb high mountains, jump from planes, and ski very fast on snow." aria-label="They climb high mountains, jump from planes, and ski very fast on snow."><span class="w" data-i="0">They</span> <span class="w" data-i="1">climb</span> <span class="w" data-i="2">high</span> <span class="w" data-i="3">mountains</span>, <span class="w" data-i="4">jump</span> <span class="w" data-i="5">from</span> <span class="w" data-i="6">planes</span>, <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">ski</span> <span class="w" data-i="9">very</span> <span class="w" data-i="10">fast</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="11">on</span> <span class="w" data-i="12">snow</span>.</button><span class="zh" lang="zh-CN">他们攀登高山、从飞机上跳下、在雪地上高速滑雪。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>三个并列动作 climb、jump、ski，mountains、planes 升、snow 降，fast 是程度焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="22.584" data-end-f="26.232" data-start-m="20.064" data-end-m="23.232" data-wi="13" data-text="These sports are dangerous, but they are exciting." aria-label="These sports are dangerous, but they are exciting."><span class="w" data-i="0">These</span> <span class="w" data-i="1">sports</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">are</span> <span class="w" data-i="3">dangerous</span>, <span class="w" data-i="4">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="5">they</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="6">are</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">exciting</span>.</button><span class="zh" lang="zh-CN">这些运动很危险，但也很刺激。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>转折后 exciting 是作者态度落点，dangerous 是让步。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="26.232" data-end-f="28.920" data-start-m="23.232" data-end-m="25.440" data-wi="14" data-text="My cousin is one of these people." aria-label="My cousin is one of these people."><span class="w" data-i="0">My</span> <span class="w" data-i="1">cousin</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">one</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">of</span> <span class="w" data-i="5">these</span> <span class="w" data-i="6">people</span>.</button><span class="zh" lang="zh-CN">我表弟就是这样的人。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>这句的作用是引出主角 cousin。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="28.920" data-end-f="32.256" data-start-m="25.440" data-end-m="29.184" data-wi="15" data-text="Last winter, he climbed a mountain in five days." aria-label="Last winter, he climbed a mountain in five days."><span class="w" data-i="0">Last</span> <span class="chg"><span class="w" data-i="1">winter</span><sup class="say" aria-hidden="true">winner</sup></span>, <span class="w" data-i="2">he</span> <span class="w" data-i="3">climbed</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">a</span> <span class="chg"><span class="w" data-i="5">mountain</span><sup class="say" aria-hidden="true">moun&#x27;in</sup></span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">in</span> <span class="w" data-i="7">five</span> <span class="w" data-i="8">days</span>.</button><span class="zh" lang="zh-CN">去年冬天，他用了五天爬上一座山。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是耗时 five days，winter 只交代时间。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="32.256" data-end-f="35.592" data-start-m="29.184" data-end-m="32.448" data-wi="16" data-text="It was very cold, and the snow was deep." aria-label="It was very cold, and the snow was deep."><span class="w" data-i="0">I<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">very</span> <span class="w" data-i="3">cold</span>, <span class="w" data-i="4">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="5">the</span> <span class="w" data-i="6">snow</span> <span class="w" data-i="7">was</span> <span class="w" data-i="8">deep</span>.</button><span class="zh" lang="zh-CN">天气非常冷，雪很深。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个分句各一个状态焦点：cold 与 deep snow。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="35.592" data-end-f="40.608" data-start-m="32.448" data-end-m="37.872" data-wi="17" data-text="He was tired, but he was not afraid, and he was very happy at the top." aria-label="He was tired, but he was not afraid, and he was very happy at the top."><span class="w" data-i="0">He</span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">tired</span>, <span class="w" data-i="3">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">he</span> <span class="w" data-i="5">was</span> <span class="w" data-i="6">not</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">afraid</span>, <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">he</span> <span class="w" data-i="10">was</span> <span class="w" data-i="11">very</span> <span class="w" data-i="12">happy</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="13">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="14">the</span> <span class="w" data-i="15">top</span>.</button><span class="zh" lang="zh-CN">他很累，但不害怕，站在山顶时非常开心。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>转折核心是 not afraid 与 happy，tired 是铺垫。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="40.608" data-end-f="46.584" data-start-m="37.872" data-end-m="43.128" data-wi="18" data-text="Extreme sports are exciting, but you must be strong and brave, and you must be safe." aria-label="Extreme sports are exciting, but you must be strong and brave, and you must be safe."><span class="w" data-i="0">Extreme</span> <span class="w" data-i="1">sports</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">are</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">exciting</span>, <span class="chg"><span class="w" data-i="4">but</span> <span class="w" data-i="5">you</span><sup class="say" aria-hidden="true">butcha</sup></span> <span class="w" data-i="6">mus<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">be</span> <span class="w" data-i="8">strong</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="10">brave</span>, <span class="w" data-i="11">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="12">you</span> <span class="w" data-i="13">mus<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="14">be</span> <span class="w" data-i="15">safe</span>.</button><span class="zh" lang="zh-CN">极限运动很刺激，但你必须强壮、勇敢，而且要注意安全。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>exciting 在前文已说过，是让步回指；两个 must 的要求 strong、brave 前升后降，最终落点是 safe。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="46.584" data-end-f="49.848" data-start-m="43.128" data-end-m="46.464" data-wi="19" data-text="My cousin always says, &quot;Safety first!&quot;" aria-label="My cousin always says, &quot;Safety first!&quot;"><span class="w" data-i="0">My</span> <span class="w" data-i="1">cousin</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">always</span> <span class="w" data-i="3">says</span>, &quot;<span class="w" data-i="4">Safety</span> <span class="w" data-i="5">first</span>!&quot;</button><span class="zh" lang="zh-CN">我表弟总说：“安全第一！”</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>引语强调安全第一，Safety 是核心。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="49.848" data-end-f="52.872" data-start-m="46.464" data-end-m="49.152" data-wi="20" data-text="He uses good shoes and a good jacket." aria-label="He uses good shoes and a good jacket."><span class="w" data-i="0">He</span> <span class="w" data-i="1">uses</span> <span class="w" data-i="2">goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="3">shoes</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">a</span> <span class="w" data-i="6">goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="7">jacket</span>.</button><span class="zh" lang="zh-CN">他会穿好鞋子和好外套。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两件装备 shoes、jacket 并列前升后降，good 是评价。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="52.872" data-end-f="55.008" data-start-m="49.152" data-end-m="51.288" data-wi="21" data-text="I just watch him on video!" aria-label="I just watch him on video!"><span class="w" data-i="0">I</span> <span class="w" data-i="1">jus<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="2">watch</span> <span class="w" data-i="3"><span class="el"><span class="paren">(</span>h<span class="paren">)</span></span>im</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">on</span> <span class="w" data-i="5">video</span>!</button><span class="zh" lang="zh-CN">我只在视频里看他玩！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与亲自参与对比，落点是在 video 上看，just 强调程度。</span></div></div></div></section>
+<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle ctl" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="55.008" data-end-f="57.936" data-start-m="51.288" data-end-m="54.144" data-text="What do people do in extreme sports?" aria-label="What do people do in extreme sports?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> do people do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> in<span class="lnk" aria-hidden="true">‿</span> extreme sports?</button><span class="q-zh" lang="zh-CN">人们在极限运动中都做些什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问人们做什么，do 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.936" data-end-f="60.000" data-start-m="54.144" data-end-m="56.280" data-text="What did the cousin climb?" aria-label="What did the cousin climb?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> the cousin climb?</button><span class="q-zh" lang="zh-CN">那位表亲爬了什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问爬了什么，climb 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="60.000" data-end-f="62.208" data-start-m="56.280" data-end-m="58.344" data-text="How many days did it take?" aria-label="How many days did it take?">How many days did<span class="lnk" aria-hidden="true">‿</span> i<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> take?</button><span class="q-zh" lang="zh-CN">花了多少天？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问耗时，how many days 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="62.208" data-end-f="63.624" data-start-m="58.344" data-end-m="59.688" data-text="Was he afraid?" aria-label="Was he afraid?">Was he<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> afraid?</button><span class="q-zh" lang="zh-CN">他害怕吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否害怕，afraid 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="63.624" data-end-f="65.688" data-start-m="59.688" data-end-m="61.512" data-text="What does he always say?" aria-label="What does he always say?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does he<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> always say?</button><span class="q-zh" lang="zh-CN">他总是说什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问他说什么，say 是焦点。</span></div></li></ol></section>
+<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle ctl" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="65.688" data-end-f="67.752" data-start-m="61.512" data-end-m="63.576" data-text="Do you like extreme sports?" aria-label="Do you like extreme sports?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like<span class="lnk" aria-hidden="true">‿</span> extreme sports?</button><span class="q-zh" lang="zh-CN">你喜欢极限运动吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢极限运动，extreme 是限定焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="67.752" data-end-f="70.200" data-start-m="63.576" data-end-m="66.024" data-text="Are extreme sports dangerous?" aria-label="Are extreme sports dangerous?">Are<span class="lnk" aria-hidden="true">‿</span> extreme sports dangerous?</button><span class="q-zh" lang="zh-CN">极限运动危险吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否危险，dangerous 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="70.200" data-end-f="71.856" data-start-m="66.024" data-end-m="67.512" data-text="Do you like to climb?" aria-label="Do you like to climb?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like to climb?</button><span class="q-zh" lang="zh-CN">你喜欢攀爬吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否喜欢攀爬，climb 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.856" data-end-f="74.400" data-start-m="67.512" data-end-m="69.576" data-text="Are you afraid of high places?" aria-label="Are you afraid of high places?">Are you<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> afraid<span class="lnk" aria-hidden="true">‿</span> of high places?</button><span class="q-zh" lang="zh-CN">你怕高吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否恐高，afraid 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="74.400" data-end-f="77.016" data-start-m="69.576" data-end-m="72.120" data-text="Do you ski or play in the snow?" aria-label="Do you ski or play in the snow?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> ski or play<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> in the snow?</button><span class="q-zh" lang="zh-CN">你滑雪，或者去雪地里玩吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>选择问句，ski 升、snow 降，snow 是最终落点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="77.016" data-end-f="78.840" data-start-m="72.120" data-end-m="73.944" data-text="Would you jump from a plane?" aria-label="Would you jump from a plane?"><span class="chg">Would you<sup class="say" aria-hidden="true">wouldja</sup></span> jump from<span class="lnk" aria-hidden="true">‿</span> a plane?</button><span class="q-zh" lang="zh-CN">你会从飞机上跳下去吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问敢不敢跳，jump 是焦点，plane 是场景。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.840" data-end-f="80.808" data-start-m="73.944" data-end-m="75.840" data-text="Do you like exciting things?" aria-label="Do you like exciting things?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like<span class="lnk" aria-hidden="true">‿</span> exciting things?</button><span class="q-zh" lang="zh-CN">你喜欢刺激的事吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢刺激的事物，exciting 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.808" data-end-f="83.184" data-start-m="75.840" data-end-m="77.976" data-text="What sport is safe for you?" aria-label="What sport is safe for you?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> sport<span class="lnk" aria-hidden="true">‿</span> is safe for you?</button><span class="q-zh" lang="zh-CN">对你来说，什么运动是安全的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问哪项运动安全，safe 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="83.184" data-end-f="85.968" data-start-m="77.976" data-end-m="80.760" data-text="Do you watch extreme sports on TV?" aria-label="Do you watch extreme sports on TV?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> watch<span class="lnk" aria-hidden="true">‿</span> extreme sports<span class="lnk" aria-hidden="true">‿</span> on TV?</button><span class="q-zh" lang="zh-CN">你在电视上看极限运动吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否在电视上看，TV 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="85.968" data-end-f="88.512" data-start-m="80.760" data-end-m="83.616" data-text="What is the most exciting sport for you?" aria-label="What is the most exciting sport for you?">What<span class="lnk" aria-hidden="true">‿</span> is the most<span class="lnk" aria-hidden="true">‿</span> exciting spor<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> for you?</button><span class="q-zh" lang="zh-CN">对你来说，最刺激的运动是什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问最刺激的运动，exciting 是评价焦点。</span></div></li></ol></section>
 <nav class="pager" aria-label="篇目翻页"><a class="pager-btn prev" href="07-04-youth-sports" rel="prev"><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="pager-copy"><span class="pager-kicker">上一篇</span><span class="pager-title">Youth sports</span></span></a><a class="pager-btn next" href="08-01-investing" rel="next"><span class="pager-copy"><span class="pager-kicker">下一篇</span><span class="pager-title">Investing</span></span><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
 </main>
 <script id="spriteMap" type="application/json">{"f":"sprites/ae6124f308af.mp3","m":"sprites/ad908901eb9e.mp3"}</script>
@@ -636,16 +713,9 @@ body.has-player .npesl-theme {
   var ktvWords = null;
   var ktvIndex = -1;
   var seeking = false;
-  var playAllBtn = document.querySelector('[data-play-all]');
-  var playAllLabel = document.querySelector('[data-play-label]');
-  var fullItems = (function () {
-    var items = [];
-    var title = document.querySelector('.title-s');
-    if (title) items.push(title);
-    var sents = document.querySelectorAll('.story .s');
-    for (var i = 0; i < sents.length; i++) items.push(sents[i]);
-    return items;
-  })();
+  var loopBtn = document.querySelector('[data-loop-all]');
+  var loopLabel = document.querySelector('[data-loop-label]');
+  var articleItems = [].slice.call(document.querySelectorAll('.story .s'));
   try {
     var saved = localStorage.getItem('npesl-voice');
     if (saved === 'f' || saved === 'm') voice = saved;
@@ -769,15 +839,15 @@ body.has-player .npesl-theme {
     updateDockSpeed();
   }
 
-  function setPlayAll(on) {
-    if (!playAllBtn) return;
-    playAllBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (playAllLabel) playAllLabel.textContent = on ? '停止' : '朗读全文';
+  function setLoopPlay(on) {
+    if (!loopBtn) return;
+    loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (loopLabel) loopLabel.textContent = on ? '停止循环' : '循环朗读';
   }
 
   function stopPlaylist() {
     playlist = null;
-    setPlayAll(false);
+    setLoopPlay(false);
     stopAudio();
   }
 
@@ -1145,7 +1215,11 @@ body.has-player .npesl-theme {
 
   function playItem(index) {
     if (!playlist) return;
-    if (index >= playlist.items.length) { stopPlaylist(); return; }
+    if (index >= playlist.items.length) {
+      if (playlist.loop && playlist.items.length) playItem(0);
+      else stopPlaylist();
+      return;
+    }
     playlist.index = index;
     var btn = playlist.items[index];
     unmark();
@@ -1173,12 +1247,12 @@ body.has-player .npesl-theme {
     });
   }
 
-  function playAll() {
-    if (playlist) { stopPlaylist(); return; }
-    if (!fullItems.length) return;
-    stopAudio();
-    playlist = { items: fullItems, index: -1 };
-    setPlayAll(true);
+  function playLoop() {
+    if (playlist && playlist.loop) { stopPlaylist(); return; }
+    stopPlaylist();
+    if (!articleItems.length) return;
+    playlist = { items: articleItems, index: -1, loop: true };
+    setLoopPlay(true);
     playItem(0);
   }
 
@@ -1413,9 +1487,9 @@ body.has-player .npesl-theme {
     });
   }
   setSpeed(speed, false);
-  if (playAllBtn) {
-    setPlayAll(false);
-    playAllBtn.addEventListener('click', playAll);
+  if (loopBtn) {
+    setLoopPlay(false);
+    loopBtn.addEventListener('click', playLoop);
   }
 
   if (dockToggle) {

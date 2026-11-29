@@ -149,6 +149,10 @@ html[data-theme="dark"] {
   color:var(--muted); text-transform:uppercase; line-height:1.3;
 }
 .sec-head > .zh-toggle { flex:none; }
+/* 正文标题行里有两个控件：循环朗读只作用于这篇文章，和中文开关放一起。 */
+.sec-actions {
+  display:flex; align-items:center; gap:10px; flex:none;
+}
 /* 篇末翻页：左下上一篇、右下下一篇。颜色、圆角、阴影全部走主题 token，
    glass 是玻璃圆角，不用单独写。 */
 .pager {
@@ -221,57 +225,19 @@ html[data-theme="dark"] {
   gap:14px; flex-wrap:wrap; margin-top:28px;
 }
 .seg {
-  display:inline-flex; padding:3px; border-radius:999px;
-  background:var(--surface);
+  display:inline-flex; gap:2px;
 }
-.seg button {
-  border:0; background:transparent; color:var(--muted); font:inherit;
-  font-size:13.5px; font-weight:600; padding:6px 15px; border-radius:999px;
-  cursor:pointer; transition:background-color .15s ease,color .15s ease;
-}
-.seg button[aria-pressed="true"] { background:var(--bg); color:var(--fg); }
-.seg button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
 .toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.speed-group { display:flex; align-items:center; gap:6px; }
-.speed-btn {
-  display:inline-flex; align-items:center; gap:5px;
-  height:32px; padding:0 10px;
-  border:1px solid var(--rule); border-radius:10px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:12.5px; font-weight:500; line-height:1;
-  white-space:nowrap; cursor:pointer;
-}
-.speed-btn:hover { background:var(--blue-tint); }
-.speed-btn[aria-pressed="true"] {
-  border-color:var(--primary); background:var(--primary); color:var(--primary-foreground);
-}
-.speed-btn:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.speed-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .speed-ico { width:12px; height:12px; flex:none; fill:currentColor; }
 .speed-ico .stroke {
   fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all {
-  display:inline-flex; align-items:center; gap:7px;
-  border:1px solid transparent; background:var(--blue); color:var(--on-blue);
-  font:inherit; font-size:13.5px; font-weight:650; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-  transition:background-color .15s ease,color .15s ease;
+.loop-all svg {
+  width:14px; height:14px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all:hover { background:var(--blue-hover); }
-.play-all:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.play-all svg { width:15px; height:15px; fill:currentColor; flex:none; }
-.play-all .stop-icon { display:none; }
-.play-all[aria-pressed="true"] { background:var(--surface-strong); color:var(--fg); }
-.play-all[aria-pressed="true"] .play-icon { display:none; }
-.play-all[aria-pressed="true"] .stop-icon { display:inline; }
-.marks-toggle {
-  border:1px solid var(--rule); background:transparent; color:var(--muted);
-  font:inherit; font-size:13px; font-weight:600; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-}
-.marks-toggle[aria-pressed="true"] { color:var(--fg); border-color:var(--fg); }
-.marks-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .marks-key {
   display:flex; flex-wrap:wrap; gap:7px 16px; margin:12px 0 0;
   color:var(--muted); font-size:12.5px; line-height:1.5;
@@ -347,15 +313,16 @@ html.marks-off .el { color:inherit; font-weight:inherit; }
   display:block; margin-top:2px; color:var(--muted);
   font-size:14.5px; line-height:1.6; letter-spacing:0;
 }
-.story .stress-note, .qs .stress-note {
-  font-size:13.5px; line-height:1.6; color:var(--muted);
-  background:var(--surface); border-left:3px solid var(--blue);
-  border-radius:0 8px 8px 0; padding:6px 10px; margin-top:7px;
+.story .zh.stress-note, .qs .q-zh.stress-note {
+  display:block; margin-top:8px; padding:5px 10px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--muted);
+  font-size:13px; line-height:1.6;
 }
 .stress-note b {
-  display:inline-block; margin-right:6px; padding:0 6px;
-  border-radius:999px; background:var(--blue-tint); color:var(--blue);
-  font-size:11px; font-weight:700; letter-spacing:.02em;
+  display:inline-block; margin-right:6px; padding:1px 7px;
+  border-radius:8px; background:var(--accent-surface); color:var(--primary);
+  font-size:11px; font-weight:700; line-height:1.5;
   vertical-align:1px;
 }
 /* Karaoke: the spoken part of the sentence lights up word by word. */
@@ -388,21 +355,8 @@ html.zh-hide-conv .qs-conv .q-zh { display:none; }
   font-family:var(--font);
 }
 .zh-float[hidden] { display:none; }
-.zh-toggle {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:106px; height:35px; padding:0 12px;
-  border:1px solid var(--rule); border-radius:999px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:13px; font-weight:650;
-  cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.10);
-  transition:background-color .15s ease, color .15s ease;
-}
-.zh-toggle:hover { background:var(--surface-strong); }
-.zh-toggle .zh-icon { color:var(--blue); font-size:12px; font-weight:700; }
-.zh-toggle .zh-state { color:var(--muted); font-weight:600; }
-.zh-toggle.is-off { color:var(--muted); }
-.zh-toggle.is-off .zh-icon { color:var(--muted); }
-.zh-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.zh-toggle .zh-icon { font-size:12px; font-weight:700; }
+.zh-toggle .zh-state { font-weight:600; }
 body.has-player .page { padding-bottom:140px; }
 /* 播放条贴底、在手机上几乎占满宽度，右下角的主题按钮会被它和关闭键压住。
    按钮不隐藏，只抬到播放条上方（播放条高 62px + 底边 14px + 8px 间隙）。 */
@@ -520,13 +474,136 @@ body.has-player .npesl-theme {
   .kp-speed { padding:8px 6px; }
   .kp-close { width:34px; height:34px; }
   /* .zh-float 的 top/right 不覆盖：和返回按钮同一套 12px / 页面边距。 */
-  .sec-head { gap:12px; }
+  /* 两个控件并排放不下时，整组换到标题下一行右对齐。 */
+  .sec-head { gap:12px; flex-wrap:wrap; }
+  .sec-actions { margin-left:auto; }
   body.has-player .page { padding-bottom:132px; }
   /* 手机上的播放条矮一点（56px），主题按钮跟着降 6px。 */
   body.has-player .npesl-theme {
     bottom:calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background:#ffffff;
+  --foreground:#0f172a;
+  --card:#ffffff;
+  --card-foreground:#0f172a;
+  --popover:#ffffff;
+  --popover-foreground:#0f172a;
+  --primary:#0369a1;
+  --primary-foreground:#ffffff;
+  --secondary:rgba(14,165,233,.07);
+  --secondary-foreground:#0f172a;
+  --muted-surface:rgba(14,165,233,.05);
+  --muted-foreground:#5c6b7a;
+  --accent-surface:rgba(14,165,233,.12);
+  --surface-hover:rgba(14,165,233,.14);
+  --surface-press:rgba(14,165,233,.2);
+  --accent-foreground:#0f172a;
+  --border:#d8e4ee;
+  --input:rgba(3,105,161,.26);
+  --ring:#0284c7;
+  --hairline:inset 0 1px 0 rgba(15,23,42,.04);
+  --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
+  --shadow-control:0 1px 3px rgba(15,23,42,.08);
+  --shadow-popover:var(--hairline),0 12px 36px -12px rgba(15,23,42,.22),
+    0 2px 8px -2px rgba(15,23,42,.1);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.24),
+    0 2px 6px rgba(14,165,233,.28);
+  --pron-link:#0369a1;
+  --pron-change:#b8420c;
+  --pron-elide:#7c3aed;
+  --pron-sg:#64748b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background:#0b1620;
+  --foreground:#e6f3fb;
+  --card:#111f2a;
+  --card-foreground:#e6f3fb;
+  --popover:#162836;
+  --popover-foreground:#e6f3fb;
+  --primary:#38bdf8;
+  --primary-foreground:#082032;
+  --secondary:rgba(56,189,248,.08);
+  --secondary-foreground:#e6f3fb;
+  --muted-surface:rgba(56,189,248,.07);
+  --muted-foreground:#a8bcc9;
+  --accent-surface:rgba(56,189,248,.14);
+  --surface-hover:rgba(56,189,248,.12);
+  --surface-press:rgba(56,189,248,.18);
+  --accent-foreground:#e6f3fb;
+  --border:rgba(120,180,215,.22);
+  --input:rgba(56,189,248,.28);
+  --ring:#7dd3fc;
+  --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
+  --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
+  --shadow-control:0 1px 3px rgba(2,8,14,.35);
+  --shadow-popover:var(--hairline),0 14px 42px -12px rgba(2,8,14,.65),
+    0 2px 8px -2px rgba(2,8,14,.4);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.2),
+    0 2px 8px rgba(2,8,14,.4);
+  --pron-link:#7dd3fc;
+  --pron-change:#fca5a5;
+  --pron-elide:#c4b5fd;
+  --pron-sg:#93a8b6;
+}
+
+/* 五类控件共用一套外观；语义只留在图标和文字上。 */
+html[data-theme] button.ctl {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; min-width:40px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--foreground);
+  font-family:var(--font); font-size:13px; font-weight:600; line-height:1;
+  box-shadow:none; white-space:nowrap; cursor:pointer;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover); color:var(--foreground);
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] button.ctl:focus-visible {
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+/* 分段组的内层按钮嵌在同一层里，只有尺寸小一档。 */
+html[data-theme] .seg { padding:2px; }
+html[data-theme] .seg button.ctl {
+  height:30px; padding:0 12px; border-color:transparent;
+  border-radius:8px; background:transparent; font-weight:600;
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover);
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] .voice-ico {
+  display:inline-flex; align-items:center; padding-left:8px; opacity:.6;
+}
+html[data-theme] button.zh-toggle.ctl { min-width:106px; }
+html[data-theme] button.zh-toggle.ctl .zh-icon { color:inherit; }
+html[data-theme] button.zh-toggle.ctl .zh-state { color:inherit; }
+html[data-theme] button.ctl.is-off { color:var(--muted); }
+html[data-theme] button.ctl.is-off .zh-icon { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -535,15 +612,15 @@ body.has-player .npesl-theme {
 <p class="unit-label">UNIT 9: TRAVELING AND CULTURE</p>
 <h1><button type="button" class="s title-s" data-start-f="0.000" data-end-f="1.728" data-start-m="0.000" data-end-m="1.824" data-text="Medical tourism" aria-label="朗读标题 Medical tourism">Medical tourism<svg class="spk" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button></h1>
 <p class="zh-title" lang="zh-CN">医疗旅游</p>
-<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true" style="display:inline-flex;align-items:center;padding-left:10px;opacity:.55"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" data-voice="f" aria-pressed="true">女声</button><button type="button" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn" data-speed-set="1" aria-pressed="true" aria-label="恢复常速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>恢复</span></button><button type="button" class="speed-btn" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="play-all" data-play-all aria-pressed="false"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span data-play-label>朗读全文</span></button><button type="button" class="marks-toggle" data-marks-toggle aria-pressed="true">标记</button></div></div>
+<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" class="ctl" data-voice="f" aria-pressed="true">女声</button><button type="button" class="ctl" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn ctl" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1" aria-pressed="true" aria-label="原速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>原速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="marks-toggle ctl" data-marks-toggle aria-pressed="true">标记</button></div></div>
 <div class="marks-key" aria-label="发音标记说明"><span><b class="lnk">‿</b> 连读 <span class="glide-note">j/w</span></span><span><b class="el">(t)</b> 省略</span><span><b class="chg">变音</b> <sup class="say">didja</sup></span></div>
 <div class="audio-status" data-audio-status role="status" aria-live="polite"></div>
-<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">恢复 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
-<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
-<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="1.728" data-end-f="2.976" data-start-m="1.824" data-end-m="2.832" data-text="doctor" aria-label="朗读 doctor">doctor</button><span class="vocab-zh" lang="zh-CN">医生</span></li><li><button type="button" class="s vocab-s" data-start-f="2.976" data-end-f="4.464" data-start-m="2.832" data-end-m="4.008" data-text="hospital" aria-label="朗读 hospital">hospital</button><span class="vocab-zh" lang="zh-CN">医院</span></li><li><button type="button" class="s vocab-s" data-start-f="4.464" data-end-f="5.712" data-start-m="4.008" data-end-m="4.944" data-text="travel" aria-label="朗读 travel">travel</button><span class="vocab-zh" lang="zh-CN">旅行</span></li><li><button type="button" class="s vocab-s" data-start-f="5.712" data-end-f="7.056" data-start-m="4.944" data-end-m="6.120" data-text="expensive" aria-label="朗读 expensive">expensive</button><span class="vocab-zh" lang="zh-CN">昂贵</span></li><li><button type="button" class="s vocab-s" data-start-f="7.056" data-end-f="7.992" data-start-m="6.120" data-end-m="7.296" data-text="cheap" aria-label="朗读 cheap">cheap</button><span class="vocab-zh" lang="zh-CN">便宜</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="7.992" data-end-f="9.000" data-start-m="7.296" data-end-m="8.640" data-text="teeth" aria-label="朗读 teeth">teeth</button><span class="vocab-zh" lang="zh-CN">牙齿</span></li><li><button type="button" class="s vocab-s" data-start-f="9.000" data-end-f="10.344" data-start-m="8.640" data-end-m="9.888" data-text="hotel" aria-label="朗读 hotel">hotel</button><span class="vocab-zh" lang="zh-CN">酒店</span></li><li><button type="button" class="s vocab-s" data-start-f="10.344" data-end-f="11.592" data-start-m="9.888" data-end-m="11.136" data-text="holiday" aria-label="朗读 holiday">holiday</button><span class="vocab-zh" lang="zh-CN">度假</span></li><li><button type="button" class="s vocab-s" data-start-f="11.592" data-end-f="12.936" data-start-m="11.136" data-end-m="12.312" data-text="choose" aria-label="朗读 choose">choose</button><span class="vocab-zh" lang="zh-CN">选择</span></li><li><button type="button" class="s vocab-s" data-start-f="12.936" data-end-f="14.592" data-start-m="12.312" data-end-m="13.488" data-text="care" aria-label="朗读 care">care</button><span class="vocab-zh" lang="zh-CN">医疗</span></li></ol></div></div></section>
-<div class="sec-head"><h2>The Conversation</h2><button type="button" class="zh-toggle" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.592" data-end-f="18.096" data-start-m="13.488" data-end-m="16.896" data-wi="11" data-text="Some people travel to a different country for medical care." aria-label="Some people travel to a different country for medical care."><span class="w" data-i="0">Some</span> <span class="w" data-i="1">people</span> <span class="w" data-i="2">travel</span> <span class="w" data-i="3">to</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="4">a</span> <span class="chg"><span class="w" data-i="5">different</span><sup class="say" aria-hidden="true">diff&#x27;rent</sup></span> <span class="w" data-i="6">country</span> <span class="w" data-i="7">for</span> <span class="w" data-i="8">medical</span> <span class="w" data-i="9">care</span>.</button><span class="zh" lang="zh-CN">有些人会去别的国家看病。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>出行目的是医疗，care 是落点，国家和 medical 构成定义。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="18.096" data-end-f="20.472" data-start-m="16.896" data-end-m="19.200" data-wi="12" data-text="This is called medical tourism." aria-label="This is called medical tourism."><span class="w" data-i="0">This</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span> <span class="w" data-i="2">called</span> <span class="w" data-i="3">medical</span> <span class="w" data-i="4">tourism</span>.</button><span class="zh" lang="zh-CN">这叫做医疗旅游。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>命名这类旅行，medical 是区别性焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="20.472" data-end-f="23.496" data-start-m="19.200" data-end-m="22.224" data-wi="13" data-text="It is popular now because it can be cheap." aria-label="It is popular now because it can be cheap."><span class="w" data-i="0">It</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span> <span class="w" data-i="2">popular</span> <span class="w" data-i="3">now</span> <span class="w" data-i="4">because</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">i<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="6">can</span> <span class="w" data-i="7">be</span> <span class="w" data-i="8">cheap</span>.</button><span class="zh" lang="zh-CN">现在很流行，因为可能更便宜。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个核心：现在流行，因为便宜。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="23.496" data-end-f="28.200" data-start-m="22.224" data-end-m="26.592" data-wi="14" data-text="In my country, doctors are good, but they are very expensive." aria-label="In my country, doctors are good, but they are very expensive."><span class="w" data-i="0">In</span> <span class="w" data-i="1">my</span> <span class="w" data-i="2">country</span>, <span class="w" data-i="3">doctors</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">are</span> <span class="w" data-i="5">good</span>, <span class="w" data-i="6">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">they</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="8">are</span> <span class="w" data-i="9">very</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="10">expensive</span>.</button><span class="zh" lang="zh-CN">在我们国家，医生很好，但费用很高。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>对比医生水平好但费用很贵。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="28.200" data-end-f="32.664" data-start-m="26.592" data-end-m="30.576" data-wi="15" data-text="My aunt went to Mexico for a small operation on her teeth." aria-label="My aunt went to Mexico for a small operation on her teeth."><span class="w" data-i="0">My</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">aun<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="2">wen<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="3">to</span> <span class="w" data-i="4">Mexico</span> <span class="w" data-i="5">for</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">a</span> <span class="w" data-i="7">small</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">operation</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">on</span> <span class="w" data-i="10">her</span> <span class="w" data-i="11">teeth</span>.</button><span class="zh" lang="zh-CN">我姑姑去墨西哥做了一个小小的牙齿手术。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>目的地墨西哥和牙齿手术是信息核心。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="32.664" data-end-f="36.792" data-start-m="30.576" data-end-m="33.744" data-wi="16" data-text="It was much cheaper there, and the doctor was very good." aria-label="It was much cheaper there, and the doctor was very good."><span class="w" data-i="0">I<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">much</span> <span class="w" data-i="3">cheaper</span> <span class="w" data-i="4">there</span>, <span class="w" data-i="5">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">the</span> <span class="w" data-i="7">doctor</span> <span class="w" data-i="8">was</span> <span class="w" data-i="9">very</span> <span class="w" data-i="10">good</span>.</button><span class="zh" lang="zh-CN">那里便宜得多，医生也非常好。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>对比两边：那边更便宜、医生也好。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="36.792" data-end-f="39.720" data-start-m="33.744" data-end-m="36.768" data-wi="17" data-text="She stayed in a nice hotel for one week." aria-label="She stayed in a nice hotel for one week."><span class="w" data-i="0">She</span> <span class="w" data-i="1">stayed</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">in</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">nice</span> <span class="w" data-i="5">hotel</span> <span class="w" data-i="6">for</span> <span class="w" data-i="7">one</span> <span class="w" data-i="8">week</span>.</button><span class="zh" lang="zh-CN">她在一家不错的酒店住了一周。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>住宿是核心，一周和舒适是补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="39.720" data-end-f="43.944" data-start-m="36.768" data-end-m="40.824" data-wi="18" data-text="After the operation, she had a short holiday near the sea." aria-label="After the operation, she had a short holiday near the sea."><span class="w" data-i="0">After</span> <span class="chg"><span class="w" data-i="1">the</span><sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">operation</span>, <span class="w" data-i="3">she</span> <span class="w" data-i="4">had</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">a</span> <span class="w" data-i="6">shor<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">holiday</span> <span class="w" data-i="8">near</span> <span class="w" data-i="9">the</span> <span class="w" data-i="10">sea</span>.</button><span class="zh" lang="zh-CN">手术后，她在海边度了个短假。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>手术后的重点是短假，海边是地点补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="43.944" data-end-f="48.552" data-start-m="40.824" data-end-m="45.288" data-wi="19" data-text="She says, &quot;Good doctors, a good price, and a nice trip!&quot;" aria-label="She says, &quot;Good doctors, a good price, and a nice trip!&quot;"><span class="w" data-i="0">She</span> <span class="w" data-i="1">says</span>, &quot;<span class="w" data-i="2">Goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="3">doctors</span>, <span class="w" data-i="4">a</span> <span class="w" data-i="5">goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">price</span>, <span class="w" data-i="7">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">a</span> <span class="w" data-i="9">nice</span> <span class="w" data-i="10">trip</span>!&quot;</button><span class="zh" lang="zh-CN">她说：“好医生、好价格，还有一趟愉快的旅行！”</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>三个好评并列，doctors、price 升调，末项 trip 降调。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="48.552" data-end-f="50.928" data-start-m="45.288" data-end-m="47.592" data-wi="20" data-text="But you must choose a good hospital." aria-label="But you must choose a good hospital."><span class="chg"><span class="w" data-i="0">But</span> <span class="w" data-i="1">you</span><sup class="say" aria-hidden="true">butcha</sup></span> <span class="w" data-i="2">mus<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="3">choose</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">a</span> <span class="w" data-i="5">goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">hospital</span>.</button><span class="zh" lang="zh-CN">但你必须选一家好医院。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>忠告落在挑选好医院上，hospital 是焦点。</span></div></div></div></section>
-<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="50.928" data-end-f="52.752" data-start-m="47.592" data-end-m="49.656" data-text="What is medical tourism?" aria-label="What is medical tourism?">What<span class="lnk" aria-hidden="true">‿</span> is medical tourism?</button><span class="q-zh" lang="zh-CN">什么是医疗旅游？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问定义，what 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="52.752" data-end-f="59.616" data-start-m="49.656" data-end-m="51.624" data-text="Why did the aunt travel?" aria-label="Why did the aunt travel?">Why did <span class="chg">the<sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> aun<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> travel?</button><span class="q-zh" lang="zh-CN">那位阿姨为什么去旅行？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问原因，why 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.616" data-end-f="61.680" data-start-m="51.624" data-end-m="53.040" data-text="Where did she go?" aria-label="Where did she go?">Where di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> she go?</button><span class="q-zh" lang="zh-CN">她去了哪里？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问目的地，where 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="61.680" data-end-f="63.168" data-start-m="53.040" data-end-m="54.624" data-text="Where did she stay?" aria-label="Where did she stay?">Where di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> she stay?</button><span class="q-zh" lang="zh-CN">她住在哪里？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问住处，where 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="63.168" data-end-f="65.616" data-start-m="54.624" data-end-m="57.000" data-text="What did she do after the operation?" aria-label="What did she do after the operation?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> she do after <span class="chg">the<sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> operation?</button><span class="q-zh" lang="zh-CN">手术后她做了什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问术后活动，what 是焦点。</span></div></li></ol></section>
-<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="65.616" data-end-f="68.064" data-start-m="57.000" data-end-m="59.448" data-text="Are doctors expensive in your country?" aria-label="Are doctors expensive in your country?">Are doctors<span class="lnk" aria-hidden="true">‿</span> expensive<span class="lnk" aria-hidden="true">‿</span> in your country?</button><span class="q-zh" lang="zh-CN">在你们国家看医生贵吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问医生费用，expensive 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="68.064" data-end-f="70.440" data-start-m="59.448" data-end-m="61.584" data-text="Do you know about medical tourism?" aria-label="Do you know about medical tourism?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> know<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> medical tourism?</button><span class="q-zh" lang="zh-CN">你知道医疗旅游吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否了解医疗旅游，tourism 是落点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="70.440" data-end-f="72.576" data-start-m="61.584" data-end-m="63.648" data-text="Would you travel for an operation?" aria-label="Would you travel for an operation?"><span class="chg">Would you<sup class="say" aria-hidden="true">wouldja</sup></span> travel for<span class="lnk" aria-hidden="true">‿</span> an<span class="lnk" aria-hidden="true">‿</span> operation?</button><span class="q-zh" lang="zh-CN">你会为了做手术而出远门吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否愿为手术出行，operation 是目的焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="72.576" data-end-f="74.400" data-start-m="63.648" data-end-m="65.712" data-text="Do you like to travel alone?" aria-label="Do you like to travel alone?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like to travel<span class="lnk" aria-hidden="true">‿</span> alone?</button><span class="q-zh" lang="zh-CN">你喜欢独自旅行吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢独自旅行，alone 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="74.400" data-end-f="76.128" data-start-m="65.712" data-end-m="67.440" data-text="Is health important?" aria-label="Is health important?">Is health<span class="lnk" aria-hidden="true">‿</span> important?</button><span class="q-zh" lang="zh-CN">健康重要吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问健康是否重要，important 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="76.128" data-end-f="77.856" data-start-m="67.440" data-end-m="69.096" data-text="Do you go to the dentist?" aria-label="Do you go to the dentist?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> go to the <span class="chg">dentist<sup class="say" aria-hidden="true">dennist</sup></span>?</button><span class="q-zh" lang="zh-CN">你看牙医吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否看牙医，dentist 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="77.856" data-end-f="80.304" data-start-m="69.096" data-end-m="71.304" data-text="Are hospitals good in your country?" aria-label="Are hospitals good in your country?">Are hospitals good<span class="lnk" aria-hidden="true">‿</span> in your country?</button><span class="q-zh" lang="zh-CN">你们国家的医院好吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问医院水平，good 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.304" data-end-f="82.512" data-start-m="71.304" data-end-m="73.200" data-text="What do you do to stay healthy?" aria-label="What do you do to stay healthy?">What <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> do to stay healthy?</button><span class="q-zh" lang="zh-CN">你会做些什么来保持健康？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问保持健康的方法，what 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="82.512" data-end-f="84.480" data-start-m="73.200" data-end-m="74.856" data-text="Do you trust doctors?" aria-label="Do you trust doctors?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> trus<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> doctors?</button><span class="q-zh" lang="zh-CN">你信任医生吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否信任医生，trust 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="84.480" data-end-f="87.408" data-start-m="74.856" data-end-m="77.712" data-text="Would you like a holiday with your medical care?" aria-label="Would you like a holiday with your medical care?"><span class="chg">Would you<sup class="say" aria-hidden="true">wouldja</sup></span> like<span class="lnk" aria-hidden="true">‿</span> a holiday with your medical care?</button><span class="q-zh" lang="zh-CN">你想要一个包含医疗护理的假期吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否想要带医疗的假期，holiday 是核心。</span></div></li></ol></section>
+<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">原速 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
+<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle ctl" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
+<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle ctl" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="1.728" data-end-f="2.976" data-start-m="1.824" data-end-m="2.832" data-text="doctor" aria-label="朗读 doctor">doctor</button><span class="vocab-zh" lang="zh-CN">医生</span></li><li><button type="button" class="s vocab-s" data-start-f="2.976" data-end-f="4.464" data-start-m="2.832" data-end-m="4.008" data-text="hospital" aria-label="朗读 hospital">hospital</button><span class="vocab-zh" lang="zh-CN">医院</span></li><li><button type="button" class="s vocab-s" data-start-f="4.464" data-end-f="5.712" data-start-m="4.008" data-end-m="4.944" data-text="travel" aria-label="朗读 travel">travel</button><span class="vocab-zh" lang="zh-CN">旅行</span></li><li><button type="button" class="s vocab-s" data-start-f="5.712" data-end-f="7.056" data-start-m="4.944" data-end-m="6.120" data-text="expensive" aria-label="朗读 expensive">expensive</button><span class="vocab-zh" lang="zh-CN">昂贵</span></li><li><button type="button" class="s vocab-s" data-start-f="7.056" data-end-f="7.992" data-start-m="6.120" data-end-m="7.296" data-text="cheap" aria-label="朗读 cheap">cheap</button><span class="vocab-zh" lang="zh-CN">便宜</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="7.992" data-end-f="9.000" data-start-m="7.296" data-end-m="8.640" data-text="teeth" aria-label="朗读 teeth">teeth</button><span class="vocab-zh" lang="zh-CN">牙齿</span></li><li><button type="button" class="s vocab-s" data-start-f="9.000" data-end-f="10.344" data-start-m="8.640" data-end-m="9.888" data-text="hotel" aria-label="朗读 hotel">hotel</button><span class="vocab-zh" lang="zh-CN">酒店</span></li><li><button type="button" class="s vocab-s" data-start-f="10.344" data-end-f="11.592" data-start-m="9.888" data-end-m="11.136" data-text="holiday" aria-label="朗读 holiday">holiday</button><span class="vocab-zh" lang="zh-CN">度假</span></li><li><button type="button" class="s vocab-s" data-start-f="11.592" data-end-f="12.936" data-start-m="11.136" data-end-m="12.312" data-text="choose" aria-label="朗读 choose">choose</button><span class="vocab-zh" lang="zh-CN">选择</span></li><li><button type="button" class="s vocab-s" data-start-f="12.936" data-end-f="14.592" data-start-m="12.312" data-end-m="13.488" data-text="care" aria-label="朗读 care">care</button><span class="vocab-zh" lang="zh-CN">医疗</span></li></ol></div></div></section>
+<div class="sec-head"><h2>The Conversation</h2><div class="sec-actions"><button type="button" class="loop-all ctl" data-loop-all aria-pressed="false" aria-label="循环朗读正文"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg><span data-loop-label>循环朗读</span></button><button type="button" class="zh-toggle ctl" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.592" data-end-f="18.096" data-start-m="13.488" data-end-m="16.896" data-wi="11" data-text="Some people travel to a different country for medical care." aria-label="Some people travel to a different country for medical care."><span class="w" data-i="0">Some</span> <span class="w" data-i="1">people</span> <span class="w" data-i="2">travel</span> <span class="w" data-i="3">to</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="4">a</span> <span class="chg"><span class="w" data-i="5">different</span><sup class="say" aria-hidden="true">diff&#x27;rent</sup></span> <span class="w" data-i="6">country</span> <span class="w" data-i="7">for</span> <span class="w" data-i="8">medical</span> <span class="w" data-i="9">care</span>.</button><span class="zh" lang="zh-CN">有些人会去别的国家看病。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>出行目的是医疗，care 是落点，国家和 medical 构成定义。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="18.096" data-end-f="20.472" data-start-m="16.896" data-end-m="19.200" data-wi="12" data-text="This is called medical tourism." aria-label="This is called medical tourism."><span class="w" data-i="0">This</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span> <span class="w" data-i="2">called</span> <span class="w" data-i="3">medical</span> <span class="w" data-i="4">tourism</span>.</button><span class="zh" lang="zh-CN">这叫做医疗旅游。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>命名这类旅行，medical 是区别性焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="20.472" data-end-f="23.496" data-start-m="19.200" data-end-m="22.224" data-wi="13" data-text="It is popular now because it can be cheap." aria-label="It is popular now because it can be cheap."><span class="w" data-i="0">It</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span> <span class="w" data-i="2">popular</span> <span class="w" data-i="3">now</span> <span class="w" data-i="4">because</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">i<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="6">can</span> <span class="w" data-i="7">be</span> <span class="w" data-i="8">cheap</span>.</button><span class="zh" lang="zh-CN">现在很流行，因为可能更便宜。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个核心：现在流行，因为便宜。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="23.496" data-end-f="28.200" data-start-m="22.224" data-end-m="26.592" data-wi="14" data-text="In my country, doctors are good, but they are very expensive." aria-label="In my country, doctors are good, but they are very expensive."><span class="w" data-i="0">In</span> <span class="w" data-i="1">my</span> <span class="w" data-i="2">country</span>, <span class="w" data-i="3">doctors</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">are</span> <span class="w" data-i="5">good</span>, <span class="w" data-i="6">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">they</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="8">are</span> <span class="w" data-i="9">very</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="10">expensive</span>.</button><span class="zh" lang="zh-CN">在我们国家，医生很好，但费用很高。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>对比医生水平好但费用很贵。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="28.200" data-end-f="32.664" data-start-m="26.592" data-end-m="30.576" data-wi="15" data-text="My aunt went to Mexico for a small operation on her teeth." aria-label="My aunt went to Mexico for a small operation on her teeth."><span class="w" data-i="0">My</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">aun<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="2">wen<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="3">to</span> <span class="w" data-i="4">Mexico</span> <span class="w" data-i="5">for</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">a</span> <span class="w" data-i="7">small</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">operation</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">on</span> <span class="w" data-i="10">her</span> <span class="w" data-i="11">teeth</span>.</button><span class="zh" lang="zh-CN">我姑姑去墨西哥做了一个小小的牙齿手术。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>目的地墨西哥和牙齿手术是信息核心。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="32.664" data-end-f="36.792" data-start-m="30.576" data-end-m="33.744" data-wi="16" data-text="It was much cheaper there, and the doctor was very good." aria-label="It was much cheaper there, and the doctor was very good."><span class="w" data-i="0">I<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">much</span> <span class="w" data-i="3">cheaper</span> <span class="w" data-i="4">there</span>, <span class="w" data-i="5">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">the</span> <span class="w" data-i="7">doctor</span> <span class="w" data-i="8">was</span> <span class="w" data-i="9">very</span> <span class="w" data-i="10">good</span>.</button><span class="zh" lang="zh-CN">那里便宜得多，医生也非常好。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>对比两边：那边更便宜、医生也好。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="36.792" data-end-f="39.720" data-start-m="33.744" data-end-m="36.768" data-wi="17" data-text="She stayed in a nice hotel for one week." aria-label="She stayed in a nice hotel for one week."><span class="w" data-i="0">She</span> <span class="w" data-i="1">stayed</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">in</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">nice</span> <span class="w" data-i="5">hotel</span> <span class="w" data-i="6">for</span> <span class="w" data-i="7">one</span> <span class="w" data-i="8">week</span>.</button><span class="zh" lang="zh-CN">她在一家不错的酒店住了一周。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>住宿是核心，一周和舒适是补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="39.720" data-end-f="43.944" data-start-m="36.768" data-end-m="40.824" data-wi="18" data-text="After the operation, she had a short holiday near the sea." aria-label="After the operation, she had a short holiday near the sea."><span class="w" data-i="0">After</span> <span class="chg"><span class="w" data-i="1">the</span><sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">operation</span>, <span class="w" data-i="3">she</span> <span class="w" data-i="4">had</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">a</span> <span class="w" data-i="6">shor<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">holiday</span> <span class="w" data-i="8">near</span> <span class="w" data-i="9">the</span> <span class="w" data-i="10">sea</span>.</button><span class="zh" lang="zh-CN">手术后，她在海边度了个短假。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>手术后的重点是短假，海边是地点补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="43.944" data-end-f="48.552" data-start-m="40.824" data-end-m="45.288" data-wi="19" data-text="She says, &quot;Good doctors, a good price, and a nice trip!&quot;" aria-label="She says, &quot;Good doctors, a good price, and a nice trip!&quot;"><span class="w" data-i="0">She</span> <span class="w" data-i="1">says</span>, &quot;<span class="w" data-i="2">Goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="3">doctors</span>, <span class="w" data-i="4">a</span> <span class="w" data-i="5">goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">price</span>, <span class="w" data-i="7">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">a</span> <span class="w" data-i="9">nice</span> <span class="w" data-i="10">trip</span>!&quot;</button><span class="zh" lang="zh-CN">她说：“好医生、好价格，还有一趟愉快的旅行！”</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>三个好评并列，doctors、price 升调，末项 trip 降调。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="48.552" data-end-f="50.928" data-start-m="45.288" data-end-m="47.592" data-wi="20" data-text="But you must choose a good hospital." aria-label="But you must choose a good hospital."><span class="chg"><span class="w" data-i="0">But</span> <span class="w" data-i="1">you</span><sup class="say" aria-hidden="true">butcha</sup></span> <span class="w" data-i="2">mus<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="3">choose</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">a</span> <span class="w" data-i="5">goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">hospital</span>.</button><span class="zh" lang="zh-CN">但你必须选一家好医院。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>忠告落在挑选好医院上，hospital 是焦点。</span></div></div></div></section>
+<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle ctl" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="50.928" data-end-f="52.752" data-start-m="47.592" data-end-m="49.656" data-text="What is medical tourism?" aria-label="What is medical tourism?">What<span class="lnk" aria-hidden="true">‿</span> is medical tourism?</button><span class="q-zh" lang="zh-CN">什么是医疗旅游？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问定义，what 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="52.752" data-end-f="59.616" data-start-m="49.656" data-end-m="51.624" data-text="Why did the aunt travel?" aria-label="Why did the aunt travel?">Why did <span class="chg">the<sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> aun<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> travel?</button><span class="q-zh" lang="zh-CN">那位阿姨为什么去旅行？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问原因，why 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.616" data-end-f="61.680" data-start-m="51.624" data-end-m="53.040" data-text="Where did she go?" aria-label="Where did she go?">Where di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> she go?</button><span class="q-zh" lang="zh-CN">她去了哪里？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问目的地，where 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="61.680" data-end-f="63.168" data-start-m="53.040" data-end-m="54.624" data-text="Where did she stay?" aria-label="Where did she stay?">Where di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> she stay?</button><span class="q-zh" lang="zh-CN">她住在哪里？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问住处，where 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="63.168" data-end-f="65.616" data-start-m="54.624" data-end-m="57.000" data-text="What did she do after the operation?" aria-label="What did she do after the operation?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> she do after <span class="chg">the<sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> operation?</button><span class="q-zh" lang="zh-CN">手术后她做了什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问术后活动，what 是焦点。</span></div></li></ol></section>
+<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle ctl" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="65.616" data-end-f="68.064" data-start-m="57.000" data-end-m="59.448" data-text="Are doctors expensive in your country?" aria-label="Are doctors expensive in your country?">Are doctors<span class="lnk" aria-hidden="true">‿</span> expensive<span class="lnk" aria-hidden="true">‿</span> in your country?</button><span class="q-zh" lang="zh-CN">在你们国家看医生贵吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问医生费用，expensive 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="68.064" data-end-f="70.440" data-start-m="59.448" data-end-m="61.584" data-text="Do you know about medical tourism?" aria-label="Do you know about medical tourism?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> know<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> medical tourism?</button><span class="q-zh" lang="zh-CN">你知道医疗旅游吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否了解医疗旅游，tourism 是落点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="70.440" data-end-f="72.576" data-start-m="61.584" data-end-m="63.648" data-text="Would you travel for an operation?" aria-label="Would you travel for an operation?"><span class="chg">Would you<sup class="say" aria-hidden="true">wouldja</sup></span> travel for<span class="lnk" aria-hidden="true">‿</span> an<span class="lnk" aria-hidden="true">‿</span> operation?</button><span class="q-zh" lang="zh-CN">你会为了做手术而出远门吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否愿为手术出行，operation 是目的焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="72.576" data-end-f="74.400" data-start-m="63.648" data-end-m="65.712" data-text="Do you like to travel alone?" aria-label="Do you like to travel alone?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like to travel<span class="lnk" aria-hidden="true">‿</span> alone?</button><span class="q-zh" lang="zh-CN">你喜欢独自旅行吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢独自旅行，alone 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="74.400" data-end-f="76.128" data-start-m="65.712" data-end-m="67.440" data-text="Is health important?" aria-label="Is health important?">Is health<span class="lnk" aria-hidden="true">‿</span> important?</button><span class="q-zh" lang="zh-CN">健康重要吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问健康是否重要，important 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="76.128" data-end-f="77.856" data-start-m="67.440" data-end-m="69.096" data-text="Do you go to the dentist?" aria-label="Do you go to the dentist?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> go to the <span class="chg">dentist<sup class="say" aria-hidden="true">dennist</sup></span>?</button><span class="q-zh" lang="zh-CN">你看牙医吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否看牙医，dentist 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="77.856" data-end-f="80.304" data-start-m="69.096" data-end-m="71.304" data-text="Are hospitals good in your country?" aria-label="Are hospitals good in your country?">Are hospitals good<span class="lnk" aria-hidden="true">‿</span> in your country?</button><span class="q-zh" lang="zh-CN">你们国家的医院好吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问医院水平，good 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.304" data-end-f="82.512" data-start-m="71.304" data-end-m="73.200" data-text="What do you do to stay healthy?" aria-label="What do you do to stay healthy?">What <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> do to stay healthy?</button><span class="q-zh" lang="zh-CN">你会做些什么来保持健康？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问保持健康的方法，what 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="82.512" data-end-f="84.480" data-start-m="73.200" data-end-m="74.856" data-text="Do you trust doctors?" aria-label="Do you trust doctors?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> trus<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> doctors?</button><span class="q-zh" lang="zh-CN">你信任医生吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否信任医生，trust 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="84.480" data-end-f="87.408" data-start-m="74.856" data-end-m="77.712" data-text="Would you like a holiday with your medical care?" aria-label="Would you like a holiday with your medical care?"><span class="chg">Would you<sup class="say" aria-hidden="true">wouldja</sup></span> like<span class="lnk" aria-hidden="true">‿</span> a holiday with your medical care?</button><span class="q-zh" lang="zh-CN">你想要一个包含医疗护理的假期吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否想要带医疗的假期，holiday 是核心。</span></div></li></ol></section>
 <nav class="pager" aria-label="篇目翻页"><a class="pager-btn prev" href="09-03-international-cuisine" rel="prev"><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="pager-copy"><span class="pager-kicker">上一篇</span><span class="pager-title">International cuisine</span></span></a><a class="pager-btn next" href="09-05-landmarks-and-historical-sites" rel="next"><span class="pager-copy"><span class="pager-kicker">下一篇</span><span class="pager-title">Landmarks and historical sites</span></span><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
 </main>
 <script id="spriteMap" type="application/json">{"f":"sprites/bdcfe29cd039.mp3","m":"sprites/eb7d6c64c4a1.mp3"}</script>
@@ -636,16 +713,9 @@ body.has-player .npesl-theme {
   var ktvWords = null;
   var ktvIndex = -1;
   var seeking = false;
-  var playAllBtn = document.querySelector('[data-play-all]');
-  var playAllLabel = document.querySelector('[data-play-label]');
-  var fullItems = (function () {
-    var items = [];
-    var title = document.querySelector('.title-s');
-    if (title) items.push(title);
-    var sents = document.querySelectorAll('.story .s');
-    for (var i = 0; i < sents.length; i++) items.push(sents[i]);
-    return items;
-  })();
+  var loopBtn = document.querySelector('[data-loop-all]');
+  var loopLabel = document.querySelector('[data-loop-label]');
+  var articleItems = [].slice.call(document.querySelectorAll('.story .s'));
   try {
     var saved = localStorage.getItem('npesl-voice');
     if (saved === 'f' || saved === 'm') voice = saved;
@@ -769,15 +839,15 @@ body.has-player .npesl-theme {
     updateDockSpeed();
   }
 
-  function setPlayAll(on) {
-    if (!playAllBtn) return;
-    playAllBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (playAllLabel) playAllLabel.textContent = on ? '停止' : '朗读全文';
+  function setLoopPlay(on) {
+    if (!loopBtn) return;
+    loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (loopLabel) loopLabel.textContent = on ? '停止循环' : '循环朗读';
   }
 
   function stopPlaylist() {
     playlist = null;
-    setPlayAll(false);
+    setLoopPlay(false);
     stopAudio();
   }
 
@@ -1145,7 +1215,11 @@ body.has-player .npesl-theme {
 
   function playItem(index) {
     if (!playlist) return;
-    if (index >= playlist.items.length) { stopPlaylist(); return; }
+    if (index >= playlist.items.length) {
+      if (playlist.loop && playlist.items.length) playItem(0);
+      else stopPlaylist();
+      return;
+    }
     playlist.index = index;
     var btn = playlist.items[index];
     unmark();
@@ -1173,12 +1247,12 @@ body.has-player .npesl-theme {
     });
   }
 
-  function playAll() {
-    if (playlist) { stopPlaylist(); return; }
-    if (!fullItems.length) return;
-    stopAudio();
-    playlist = { items: fullItems, index: -1 };
-    setPlayAll(true);
+  function playLoop() {
+    if (playlist && playlist.loop) { stopPlaylist(); return; }
+    stopPlaylist();
+    if (!articleItems.length) return;
+    playlist = { items: articleItems, index: -1, loop: true };
+    setLoopPlay(true);
     playItem(0);
   }
 
@@ -1413,9 +1487,9 @@ body.has-player .npesl-theme {
     });
   }
   setSpeed(speed, false);
-  if (playAllBtn) {
-    setPlayAll(false);
-    playAllBtn.addEventListener('click', playAll);
+  if (loopBtn) {
+    setLoopPlay(false);
+    loopBtn.addEventListener('click', playLoop);
   }
 
   if (dockToggle) {

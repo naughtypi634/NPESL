@@ -14,7 +14,7 @@ Output:  apps/conversation/  —— 直接作为站点根下的 conversation/ �
         source/pron.py             发音标注
         index.html                 级别菜单
         a1/index.html              级别入口
-        a1/<unit>-<story>.html     故事页（标题、词汇、句子可点读，可朗读全文）
+        a1/<unit>-<story>.html     故事页（标题、词汇、句子可点读，正文可循环朗读）
         audio/h2/sprites/          女声语音（每页一条 sprite）
         audio/c/sprites/           男声语音（每页一条 sprite）
 
@@ -1025,6 +1025,10 @@ html[data-theme="dark"] {
   color:var(--muted); text-transform:uppercase; line-height:1.3;
 }
 .sec-head > .zh-toggle { flex:none; }
+/* 正文标题行里有两个控件：循环朗读只作用于这篇文章，和中文开关放一起。 */
+.sec-actions {
+  display:flex; align-items:center; gap:10px; flex:none;
+}
 /* 篇末翻页：左下上一篇、右下下一篇。颜色、圆角、阴影全部走主题 token，
    glass 是玻璃圆角，不用单独写。 */
 .pager {
@@ -1097,57 +1101,19 @@ html[data-theme="dark"] {
   gap:14px; flex-wrap:wrap; margin-top:28px;
 }
 .seg {
-  display:inline-flex; padding:3px; border-radius:999px;
-  background:var(--surface);
+  display:inline-flex; gap:2px;
 }
-.seg button {
-  border:0; background:transparent; color:var(--muted); font:inherit;
-  font-size:13.5px; font-weight:600; padding:6px 15px; border-radius:999px;
-  cursor:pointer; transition:background-color .15s ease,color .15s ease;
-}
-.seg button[aria-pressed="true"] { background:var(--bg); color:var(--fg); }
-.seg button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
 .toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.speed-group { display:flex; align-items:center; gap:6px; }
-.speed-btn {
-  display:inline-flex; align-items:center; gap:5px;
-  height:32px; padding:0 10px;
-  border:1px solid var(--rule); border-radius:10px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:12.5px; font-weight:500; line-height:1;
-  white-space:nowrap; cursor:pointer;
-}
-.speed-btn:hover { background:var(--blue-tint); }
-.speed-btn[aria-pressed="true"] {
-  border-color:var(--primary); background:var(--primary); color:var(--primary-foreground);
-}
-.speed-btn:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.speed-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .speed-ico { width:12px; height:12px; flex:none; fill:currentColor; }
 .speed-ico .stroke {
   fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all {
-  display:inline-flex; align-items:center; gap:7px;
-  border:1px solid transparent; background:var(--blue); color:var(--on-blue);
-  font:inherit; font-size:13.5px; font-weight:650; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-  transition:background-color .15s ease,color .15s ease;
+.loop-all svg {
+  width:14px; height:14px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all:hover { background:var(--blue-hover); }
-.play-all:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.play-all svg { width:15px; height:15px; fill:currentColor; flex:none; }
-.play-all .stop-icon { display:none; }
-.play-all[aria-pressed="true"] { background:var(--surface-strong); color:var(--fg); }
-.play-all[aria-pressed="true"] .play-icon { display:none; }
-.play-all[aria-pressed="true"] .stop-icon { display:inline; }
-.marks-toggle {
-  border:1px solid var(--rule); background:transparent; color:var(--muted);
-  font:inherit; font-size:13px; font-weight:600; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-}
-.marks-toggle[aria-pressed="true"] { color:var(--fg); border-color:var(--fg); }
-.marks-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .marks-key {
   display:flex; flex-wrap:wrap; gap:7px 16px; margin:12px 0 0;
   color:var(--muted); font-size:12.5px; line-height:1.5;
@@ -1223,15 +1189,16 @@ html.marks-off .el { color:inherit; font-weight:inherit; }
   display:block; margin-top:2px; color:var(--muted);
   font-size:14.5px; line-height:1.6; letter-spacing:0;
 }
-.story .stress-note, .qs .stress-note {
-  font-size:13.5px; line-height:1.6; color:var(--muted);
-  background:var(--surface); border-left:3px solid var(--blue);
-  border-radius:0 8px 8px 0; padding:6px 10px; margin-top:7px;
+.story .zh.stress-note, .qs .q-zh.stress-note {
+  display:block; margin-top:8px; padding:5px 10px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--muted);
+  font-size:13px; line-height:1.6;
 }
 .stress-note b {
-  display:inline-block; margin-right:6px; padding:0 6px;
-  border-radius:999px; background:var(--blue-tint); color:var(--blue);
-  font-size:11px; font-weight:700; letter-spacing:.02em;
+  display:inline-block; margin-right:6px; padding:1px 7px;
+  border-radius:8px; background:var(--accent-surface); color:var(--primary);
+  font-size:11px; font-weight:700; line-height:1.5;
   vertical-align:1px;
 }
 /* Karaoke: the spoken part of the sentence lights up word by word. */
@@ -1264,21 +1231,8 @@ html.zh-hide-conv .qs-conv .q-zh { display:none; }
   font-family:var(--font);
 }
 .zh-float[hidden] { display:none; }
-.zh-toggle {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:106px; height:35px; padding:0 12px;
-  border:1px solid var(--rule); border-radius:999px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:13px; font-weight:650;
-  cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.10);
-  transition:background-color .15s ease, color .15s ease;
-}
-.zh-toggle:hover { background:var(--surface-strong); }
-.zh-toggle .zh-icon { color:var(--blue); font-size:12px; font-weight:700; }
-.zh-toggle .zh-state { color:var(--muted); font-weight:600; }
-.zh-toggle.is-off { color:var(--muted); }
-.zh-toggle.is-off .zh-icon { color:var(--muted); }
-.zh-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.zh-toggle .zh-icon { font-size:12px; font-weight:700; }
+.zh-toggle .zh-state { font-weight:600; }
 body.has-player .page { padding-bottom:140px; }
 /* 播放条贴底、在手机上几乎占满宽度，右下角的主题按钮会被它和关闭键压住。
    按钮不隐藏，只抬到播放条上方（播放条高 62px + 底边 14px + 8px 间隙）。 */
@@ -1396,13 +1350,140 @@ body.has-player .npesl-theme {
   .kp-speed { padding:8px 6px; }
   .kp-close { width:34px; height:34px; }
   /* .zh-float 的 top/right 不覆盖：和返回按钮同一套 12px / 页面边距。 */
-  .sec-head { gap:12px; }
+  /* 两个控件并排放不下时，整组换到标题下一行右对齐。 */
+  .sec-head { gap:12px; flex-wrap:wrap; }
+  .sec-actions { margin-left:auto; }
   body.has-player .page { padding-bottom:132px; }
   /* 手机上的播放条矮一点（56px），主题按钮跟着降 6px。 */
   body.has-player .npesl-theme {
     bottom:calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+"""
+
+# Conversation 专用配色：白底 + 天蓝强调色。共享 theme.css 先写好旧变量别名，
+# 这里在页面样式末尾覆盖令牌，并把五类控件收敛成同一套外观。
+CONVERSATION_THEME_CSS = """
+html[data-theme="light"] {
+  color-scheme: light;
+  --background:#ffffff;
+  --foreground:#0f172a;
+  --card:#ffffff;
+  --card-foreground:#0f172a;
+  --popover:#ffffff;
+  --popover-foreground:#0f172a;
+  --primary:#0369a1;
+  --primary-foreground:#ffffff;
+  --secondary:rgba(14,165,233,.07);
+  --secondary-foreground:#0f172a;
+  --muted-surface:rgba(14,165,233,.05);
+  --muted-foreground:#5c6b7a;
+  --accent-surface:rgba(14,165,233,.12);
+  --surface-hover:rgba(14,165,233,.14);
+  --surface-press:rgba(14,165,233,.2);
+  --accent-foreground:#0f172a;
+  --border:#d8e4ee;
+  --input:rgba(3,105,161,.26);
+  --ring:#0284c7;
+  --hairline:inset 0 1px 0 rgba(15,23,42,.04);
+  --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
+  --shadow-control:0 1px 3px rgba(15,23,42,.08);
+  --shadow-popover:var(--hairline),0 12px 36px -12px rgba(15,23,42,.22),
+    0 2px 8px -2px rgba(15,23,42,.1);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.24),
+    0 2px 6px rgba(14,165,233,.28);
+  --pron-link:#0369a1;
+  --pron-change:#b8420c;
+  --pron-elide:#7c3aed;
+  --pron-sg:#64748b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background:#0b1620;
+  --foreground:#e6f3fb;
+  --card:#111f2a;
+  --card-foreground:#e6f3fb;
+  --popover:#162836;
+  --popover-foreground:#e6f3fb;
+  --primary:#38bdf8;
+  --primary-foreground:#082032;
+  --secondary:rgba(56,189,248,.08);
+  --secondary-foreground:#e6f3fb;
+  --muted-surface:rgba(56,189,248,.07);
+  --muted-foreground:#a8bcc9;
+  --accent-surface:rgba(56,189,248,.14);
+  --surface-hover:rgba(56,189,248,.12);
+  --surface-press:rgba(56,189,248,.18);
+  --accent-foreground:#e6f3fb;
+  --border:rgba(120,180,215,.22);
+  --input:rgba(56,189,248,.28);
+  --ring:#7dd3fc;
+  --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
+  --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
+  --shadow-control:0 1px 3px rgba(2,8,14,.35);
+  --shadow-popover:var(--hairline),0 14px 42px -12px rgba(2,8,14,.65),
+    0 2px 8px -2px rgba(2,8,14,.4);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.2),
+    0 2px 8px rgba(2,8,14,.4);
+  --pron-link:#7dd3fc;
+  --pron-change:#fca5a5;
+  --pron-elide:#c4b5fd;
+  --pron-sg:#93a8b6;
+}
+
+/* 五类控件共用一套外观；语义只留在图标和文字上。 */
+html[data-theme] button.ctl {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; min-width:40px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--foreground);
+  font-family:var(--font); font-size:13px; font-weight:600; line-height:1;
+  box-shadow:none; white-space:nowrap; cursor:pointer;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover); color:var(--foreground);
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] button.ctl:focus-visible {
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+/* 分段组的内层按钮嵌在同一层里，只有尺寸小一档。 */
+html[data-theme] .seg { padding:2px; }
+html[data-theme] .seg button.ctl {
+  height:30px; padding:0 12px; border-color:transparent;
+  border-radius:8px; background:transparent; font-weight:600;
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover);
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] .voice-ico {
+  display:inline-flex; align-items:center; padding-left:8px; opacity:.6;
+}
+html[data-theme] button.zh-toggle.ctl { min-width:106px; }
+html[data-theme] button.zh-toggle.ctl .zh-icon { color:inherit; }
+html[data-theme] button.zh-toggle.ctl .zh-state { color:inherit; }
+html[data-theme] button.ctl.is-off { color:var(--muted); }
+html[data-theme] button.ctl.is-off .zh-icon { color:var(--muted); }
 """
 
 THEME_HEAD = theme_boot("__PREFIX__theme.css", extra_js=(
@@ -1502,16 +1583,9 @@ PLAY_JS = """
   var ktvWords = null;
   var ktvIndex = -1;
   var seeking = false;
-  var playAllBtn = document.querySelector('[data-play-all]');
-  var playAllLabel = document.querySelector('[data-play-label]');
-  var fullItems = (function () {
-    var items = [];
-    var title = document.querySelector('.title-s');
-    if (title) items.push(title);
-    var sents = document.querySelectorAll('.story .s');
-    for (var i = 0; i < sents.length; i++) items.push(sents[i]);
-    return items;
-  })();
+  var loopBtn = document.querySelector('[data-loop-all]');
+  var loopLabel = document.querySelector('[data-loop-label]');
+  var articleItems = [].slice.call(document.querySelectorAll('.story .s'));
   try {
     var saved = localStorage.getItem('npesl-voice');
     if (saved === 'f' || saved === 'm') voice = saved;
@@ -1635,15 +1709,15 @@ PLAY_JS = """
     updateDockSpeed();
   }
 
-  function setPlayAll(on) {
-    if (!playAllBtn) return;
-    playAllBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (playAllLabel) playAllLabel.textContent = on ? '停止' : '朗读全文';
+  function setLoopPlay(on) {
+    if (!loopBtn) return;
+    loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (loopLabel) loopLabel.textContent = on ? '停止循环' : '循环朗读';
   }
 
   function stopPlaylist() {
     playlist = null;
-    setPlayAll(false);
+    setLoopPlay(false);
     stopAudio();
   }
 
@@ -2011,7 +2085,11 @@ PLAY_JS = """
 
   function playItem(index) {
     if (!playlist) return;
-    if (index >= playlist.items.length) { stopPlaylist(); return; }
+    if (index >= playlist.items.length) {
+      if (playlist.loop && playlist.items.length) playItem(0);
+      else stopPlaylist();
+      return;
+    }
     playlist.index = index;
     var btn = playlist.items[index];
     unmark();
@@ -2039,12 +2117,12 @@ PLAY_JS = """
     });
   }
 
-  function playAll() {
-    if (playlist) { stopPlaylist(); return; }
-    if (!fullItems.length) return;
-    stopAudio();
-    playlist = { items: fullItems, index: -1 };
-    setPlayAll(true);
+  function playLoop() {
+    if (playlist && playlist.loop) { stopPlaylist(); return; }
+    stopPlaylist();
+    if (!articleItems.length) return;
+    playlist = { items: articleItems, index: -1, loop: true };
+    setLoopPlay(true);
     playItem(0);
   }
 
@@ -2279,9 +2357,9 @@ PLAY_JS = """
     });
   }
   setSpeed(speed, false);
-  if (playAllBtn) {
-    setPlayAll(false);
-    playAllBtn.addEventListener('click', playAll);
+  if (loopBtn) {
+    setLoopPlay(false);
+    loopBtn.addEventListener('click', playLoop);
   }
 
   if (dockToggle) {
@@ -2380,7 +2458,7 @@ def head(title: str, prefix: str, css: str, lang: str = "zh-CN",
 <link rel="icon" type="image/png" sizes="512x512" href="{prefix}npesl-icon.png">
 <link rel="apple-touch-icon" href="{prefix}apple-touch-icon.png">
 {preconnect}{theme_head}
-<style>{BASE_CSS}{css}</style>
+<style>{BASE_CSS}{css}{CONVERSATION_THEME_CSS}</style>
 </head>
 <body>
 <main class="page">
@@ -2673,7 +2751,7 @@ def zh_button(target: str, label: str) -> str:
     """
     hook = " data-zh-toggle" if target == "float" else f' data-zh-for="{target}"'
     return (
-        f'<button type="button" class="zh-toggle"{hook} '
+        f'<button type="button" class="zh-toggle ctl"{hook} '
         f'aria-pressed="true" aria-label="{label}中文开">'
         '<span class="zh-icon">中</span>'
         f'<span data-zh-label>{label}</span>'
@@ -2682,43 +2760,49 @@ def zh_button(target: str, label: str) -> str:
     )
 
 
+def loop_button_html() -> str:
+    """正文专属的循环朗读按钮，放在「The Conversation」标题行。"""
+    return (
+        '<button type="button" class="loop-all ctl" data-loop-all '
+        'aria-pressed="false" aria-label="循环朗读正文">'
+        '<svg viewBox="0 0 24 24" aria-hidden="true">'
+        '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/>'
+        '<path d="M20 4v5h-5"/>'
+        '<path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/>'
+        '<path d="M4 20v-5h5"/></svg>'
+        '<span data-loop-label>循环朗读</span></button>'
+    )
+
+
 def toolbar_html() -> str:
     return (
         '<div class="toolbar">'
         '<div class="seg" role="group" aria-label="读音">'
-        '<span class="voice-ico" aria-hidden="true" '
-        'style="display:inline-flex;align-items:center;padding-left:10px;opacity:.55">'
+        '<span class="voice-ico" aria-hidden="true">'
         '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" '
         'stroke="currentColor" stroke-width="2" stroke-linejoin="round">'
         '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span>'
-        '<button type="button" data-voice="f" aria-pressed="true">女声</button>'
-        '<button type="button" data-voice="m" aria-pressed="false">男声</button>'
+        '<button type="button" class="ctl" data-voice="f" aria-pressed="true">女声</button>'
+        '<button type="button" class="ctl" data-voice="m" aria-pressed="false">男声</button>'
         '</div>'
         '<div class="speed-group" role="group" aria-label="语速">'
-        '<button type="button" class="speed-btn" data-speed-set="0.75" '
+        '<button type="button" class="speed-btn ctl" data-speed-set="0.75" '
         'aria-pressed="false" aria-label="慢速 0.75×">'
         '<svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg>'
         '<span>慢速</span></button>'
-        '<button type="button" class="speed-btn" data-speed-set="1" '
-        'aria-pressed="true" aria-label="恢复常速 1×">'
+        '<button type="button" class="speed-btn ctl" data-speed-set="1" '
+        'aria-pressed="true" aria-label="原速 1×">'
         '<svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true">'
         '<path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/>'
         '<path class="stroke" d="M3.5 4.5v5h5"/></svg>'
-        '<span>恢复</span></button>'
-        '<button type="button" class="speed-btn" data-speed-set="1.25" '
+        '<span>原速</span></button>'
+        '<button type="button" class="speed-btn ctl" data-speed-set="1.25" '
         'aria-pressed="false" aria-label="快速 1.25×">'
         '<svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg>'
         '<span>快速</span></button>'
         '</div>'
         '<div class="toolbar-right">'
-        '<button type="button" class="play-all" data-play-all '
-        'aria-pressed="false">'
-        '<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">'
-        '<path d="M8 5v14l11-7z"/></svg>'
-        '<svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true">'
-        '<rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>'
-        '<span data-play-label>朗读全文</span></button>'
-        '<button type="button" class="marks-toggle" data-marks-toggle '
+        '<button type="button" class="marks-toggle ctl" data-marks-toggle '
         'aria-pressed="true">标记</button>'
         '</div>'
         '</div>\n'
@@ -2755,7 +2839,7 @@ def toolbar_html() -> str:
         '<button type="button" role="menuitemradio" aria-checked="false" '
         'data-kp-rate="0.75">慢速 0.75×</button>'
         '<button type="button" role="menuitemradio" aria-checked="true" '
-        'data-kp-rate="1">恢复 1×</button>'
+        'data-kp-rate="1">原速 1×</button>'
         '<button type="button" role="menuitemradio" aria-checked="false" '
         'data-kp-rate="1.25">快速 1.25×</button>'
         '</div>'
@@ -2932,7 +3016,8 @@ def make_story(level: str, unit: dict, ui: int, story: dict, si: int,
         '<section class="content-card vocab-card">'
         f'<div class="vocab">{vocab}</div></section>\n'
         + '<div class="sec-head"><h2>The Conversation</h2>'
-        + zh_button("body", "正文") + '</div>'
+        '<div class="sec-actions">' + loop_button_html()
+        + zh_button("body", "正文") + '</div></div>'
         + '<section class="content-card"><div class="story">'
         + "".join(paragraphs) + "</div></section>\n"
         + '<div class="sec-head"><h2>Comprehension Questions</h2>'

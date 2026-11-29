@@ -149,6 +149,10 @@ html[data-theme="dark"] {
   color:var(--muted); text-transform:uppercase; line-height:1.3;
 }
 .sec-head > .zh-toggle { flex:none; }
+/* 正文标题行里有两个控件：循环朗读只作用于这篇文章，和中文开关放一起。 */
+.sec-actions {
+  display:flex; align-items:center; gap:10px; flex:none;
+}
 /* 篇末翻页：左下上一篇、右下下一篇。颜色、圆角、阴影全部走主题 token，
    glass 是玻璃圆角，不用单独写。 */
 .pager {
@@ -221,57 +225,19 @@ html[data-theme="dark"] {
   gap:14px; flex-wrap:wrap; margin-top:28px;
 }
 .seg {
-  display:inline-flex; padding:3px; border-radius:999px;
-  background:var(--surface);
+  display:inline-flex; gap:2px;
 }
-.seg button {
-  border:0; background:transparent; color:var(--muted); font:inherit;
-  font-size:13.5px; font-weight:600; padding:6px 15px; border-radius:999px;
-  cursor:pointer; transition:background-color .15s ease,color .15s ease;
-}
-.seg button[aria-pressed="true"] { background:var(--bg); color:var(--fg); }
-.seg button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
 .toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.speed-group { display:flex; align-items:center; gap:6px; }
-.speed-btn {
-  display:inline-flex; align-items:center; gap:5px;
-  height:32px; padding:0 10px;
-  border:1px solid var(--rule); border-radius:10px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:12.5px; font-weight:500; line-height:1;
-  white-space:nowrap; cursor:pointer;
-}
-.speed-btn:hover { background:var(--blue-tint); }
-.speed-btn[aria-pressed="true"] {
-  border-color:var(--primary); background:var(--primary); color:var(--primary-foreground);
-}
-.speed-btn:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.speed-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .speed-ico { width:12px; height:12px; flex:none; fill:currentColor; }
 .speed-ico .stroke {
   fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all {
-  display:inline-flex; align-items:center; gap:7px;
-  border:1px solid transparent; background:var(--blue); color:var(--on-blue);
-  font:inherit; font-size:13.5px; font-weight:650; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-  transition:background-color .15s ease,color .15s ease;
+.loop-all svg {
+  width:14px; height:14px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all:hover { background:var(--blue-hover); }
-.play-all:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.play-all svg { width:15px; height:15px; fill:currentColor; flex:none; }
-.play-all .stop-icon { display:none; }
-.play-all[aria-pressed="true"] { background:var(--surface-strong); color:var(--fg); }
-.play-all[aria-pressed="true"] .play-icon { display:none; }
-.play-all[aria-pressed="true"] .stop-icon { display:inline; }
-.marks-toggle {
-  border:1px solid var(--rule); background:transparent; color:var(--muted);
-  font:inherit; font-size:13px; font-weight:600; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-}
-.marks-toggle[aria-pressed="true"] { color:var(--fg); border-color:var(--fg); }
-.marks-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .marks-key {
   display:flex; flex-wrap:wrap; gap:7px 16px; margin:12px 0 0;
   color:var(--muted); font-size:12.5px; line-height:1.5;
@@ -347,15 +313,16 @@ html.marks-off .el { color:inherit; font-weight:inherit; }
   display:block; margin-top:2px; color:var(--muted);
   font-size:14.5px; line-height:1.6; letter-spacing:0;
 }
-.story .stress-note, .qs .stress-note {
-  font-size:13.5px; line-height:1.6; color:var(--muted);
-  background:var(--surface); border-left:3px solid var(--blue);
-  border-radius:0 8px 8px 0; padding:6px 10px; margin-top:7px;
+.story .zh.stress-note, .qs .q-zh.stress-note {
+  display:block; margin-top:8px; padding:5px 10px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--muted);
+  font-size:13px; line-height:1.6;
 }
 .stress-note b {
-  display:inline-block; margin-right:6px; padding:0 6px;
-  border-radius:999px; background:var(--blue-tint); color:var(--blue);
-  font-size:11px; font-weight:700; letter-spacing:.02em;
+  display:inline-block; margin-right:6px; padding:1px 7px;
+  border-radius:8px; background:var(--accent-surface); color:var(--primary);
+  font-size:11px; font-weight:700; line-height:1.5;
   vertical-align:1px;
 }
 /* Karaoke: the spoken part of the sentence lights up word by word. */
@@ -388,21 +355,8 @@ html.zh-hide-conv .qs-conv .q-zh { display:none; }
   font-family:var(--font);
 }
 .zh-float[hidden] { display:none; }
-.zh-toggle {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:106px; height:35px; padding:0 12px;
-  border:1px solid var(--rule); border-radius:999px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:13px; font-weight:650;
-  cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.10);
-  transition:background-color .15s ease, color .15s ease;
-}
-.zh-toggle:hover { background:var(--surface-strong); }
-.zh-toggle .zh-icon { color:var(--blue); font-size:12px; font-weight:700; }
-.zh-toggle .zh-state { color:var(--muted); font-weight:600; }
-.zh-toggle.is-off { color:var(--muted); }
-.zh-toggle.is-off .zh-icon { color:var(--muted); }
-.zh-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.zh-toggle .zh-icon { font-size:12px; font-weight:700; }
+.zh-toggle .zh-state { font-weight:600; }
 body.has-player .page { padding-bottom:140px; }
 /* 播放条贴底、在手机上几乎占满宽度，右下角的主题按钮会被它和关闭键压住。
    按钮不隐藏，只抬到播放条上方（播放条高 62px + 底边 14px + 8px 间隙）。 */
@@ -520,13 +474,136 @@ body.has-player .npesl-theme {
   .kp-speed { padding:8px 6px; }
   .kp-close { width:34px; height:34px; }
   /* .zh-float 的 top/right 不覆盖：和返回按钮同一套 12px / 页面边距。 */
-  .sec-head { gap:12px; }
+  /* 两个控件并排放不下时，整组换到标题下一行右对齐。 */
+  .sec-head { gap:12px; flex-wrap:wrap; }
+  .sec-actions { margin-left:auto; }
   body.has-player .page { padding-bottom:132px; }
   /* 手机上的播放条矮一点（56px），主题按钮跟着降 6px。 */
   body.has-player .npesl-theme {
     bottom:calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background:#ffffff;
+  --foreground:#0f172a;
+  --card:#ffffff;
+  --card-foreground:#0f172a;
+  --popover:#ffffff;
+  --popover-foreground:#0f172a;
+  --primary:#0369a1;
+  --primary-foreground:#ffffff;
+  --secondary:rgba(14,165,233,.07);
+  --secondary-foreground:#0f172a;
+  --muted-surface:rgba(14,165,233,.05);
+  --muted-foreground:#5c6b7a;
+  --accent-surface:rgba(14,165,233,.12);
+  --surface-hover:rgba(14,165,233,.14);
+  --surface-press:rgba(14,165,233,.2);
+  --accent-foreground:#0f172a;
+  --border:#d8e4ee;
+  --input:rgba(3,105,161,.26);
+  --ring:#0284c7;
+  --hairline:inset 0 1px 0 rgba(15,23,42,.04);
+  --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
+  --shadow-control:0 1px 3px rgba(15,23,42,.08);
+  --shadow-popover:var(--hairline),0 12px 36px -12px rgba(15,23,42,.22),
+    0 2px 8px -2px rgba(15,23,42,.1);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.24),
+    0 2px 6px rgba(14,165,233,.28);
+  --pron-link:#0369a1;
+  --pron-change:#b8420c;
+  --pron-elide:#7c3aed;
+  --pron-sg:#64748b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background:#0b1620;
+  --foreground:#e6f3fb;
+  --card:#111f2a;
+  --card-foreground:#e6f3fb;
+  --popover:#162836;
+  --popover-foreground:#e6f3fb;
+  --primary:#38bdf8;
+  --primary-foreground:#082032;
+  --secondary:rgba(56,189,248,.08);
+  --secondary-foreground:#e6f3fb;
+  --muted-surface:rgba(56,189,248,.07);
+  --muted-foreground:#a8bcc9;
+  --accent-surface:rgba(56,189,248,.14);
+  --surface-hover:rgba(56,189,248,.12);
+  --surface-press:rgba(56,189,248,.18);
+  --accent-foreground:#e6f3fb;
+  --border:rgba(120,180,215,.22);
+  --input:rgba(56,189,248,.28);
+  --ring:#7dd3fc;
+  --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
+  --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
+  --shadow-control:0 1px 3px rgba(2,8,14,.35);
+  --shadow-popover:var(--hairline),0 14px 42px -12px rgba(2,8,14,.65),
+    0 2px 8px -2px rgba(2,8,14,.4);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.2),
+    0 2px 8px rgba(2,8,14,.4);
+  --pron-link:#7dd3fc;
+  --pron-change:#fca5a5;
+  --pron-elide:#c4b5fd;
+  --pron-sg:#93a8b6;
+}
+
+/* 五类控件共用一套外观；语义只留在图标和文字上。 */
+html[data-theme] button.ctl {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; min-width:40px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--foreground);
+  font-family:var(--font); font-size:13px; font-weight:600; line-height:1;
+  box-shadow:none; white-space:nowrap; cursor:pointer;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover); color:var(--foreground);
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] button.ctl:focus-visible {
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+/* 分段组的内层按钮嵌在同一层里，只有尺寸小一档。 */
+html[data-theme] .seg { padding:2px; }
+html[data-theme] .seg button.ctl {
+  height:30px; padding:0 12px; border-color:transparent;
+  border-radius:8px; background:transparent; font-weight:600;
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover);
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] .voice-ico {
+  display:inline-flex; align-items:center; padding-left:8px; opacity:.6;
+}
+html[data-theme] button.zh-toggle.ctl { min-width:106px; }
+html[data-theme] button.zh-toggle.ctl .zh-icon { color:inherit; }
+html[data-theme] button.zh-toggle.ctl .zh-state { color:inherit; }
+html[data-theme] button.ctl.is-off { color:var(--muted); }
+html[data-theme] button.ctl.is-off .zh-icon { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -535,15 +612,15 @@ body.has-player .npesl-theme {
 <p class="unit-label">UNIT 7: SPORTS</p>
 <h1><button type="button" class="s title-s" data-start-f="0.000" data-end-f="2.784" data-start-m="0.000" data-end-m="2.616" data-text="Team sports vs Individual sports" aria-label="朗读标题 Team sports vs Individual sports">Team sports vs Individual sports<svg class="spk" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button></h1>
 <p class="zh-title" lang="zh-CN">团队运动与个人运动</p>
-<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true" style="display:inline-flex;align-items:center;padding-left:10px;opacity:.55"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" data-voice="f" aria-pressed="true">女声</button><button type="button" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn" data-speed-set="1" aria-pressed="true" aria-label="恢复常速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>恢复</span></button><button type="button" class="speed-btn" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="play-all" data-play-all aria-pressed="false"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span data-play-label>朗读全文</span></button><button type="button" class="marks-toggle" data-marks-toggle aria-pressed="true">标记</button></div></div>
+<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" class="ctl" data-voice="f" aria-pressed="true">女声</button><button type="button" class="ctl" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn ctl" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1" aria-pressed="true" aria-label="原速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>原速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="marks-toggle ctl" data-marks-toggle aria-pressed="true">标记</button></div></div>
 <div class="marks-key" aria-label="发音标记说明"><span><b class="lnk">‿</b> 连读 <span class="glide-note">j/w</span></span><span><b class="el">(t)</b> 省略</span><span><b class="chg">变音</b> <sup class="say">didja</sup></span></div>
 <div class="audio-status" data-audio-status role="status" aria-live="polite"></div>
-<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">恢复 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
-<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
-<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="2.784" data-end-f="3.960" data-start-m="2.616" data-end-m="3.480" data-text="team" aria-label="朗读 team">team</button><span class="vocab-zh" lang="zh-CN">团队</span></li><li><button type="button" class="s vocab-s" data-start-f="3.960" data-end-f="5.136" data-start-m="3.480" data-end-m="4.656" data-text="alone" aria-label="朗读 alone">alone</button><span class="vocab-zh" lang="zh-CN">独自</span></li><li><button type="button" class="s vocab-s" data-start-f="5.136" data-end-f="6.480" data-start-m="4.656" data-end-m="5.904" data-text="individual" aria-label="朗读 individual">individual</button><span class="vocab-zh" lang="zh-CN">个人</span></li><li><button type="button" class="s vocab-s" data-start-f="6.480" data-end-f="7.824" data-start-m="5.904" data-end-m="7.152" data-text="sport" aria-label="朗读 sport">sport</button><span class="vocab-zh" lang="zh-CN">运动</span></li><li><button type="button" class="s vocab-s" data-start-f="7.824" data-end-f="9.168" data-start-m="7.152" data-end-m="8.160" data-text="tennis" aria-label="朗读 tennis">tennis</button><span class="vocab-zh" lang="zh-CN">网球</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="9.168" data-end-f="10.512" data-start-m="8.160" data-end-m="9.336" data-text="swim" aria-label="朗读 swim">swim</button><span class="vocab-zh" lang="zh-CN">游泳</span></li><li><button type="button" class="s vocab-s" data-start-f="10.512" data-end-f="11.616" data-start-m="9.336" data-end-m="10.440" data-text="together" aria-label="朗读 together">together</button><span class="vocab-zh" lang="zh-CN">一起</span></li><li><button type="button" class="s vocab-s" data-start-f="11.616" data-end-f="12.720" data-start-m="10.440" data-end-m="11.304" data-text="help" aria-label="朗读 help">help</button><span class="vocab-zh" lang="zh-CN">帮助</span></li><li><button type="button" class="s vocab-s" data-start-f="12.720" data-end-f="13.728" data-start-m="11.304" data-end-m="12.408" data-text="win" aria-label="朗读 win">win</button><span class="vocab-zh" lang="zh-CN">赢</span></li><li><button type="button" class="s vocab-s" data-start-f="13.728" data-end-f="14.904" data-start-m="12.408" data-end-m="13.656" data-text="practice" aria-label="朗读 practice">practice</button><span class="vocab-zh" lang="zh-CN">训练</span></li></ol></div></div></section>
-<div class="sec-head"><h2>The Conversation</h2><button type="button" class="zh-toggle" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.904" data-end-f="16.488" data-start-m="13.656" data-end-m="15.144" data-wi="11" data-text="My name is Nina." aria-label="My name is Nina."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">Nina</span>.</button><span class="zh" lang="zh-CN">我叫尼娜。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，名字 Nina 是唯一的新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="16.488" data-end-f="19.656" data-start-m="15.144" data-end-m="18.792" data-wi="12" data-text="I like two sports: tennis and soccer." aria-label="I like two sports: tennis and soccer."><span class="w" data-i="0">I</span> <span class="w" data-i="1">like</span> <span class="w" data-i="2">two</span> <span class="w" data-i="3">sports</span>: <span class="w" data-i="4">tennis</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">soccer</span>.</button><span class="zh" lang="zh-CN">我喜欢两种运动：网球和足球。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>two 强调数量，tennis、soccer 是并列的两项，前升后降。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="19.656" data-end-f="22.104" data-start-m="18.792" data-end-m="21.240" data-wi="13" data-text="Tennis is an individual sport." aria-label="Tennis is an individual sport."><span class="w" data-i="0">Tennis</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">an</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">individual</span> <span class="w" data-i="4">sport</span>.</button><span class="zh" lang="zh-CN">网球是个人运动。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与后文 team 对照，individual 是这句的对比焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="22.104" data-end-f="26.328" data-start-m="21.240" data-end-m="25.464" data-wi="14" data-text="You play alone or with one person, and you decide everything." aria-label="You play alone or with one person, and you decide everything."><span class="w" data-i="0">You</span> <span class="w" data-i="1">play</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="2">alone</span> <span class="w" data-i="3">or</span> <span class="w" data-i="4">with</span> <span class="w" data-i="5">one</span> <span class="w" data-i="6">person</span>, <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">you</span> <span class="w" data-i="9">decide</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="10">everything</span>.</button><span class="zh" lang="zh-CN">你一个人打，或者和一个人对打，一切都由你自己决定。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>选择项 alone…person 前升后降，另一分句的焦点是 decide everything。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="26.328" data-end-f="29.016" data-start-m="25.464" data-end-m="27.840" data-wi="15" data-text="Soccer is a team sport." aria-label="Soccer is a team sport."><span class="w" data-i="0">Soccer</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">a</span> <span class="w" data-i="3">team</span> <span class="w" data-i="4">sport</span>.</button><span class="zh" lang="zh-CN">足球是团队运动。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与 individual 对照，team 是这句的焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="29.016" data-end-f="31.080" data-start-m="27.840" data-end-m="30.288" data-wi="16" data-text="You play with ten other people." aria-label="You play with ten other people."><span class="w" data-i="0">You</span> <span class="w" data-i="1">play</span> <span class="w" data-i="2">with</span> <span class="w" data-i="3">ten</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">other</span> <span class="w" data-i="5">people</span>.</button><span class="zh" lang="zh-CN">你和另外十个人一起踢。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>人数 ten 是这句话的新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="31.080" data-end-f="35.856" data-start-m="30.288" data-end-m="35.136" data-wi="17" data-text="In a team, we help each other, and we practice together three times a week." aria-label="In a team, we help each other, and we practice together three times a week."><span class="w" data-i="0">In</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">a</span> <span class="w" data-i="2">team</span>, <span class="w" data-i="3">we</span> <span class="w" data-i="4">help</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">each</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">other</span>, <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">we</span> <span class="w" data-i="9">practice</span> <span class="w" data-i="10">together</span> <span class="w" data-i="11">three</span> <span class="w" data-i="12">times</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="13">a</span> <span class="w" data-i="14">week</span>.</button><span class="zh" lang="zh-CN">在团队里，我们互相帮助，每周一起训练三次。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个并列好处：互相 help、每周练 three times。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="35.856" data-end-f="39.432" data-start-m="35.136" data-end-m="38.064" data-wi="18" data-text="I also swim in summer, but that is only for fun." aria-label="I also swim in summer, but that is only for fun."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">also</span> <span class="w" data-i="2">swim</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">in</span> <span class="w" data-i="4">summer</span>, <span class="w" data-i="5">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="6">that</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">only</span> <span class="w" data-i="9">for</span> <span class="w" data-i="10">fun</span>.</button><span class="zh" lang="zh-CN">夏天我也游泳，但那只是为了好玩。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>让步分句提游泳，转折后 only for fun 才是态度落点。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="39.432" data-end-f="42.528" data-start-m="38.064" data-end-m="41.568" data-wi="19" data-text="Individual sports are good because you are free." aria-label="Individual sports are good because you are free."><span class="w" data-i="0">Individual</span> <span class="w" data-i="1">sports</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">are</span> <span class="w" data-i="3">good</span> <span class="chg"><span class="w" data-i="4">because</span> <span class="w" data-i="5">you</span><sup class="say" aria-hidden="true">becuzhu</sup></span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="6">are</span> <span class="w" data-i="7">free</span>.</button><span class="zh" lang="zh-CN">个人运动的好处是自由。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>因果句的信息落点在原因 free。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="42.528" data-end-f="47.544" data-start-m="41.568" data-end-m="46.032" data-wi="20" data-text="Team sports are good because you have friends and you learn to work together." aria-label="Team sports are good because you have friends and you learn to work together."><span class="w" data-i="0">Team</span> <span class="w" data-i="1">sports</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">are</span> <span class="w" data-i="3">good</span> <span class="chg"><span class="w" data-i="4">because</span> <span class="w" data-i="5">you</span><sup class="say" aria-hidden="true">becuzhu</sup></span> <span class="w" data-i="6">have</span> <span class="w" data-i="7">friends</span> <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">you</span> <span class="w" data-i="10">learn</span> <span class="w" data-i="11">to</span> <span class="w" data-i="12">work</span> <span class="w" data-i="13">together</span>.</button><span class="zh" lang="zh-CN">团队运动的好处是有朋友，还能学会合作。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>原因分句有两个核心：有 friends、学会一起合作。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="47.544" data-end-f="50.328" data-start-m="46.032" data-end-m="48.888" data-wi="21" data-text="For me, team sports are more fun." aria-label="For me, team sports are more fun."><span class="w" data-i="0">For</span> <span class="w" data-i="1">me</span>, <span class="w" data-i="2">team</span> <span class="w" data-i="3">sports</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">are</span> <span class="w" data-i="5">more</span> <span class="w" data-i="6">fun</span>.</button><span class="zh" lang="zh-CN">对我来说，团队运动更有趣。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>个人评价落在 more fun，more 是与其他运动对比。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="50.328" data-end-f="53.184" data-start-m="48.888" data-end-m="51.432" data-wi="22" data-text="When we win, everyone is happy!" aria-label="When we win, everyone is happy!"><span class="w" data-i="0">When</span> <span class="w" data-i="1">we</span> <span class="w" data-i="2">win</span>, <span class="w" data-i="3">everyone</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">is</span> <span class="w" data-i="5">happy</span>!</button><span class="zh" lang="zh-CN">我们赢的时候，每个人都开心！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>条件分句的核心是 win，结果分句的落点是 happy。</span></div></div></div></section>
-<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="53.184" data-end-f="55.800" data-start-m="51.432" data-end-m="53.736" data-text="What two sports does Nina like?" aria-label="What two sports does Nina like?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> two sports does Nina like?</button><span class="q-zh" lang="zh-CN">Nina喜欢哪两项运动？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问两项运动，sports 是被问对象，two 限定数量。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="55.800" data-end-f="57.768" data-start-m="53.736" data-end-m="56.040" data-text="Is tennis a team sport?" aria-label="Is tennis a team sport?">Is tennis<span class="lnk" aria-hidden="true">‿</span> a team sport?</button><span class="q-zh" lang="zh-CN">网球是团队运动吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认 tennis 是否为团队运动，team 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.768" data-end-f="60.144" data-start-m="56.040" data-end-m="58.416" data-text="How many people are in a soccer team?" aria-label="How many people are in a soccer team?">How many people<span class="lnk" aria-hidden="true">‿</span> are<span class="lnk" aria-hidden="true">‿</span> in<span class="lnk" aria-hidden="true">‿</span> a soccer team?</button><span class="q-zh" lang="zh-CN">一支足球队有多少人？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问人数，how many 是焦点，people 是被数的对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="60.144" data-end-f="62.352" data-start-m="58.416" data-end-m="60.312" data-text="How often do they practice?" aria-label="How often do they practice?">How<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> often do they practice?</button><span class="q-zh" lang="zh-CN">他们多久训练一次？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问频率，often 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="62.352" data-end-f="65.376" data-start-m="60.312" data-end-m="62.760" data-text="Which sport is more fun for Nina?" aria-label="Which sport is more fun for Nina?">Which sport<span class="lnk" aria-hidden="true">‿</span> is more fun for Nina?</button><span class="q-zh" lang="zh-CN">Nina觉得哪项运动更有趣？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问哪项更有趣，评价落点是 fun，more 作对比。</span></div></li></ol></section>
-<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="65.376" data-end-f="69.504" data-start-m="62.760" data-end-m="65.928" data-text="Do you like team sports or individual sports?" aria-label="Do you like team sports or individual sports?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like team sports<span class="lnk" aria-hidden="true">‿</span> or<span class="lnk" aria-hidden="true">‿</span> individual sports?</button><span class="q-zh" lang="zh-CN">你喜欢团体运动还是个人运动？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>选择问句，team 升、individual 降，individual 是最终落点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="69.504" data-end-f="71.088" data-start-m="65.928" data-end-m="67.344" data-text="Do you play tennis?" aria-label="Do you play tennis?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> play tennis?</button><span class="q-zh" lang="zh-CN">你打网球吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否打网球，tennis 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.088" data-end-f="72.264" data-start-m="67.344" data-end-m="68.520" data-text="Can you swim?" aria-label="Can you swim?">Can you swim?</button><span class="q-zh" lang="zh-CN">你会游泳吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否会游泳，swim 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="72.264" data-end-f="74.328" data-start-m="68.520" data-end-m="70.176" data-text="Do you like to play alone?" aria-label="Do you like to play alone?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like to play<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> alone?</button><span class="q-zh" lang="zh-CN">你喜欢一个人玩吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否喜欢独自运动，alone 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="74.328" data-end-f="76.392" data-start-m="70.176" data-end-m="72.144" data-text="Do you practice with friends?" aria-label="Do you practice with friends?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> practice with friends?</button><span class="q-zh" lang="zh-CN">你会和朋友一起练习吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否和朋友一起练习，friends 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="76.392" data-end-f="78.768" data-start-m="72.144" data-end-m="73.800" data-text="What is good about a team?" aria-label="What is good about a team?">What<span class="lnk" aria-hidden="true">‿</span> is good<span class="lnk" aria-hidden="true">‿</span> about<span class="lnk" aria-hidden="true">‿</span> a team?</button><span class="q-zh" lang="zh-CN">团队有什么好处？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问团队的好处，good 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.768" data-end-f="81.144" data-start-m="73.800" data-end-m="76.584" data-text="What is good about playing alone?" aria-label="What is good about playing alone?">What<span class="lnk" aria-hidden="true">‿</span> is good<span class="lnk" aria-hidden="true">‿</span> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> playing<span class="lnk" aria-hidden="true">‿</span> alone?</button><span class="q-zh" lang="zh-CN">一个人运动有什么好处？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问独自运动的好处，good 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="81.144" data-end-f="83.832" data-start-m="76.584" data-end-m="78.792" data-text="Which sport is more fun for you?" aria-label="Which sport is more fun for you?">Which sport<span class="lnk" aria-hidden="true">‿</span> is more fun for you?</button><span class="q-zh" lang="zh-CN">你觉得哪种运动更有趣？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问哪项更有趣，评价落点是 fun，more 作对比。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="83.832" data-end-f="85.488" data-start-m="78.792" data-end-m="80.376" data-text="Do you win a lot?" aria-label="Do you win a lot?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> win<span class="lnk" aria-hidden="true">‿</span> a lot?</button><span class="q-zh" lang="zh-CN">你经常赢吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问赢得多不多，lot 是程度焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="85.488" data-end-f="87.696" data-start-m="80.376" data-end-m="82.584" data-text="What sport do you want to learn?" aria-label="What sport do you want to learn?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> sport <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> <span class="chg">want to<sup class="say" aria-hidden="true">wanna</sup></span> learn?</button><span class="q-zh" lang="zh-CN">你想学什么运动？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想学哪项运动，sport 是被问对象，learn 是动作。</span></div></li></ol></section>
+<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">原速 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
+<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle ctl" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
+<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle ctl" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="2.784" data-end-f="3.960" data-start-m="2.616" data-end-m="3.480" data-text="team" aria-label="朗读 team">team</button><span class="vocab-zh" lang="zh-CN">团队</span></li><li><button type="button" class="s vocab-s" data-start-f="3.960" data-end-f="5.136" data-start-m="3.480" data-end-m="4.656" data-text="alone" aria-label="朗读 alone">alone</button><span class="vocab-zh" lang="zh-CN">独自</span></li><li><button type="button" class="s vocab-s" data-start-f="5.136" data-end-f="6.480" data-start-m="4.656" data-end-m="5.904" data-text="individual" aria-label="朗读 individual">individual</button><span class="vocab-zh" lang="zh-CN">个人</span></li><li><button type="button" class="s vocab-s" data-start-f="6.480" data-end-f="7.824" data-start-m="5.904" data-end-m="7.152" data-text="sport" aria-label="朗读 sport">sport</button><span class="vocab-zh" lang="zh-CN">运动</span></li><li><button type="button" class="s vocab-s" data-start-f="7.824" data-end-f="9.168" data-start-m="7.152" data-end-m="8.160" data-text="tennis" aria-label="朗读 tennis">tennis</button><span class="vocab-zh" lang="zh-CN">网球</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="9.168" data-end-f="10.512" data-start-m="8.160" data-end-m="9.336" data-text="swim" aria-label="朗读 swim">swim</button><span class="vocab-zh" lang="zh-CN">游泳</span></li><li><button type="button" class="s vocab-s" data-start-f="10.512" data-end-f="11.616" data-start-m="9.336" data-end-m="10.440" data-text="together" aria-label="朗读 together">together</button><span class="vocab-zh" lang="zh-CN">一起</span></li><li><button type="button" class="s vocab-s" data-start-f="11.616" data-end-f="12.720" data-start-m="10.440" data-end-m="11.304" data-text="help" aria-label="朗读 help">help</button><span class="vocab-zh" lang="zh-CN">帮助</span></li><li><button type="button" class="s vocab-s" data-start-f="12.720" data-end-f="13.728" data-start-m="11.304" data-end-m="12.408" data-text="win" aria-label="朗读 win">win</button><span class="vocab-zh" lang="zh-CN">赢</span></li><li><button type="button" class="s vocab-s" data-start-f="13.728" data-end-f="14.904" data-start-m="12.408" data-end-m="13.656" data-text="practice" aria-label="朗读 practice">practice</button><span class="vocab-zh" lang="zh-CN">训练</span></li></ol></div></div></section>
+<div class="sec-head"><h2>The Conversation</h2><div class="sec-actions"><button type="button" class="loop-all ctl" data-loop-all aria-pressed="false" aria-label="循环朗读正文"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg><span data-loop-label>循环朗读</span></button><button type="button" class="zh-toggle ctl" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.904" data-end-f="16.488" data-start-m="13.656" data-end-m="15.144" data-wi="11" data-text="My name is Nina." aria-label="My name is Nina."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">Nina</span>.</button><span class="zh" lang="zh-CN">我叫尼娜。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，名字 Nina 是唯一的新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="16.488" data-end-f="19.656" data-start-m="15.144" data-end-m="18.792" data-wi="12" data-text="I like two sports: tennis and soccer." aria-label="I like two sports: tennis and soccer."><span class="w" data-i="0">I</span> <span class="w" data-i="1">like</span> <span class="w" data-i="2">two</span> <span class="w" data-i="3">sports</span>: <span class="w" data-i="4">tennis</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">soccer</span>.</button><span class="zh" lang="zh-CN">我喜欢两种运动：网球和足球。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>two 强调数量，tennis、soccer 是并列的两项，前升后降。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="19.656" data-end-f="22.104" data-start-m="18.792" data-end-m="21.240" data-wi="13" data-text="Tennis is an individual sport." aria-label="Tennis is an individual sport."><span class="w" data-i="0">Tennis</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">an</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">individual</span> <span class="w" data-i="4">sport</span>.</button><span class="zh" lang="zh-CN">网球是个人运动。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与后文 team 对照，individual 是这句的对比焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="22.104" data-end-f="26.328" data-start-m="21.240" data-end-m="25.464" data-wi="14" data-text="You play alone or with one person, and you decide everything." aria-label="You play alone or with one person, and you decide everything."><span class="w" data-i="0">You</span> <span class="w" data-i="1">play</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="2">alone</span> <span class="w" data-i="3">or</span> <span class="w" data-i="4">with</span> <span class="w" data-i="5">one</span> <span class="w" data-i="6">person</span>, <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">you</span> <span class="w" data-i="9">decide</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="10">everything</span>.</button><span class="zh" lang="zh-CN">你一个人打，或者和一个人对打，一切都由你自己决定。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>选择项 alone…person 前升后降，另一分句的焦点是 decide everything。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="26.328" data-end-f="29.016" data-start-m="25.464" data-end-m="27.840" data-wi="15" data-text="Soccer is a team sport." aria-label="Soccer is a team sport."><span class="w" data-i="0">Soccer</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">a</span> <span class="w" data-i="3">team</span> <span class="w" data-i="4">sport</span>.</button><span class="zh" lang="zh-CN">足球是团队运动。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与 individual 对照，team 是这句的焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="29.016" data-end-f="31.080" data-start-m="27.840" data-end-m="30.288" data-wi="16" data-text="You play with ten other people." aria-label="You play with ten other people."><span class="w" data-i="0">You</span> <span class="w" data-i="1">play</span> <span class="w" data-i="2">with</span> <span class="w" data-i="3">ten</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">other</span> <span class="w" data-i="5">people</span>.</button><span class="zh" lang="zh-CN">你和另外十个人一起踢。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>人数 ten 是这句话的新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="31.080" data-end-f="35.856" data-start-m="30.288" data-end-m="35.136" data-wi="17" data-text="In a team, we help each other, and we practice together three times a week." aria-label="In a team, we help each other, and we practice together three times a week."><span class="w" data-i="0">In</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">a</span> <span class="w" data-i="2">team</span>, <span class="w" data-i="3">we</span> <span class="w" data-i="4">help</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">each</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">other</span>, <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">we</span> <span class="w" data-i="9">practice</span> <span class="w" data-i="10">together</span> <span class="w" data-i="11">three</span> <span class="w" data-i="12">times</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="13">a</span> <span class="w" data-i="14">week</span>.</button><span class="zh" lang="zh-CN">在团队里，我们互相帮助，每周一起训练三次。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个并列好处：互相 help、每周练 three times。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="35.856" data-end-f="39.432" data-start-m="35.136" data-end-m="38.064" data-wi="18" data-text="I also swim in summer, but that is only for fun." aria-label="I also swim in summer, but that is only for fun."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">also</span> <span class="w" data-i="2">swim</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">in</span> <span class="w" data-i="4">summer</span>, <span class="w" data-i="5">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="6">that</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">only</span> <span class="w" data-i="9">for</span> <span class="w" data-i="10">fun</span>.</button><span class="zh" lang="zh-CN">夏天我也游泳，但那只是为了好玩。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>让步分句提游泳，转折后 only for fun 才是态度落点。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="39.432" data-end-f="42.528" data-start-m="38.064" data-end-m="41.568" data-wi="19" data-text="Individual sports are good because you are free." aria-label="Individual sports are good because you are free."><span class="w" data-i="0">Individual</span> <span class="w" data-i="1">sports</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">are</span> <span class="w" data-i="3">good</span> <span class="chg"><span class="w" data-i="4">because</span> <span class="w" data-i="5">you</span><sup class="say" aria-hidden="true">becuzhu</sup></span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="6">are</span> <span class="w" data-i="7">free</span>.</button><span class="zh" lang="zh-CN">个人运动的好处是自由。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>因果句的信息落点在原因 free。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="42.528" data-end-f="47.544" data-start-m="41.568" data-end-m="46.032" data-wi="20" data-text="Team sports are good because you have friends and you learn to work together." aria-label="Team sports are good because you have friends and you learn to work together."><span class="w" data-i="0">Team</span> <span class="w" data-i="1">sports</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">are</span> <span class="w" data-i="3">good</span> <span class="chg"><span class="w" data-i="4">because</span> <span class="w" data-i="5">you</span><sup class="say" aria-hidden="true">becuzhu</sup></span> <span class="w" data-i="6">have</span> <span class="w" data-i="7">friends</span> <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">you</span> <span class="w" data-i="10">learn</span> <span class="w" data-i="11">to</span> <span class="w" data-i="12">work</span> <span class="w" data-i="13">together</span>.</button><span class="zh" lang="zh-CN">团队运动的好处是有朋友，还能学会合作。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>原因分句有两个核心：有 friends、学会一起合作。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="47.544" data-end-f="50.328" data-start-m="46.032" data-end-m="48.888" data-wi="21" data-text="For me, team sports are more fun." aria-label="For me, team sports are more fun."><span class="w" data-i="0">For</span> <span class="w" data-i="1">me</span>, <span class="w" data-i="2">team</span> <span class="w" data-i="3">sports</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">are</span> <span class="w" data-i="5">more</span> <span class="w" data-i="6">fun</span>.</button><span class="zh" lang="zh-CN">对我来说，团队运动更有趣。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>个人评价落在 more fun，more 是与其他运动对比。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="50.328" data-end-f="53.184" data-start-m="48.888" data-end-m="51.432" data-wi="22" data-text="When we win, everyone is happy!" aria-label="When we win, everyone is happy!"><span class="w" data-i="0">When</span> <span class="w" data-i="1">we</span> <span class="w" data-i="2">win</span>, <span class="w" data-i="3">everyone</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">is</span> <span class="w" data-i="5">happy</span>!</button><span class="zh" lang="zh-CN">我们赢的时候，每个人都开心！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>条件分句的核心是 win，结果分句的落点是 happy。</span></div></div></div></section>
+<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle ctl" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="53.184" data-end-f="55.800" data-start-m="51.432" data-end-m="53.736" data-text="What two sports does Nina like?" aria-label="What two sports does Nina like?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> two sports does Nina like?</button><span class="q-zh" lang="zh-CN">Nina喜欢哪两项运动？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问两项运动，sports 是被问对象，two 限定数量。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="55.800" data-end-f="57.768" data-start-m="53.736" data-end-m="56.040" data-text="Is tennis a team sport?" aria-label="Is tennis a team sport?">Is tennis<span class="lnk" aria-hidden="true">‿</span> a team sport?</button><span class="q-zh" lang="zh-CN">网球是团队运动吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认 tennis 是否为团队运动，team 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.768" data-end-f="60.144" data-start-m="56.040" data-end-m="58.416" data-text="How many people are in a soccer team?" aria-label="How many people are in a soccer team?">How many people<span class="lnk" aria-hidden="true">‿</span> are<span class="lnk" aria-hidden="true">‿</span> in<span class="lnk" aria-hidden="true">‿</span> a soccer team?</button><span class="q-zh" lang="zh-CN">一支足球队有多少人？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问人数，how many 是焦点，people 是被数的对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="60.144" data-end-f="62.352" data-start-m="58.416" data-end-m="60.312" data-text="How often do they practice?" aria-label="How often do they practice?">How<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> often do they practice?</button><span class="q-zh" lang="zh-CN">他们多久训练一次？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问频率，often 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="62.352" data-end-f="65.376" data-start-m="60.312" data-end-m="62.760" data-text="Which sport is more fun for Nina?" aria-label="Which sport is more fun for Nina?">Which sport<span class="lnk" aria-hidden="true">‿</span> is more fun for Nina?</button><span class="q-zh" lang="zh-CN">Nina觉得哪项运动更有趣？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问哪项更有趣，评价落点是 fun，more 作对比。</span></div></li></ol></section>
+<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle ctl" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="65.376" data-end-f="69.504" data-start-m="62.760" data-end-m="65.928" data-text="Do you like team sports or individual sports?" aria-label="Do you like team sports or individual sports?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like team sports<span class="lnk" aria-hidden="true">‿</span> or<span class="lnk" aria-hidden="true">‿</span> individual sports?</button><span class="q-zh" lang="zh-CN">你喜欢团体运动还是个人运动？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>选择问句，team 升、individual 降，individual 是最终落点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="69.504" data-end-f="71.088" data-start-m="65.928" data-end-m="67.344" data-text="Do you play tennis?" aria-label="Do you play tennis?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> play tennis?</button><span class="q-zh" lang="zh-CN">你打网球吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否打网球，tennis 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.088" data-end-f="72.264" data-start-m="67.344" data-end-m="68.520" data-text="Can you swim?" aria-label="Can you swim?">Can you swim?</button><span class="q-zh" lang="zh-CN">你会游泳吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否会游泳，swim 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="72.264" data-end-f="74.328" data-start-m="68.520" data-end-m="70.176" data-text="Do you like to play alone?" aria-label="Do you like to play alone?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like to play<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> alone?</button><span class="q-zh" lang="zh-CN">你喜欢一个人玩吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>确认是否喜欢独自运动，alone 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="74.328" data-end-f="76.392" data-start-m="70.176" data-end-m="72.144" data-text="Do you practice with friends?" aria-label="Do you practice with friends?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> practice with friends?</button><span class="q-zh" lang="zh-CN">你会和朋友一起练习吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否和朋友一起练习，friends 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="76.392" data-end-f="78.768" data-start-m="72.144" data-end-m="73.800" data-text="What is good about a team?" aria-label="What is good about a team?">What<span class="lnk" aria-hidden="true">‿</span> is good<span class="lnk" aria-hidden="true">‿</span> about<span class="lnk" aria-hidden="true">‿</span> a team?</button><span class="q-zh" lang="zh-CN">团队有什么好处？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问团队的好处，good 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.768" data-end-f="81.144" data-start-m="73.800" data-end-m="76.584" data-text="What is good about playing alone?" aria-label="What is good about playing alone?">What<span class="lnk" aria-hidden="true">‿</span> is good<span class="lnk" aria-hidden="true">‿</span> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> playing<span class="lnk" aria-hidden="true">‿</span> alone?</button><span class="q-zh" lang="zh-CN">一个人运动有什么好处？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问独自运动的好处，good 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="81.144" data-end-f="83.832" data-start-m="76.584" data-end-m="78.792" data-text="Which sport is more fun for you?" aria-label="Which sport is more fun for you?">Which sport<span class="lnk" aria-hidden="true">‿</span> is more fun for you?</button><span class="q-zh" lang="zh-CN">你觉得哪种运动更有趣？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问哪项更有趣，评价落点是 fun，more 作对比。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="83.832" data-end-f="85.488" data-start-m="78.792" data-end-m="80.376" data-text="Do you win a lot?" aria-label="Do you win a lot?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> win<span class="lnk" aria-hidden="true">‿</span> a lot?</button><span class="q-zh" lang="zh-CN">你经常赢吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问赢得多不多，lot 是程度焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="85.488" data-end-f="87.696" data-start-m="80.376" data-end-m="82.584" data-text="What sport do you want to learn?" aria-label="What sport do you want to learn?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> sport <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> <span class="chg">want to<sup class="say" aria-hidden="true">wanna</sup></span> learn?</button><span class="q-zh" lang="zh-CN">你想学什么运动？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想学哪项运动，sport 是被问对象，learn 是动作。</span></div></li></ol></section>
 <nav class="pager" aria-label="篇目翻页"><a class="pager-btn prev" href="07-01-popular-sports" rel="prev"><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="pager-copy"><span class="pager-kicker">上一篇</span><span class="pager-title">Popular sports</span></span></a><a class="pager-btn next" href="07-03-olympics" rel="next"><span class="pager-copy"><span class="pager-kicker">下一篇</span><span class="pager-title">Olympics</span></span><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
 </main>
 <script id="spriteMap" type="application/json">{"f":"sprites/d1125bdee10d.mp3","m":"sprites/d1db1f6eafbe.mp3"}</script>
@@ -636,16 +713,9 @@ body.has-player .npesl-theme {
   var ktvWords = null;
   var ktvIndex = -1;
   var seeking = false;
-  var playAllBtn = document.querySelector('[data-play-all]');
-  var playAllLabel = document.querySelector('[data-play-label]');
-  var fullItems = (function () {
-    var items = [];
-    var title = document.querySelector('.title-s');
-    if (title) items.push(title);
-    var sents = document.querySelectorAll('.story .s');
-    for (var i = 0; i < sents.length; i++) items.push(sents[i]);
-    return items;
-  })();
+  var loopBtn = document.querySelector('[data-loop-all]');
+  var loopLabel = document.querySelector('[data-loop-label]');
+  var articleItems = [].slice.call(document.querySelectorAll('.story .s'));
   try {
     var saved = localStorage.getItem('npesl-voice');
     if (saved === 'f' || saved === 'm') voice = saved;
@@ -769,15 +839,15 @@ body.has-player .npesl-theme {
     updateDockSpeed();
   }
 
-  function setPlayAll(on) {
-    if (!playAllBtn) return;
-    playAllBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (playAllLabel) playAllLabel.textContent = on ? '停止' : '朗读全文';
+  function setLoopPlay(on) {
+    if (!loopBtn) return;
+    loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (loopLabel) loopLabel.textContent = on ? '停止循环' : '循环朗读';
   }
 
   function stopPlaylist() {
     playlist = null;
-    setPlayAll(false);
+    setLoopPlay(false);
     stopAudio();
   }
 
@@ -1145,7 +1215,11 @@ body.has-player .npesl-theme {
 
   function playItem(index) {
     if (!playlist) return;
-    if (index >= playlist.items.length) { stopPlaylist(); return; }
+    if (index >= playlist.items.length) {
+      if (playlist.loop && playlist.items.length) playItem(0);
+      else stopPlaylist();
+      return;
+    }
     playlist.index = index;
     var btn = playlist.items[index];
     unmark();
@@ -1173,12 +1247,12 @@ body.has-player .npesl-theme {
     });
   }
 
-  function playAll() {
-    if (playlist) { stopPlaylist(); return; }
-    if (!fullItems.length) return;
-    stopAudio();
-    playlist = { items: fullItems, index: -1 };
-    setPlayAll(true);
+  function playLoop() {
+    if (playlist && playlist.loop) { stopPlaylist(); return; }
+    stopPlaylist();
+    if (!articleItems.length) return;
+    playlist = { items: articleItems, index: -1, loop: true };
+    setLoopPlay(true);
     playItem(0);
   }
 
@@ -1413,9 +1487,9 @@ body.has-player .npesl-theme {
     });
   }
   setSpeed(speed, false);
-  if (playAllBtn) {
-    setPlayAll(false);
-    playAllBtn.addEventListener('click', playAll);
+  if (loopBtn) {
+    setLoopPlay(false);
+    loopBtn.addEventListener('click', playLoop);
   }
 
   if (dockToggle) {

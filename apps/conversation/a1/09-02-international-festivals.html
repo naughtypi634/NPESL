@@ -149,6 +149,10 @@ html[data-theme="dark"] {
   color:var(--muted); text-transform:uppercase; line-height:1.3;
 }
 .sec-head > .zh-toggle { flex:none; }
+/* 正文标题行里有两个控件：循环朗读只作用于这篇文章，和中文开关放一起。 */
+.sec-actions {
+  display:flex; align-items:center; gap:10px; flex:none;
+}
 /* 篇末翻页：左下上一篇、右下下一篇。颜色、圆角、阴影全部走主题 token，
    glass 是玻璃圆角，不用单独写。 */
 .pager {
@@ -221,57 +225,19 @@ html[data-theme="dark"] {
   gap:14px; flex-wrap:wrap; margin-top:28px;
 }
 .seg {
-  display:inline-flex; padding:3px; border-radius:999px;
-  background:var(--surface);
+  display:inline-flex; gap:2px;
 }
-.seg button {
-  border:0; background:transparent; color:var(--muted); font:inherit;
-  font-size:13.5px; font-weight:600; padding:6px 15px; border-radius:999px;
-  cursor:pointer; transition:background-color .15s ease,color .15s ease;
-}
-.seg button[aria-pressed="true"] { background:var(--bg); color:var(--fg); }
-.seg button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
 .toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.speed-group { display:flex; align-items:center; gap:6px; }
-.speed-btn {
-  display:inline-flex; align-items:center; gap:5px;
-  height:32px; padding:0 10px;
-  border:1px solid var(--rule); border-radius:10px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:12.5px; font-weight:500; line-height:1;
-  white-space:nowrap; cursor:pointer;
-}
-.speed-btn:hover { background:var(--blue-tint); }
-.speed-btn[aria-pressed="true"] {
-  border-color:var(--primary); background:var(--primary); color:var(--primary-foreground);
-}
-.speed-btn:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.speed-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .speed-ico { width:12px; height:12px; flex:none; fill:currentColor; }
 .speed-ico .stroke {
   fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all {
-  display:inline-flex; align-items:center; gap:7px;
-  border:1px solid transparent; background:var(--blue); color:var(--on-blue);
-  font:inherit; font-size:13.5px; font-weight:650; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-  transition:background-color .15s ease,color .15s ease;
+.loop-all svg {
+  width:14px; height:14px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all:hover { background:var(--blue-hover); }
-.play-all:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.play-all svg { width:15px; height:15px; fill:currentColor; flex:none; }
-.play-all .stop-icon { display:none; }
-.play-all[aria-pressed="true"] { background:var(--surface-strong); color:var(--fg); }
-.play-all[aria-pressed="true"] .play-icon { display:none; }
-.play-all[aria-pressed="true"] .stop-icon { display:inline; }
-.marks-toggle {
-  border:1px solid var(--rule); background:transparent; color:var(--muted);
-  font:inherit; font-size:13px; font-weight:600; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-}
-.marks-toggle[aria-pressed="true"] { color:var(--fg); border-color:var(--fg); }
-.marks-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .marks-key {
   display:flex; flex-wrap:wrap; gap:7px 16px; margin:12px 0 0;
   color:var(--muted); font-size:12.5px; line-height:1.5;
@@ -347,15 +313,16 @@ html.marks-off .el { color:inherit; font-weight:inherit; }
   display:block; margin-top:2px; color:var(--muted);
   font-size:14.5px; line-height:1.6; letter-spacing:0;
 }
-.story .stress-note, .qs .stress-note {
-  font-size:13.5px; line-height:1.6; color:var(--muted);
-  background:var(--surface); border-left:3px solid var(--blue);
-  border-radius:0 8px 8px 0; padding:6px 10px; margin-top:7px;
+.story .zh.stress-note, .qs .q-zh.stress-note {
+  display:block; margin-top:8px; padding:5px 10px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--muted);
+  font-size:13px; line-height:1.6;
 }
 .stress-note b {
-  display:inline-block; margin-right:6px; padding:0 6px;
-  border-radius:999px; background:var(--blue-tint); color:var(--blue);
-  font-size:11px; font-weight:700; letter-spacing:.02em;
+  display:inline-block; margin-right:6px; padding:1px 7px;
+  border-radius:8px; background:var(--accent-surface); color:var(--primary);
+  font-size:11px; font-weight:700; line-height:1.5;
   vertical-align:1px;
 }
 /* Karaoke: the spoken part of the sentence lights up word by word. */
@@ -388,21 +355,8 @@ html.zh-hide-conv .qs-conv .q-zh { display:none; }
   font-family:var(--font);
 }
 .zh-float[hidden] { display:none; }
-.zh-toggle {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:106px; height:35px; padding:0 12px;
-  border:1px solid var(--rule); border-radius:999px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:13px; font-weight:650;
-  cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.10);
-  transition:background-color .15s ease, color .15s ease;
-}
-.zh-toggle:hover { background:var(--surface-strong); }
-.zh-toggle .zh-icon { color:var(--blue); font-size:12px; font-weight:700; }
-.zh-toggle .zh-state { color:var(--muted); font-weight:600; }
-.zh-toggle.is-off { color:var(--muted); }
-.zh-toggle.is-off .zh-icon { color:var(--muted); }
-.zh-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.zh-toggle .zh-icon { font-size:12px; font-weight:700; }
+.zh-toggle .zh-state { font-weight:600; }
 body.has-player .page { padding-bottom:140px; }
 /* 播放条贴底、在手机上几乎占满宽度，右下角的主题按钮会被它和关闭键压住。
    按钮不隐藏，只抬到播放条上方（播放条高 62px + 底边 14px + 8px 间隙）。 */
@@ -520,13 +474,136 @@ body.has-player .npesl-theme {
   .kp-speed { padding:8px 6px; }
   .kp-close { width:34px; height:34px; }
   /* .zh-float 的 top/right 不覆盖：和返回按钮同一套 12px / 页面边距。 */
-  .sec-head { gap:12px; }
+  /* 两个控件并排放不下时，整组换到标题下一行右对齐。 */
+  .sec-head { gap:12px; flex-wrap:wrap; }
+  .sec-actions { margin-left:auto; }
   body.has-player .page { padding-bottom:132px; }
   /* 手机上的播放条矮一点（56px），主题按钮跟着降 6px。 */
   body.has-player .npesl-theme {
     bottom:calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background:#ffffff;
+  --foreground:#0f172a;
+  --card:#ffffff;
+  --card-foreground:#0f172a;
+  --popover:#ffffff;
+  --popover-foreground:#0f172a;
+  --primary:#0369a1;
+  --primary-foreground:#ffffff;
+  --secondary:rgba(14,165,233,.07);
+  --secondary-foreground:#0f172a;
+  --muted-surface:rgba(14,165,233,.05);
+  --muted-foreground:#5c6b7a;
+  --accent-surface:rgba(14,165,233,.12);
+  --surface-hover:rgba(14,165,233,.14);
+  --surface-press:rgba(14,165,233,.2);
+  --accent-foreground:#0f172a;
+  --border:#d8e4ee;
+  --input:rgba(3,105,161,.26);
+  --ring:#0284c7;
+  --hairline:inset 0 1px 0 rgba(15,23,42,.04);
+  --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
+  --shadow-control:0 1px 3px rgba(15,23,42,.08);
+  --shadow-popover:var(--hairline),0 12px 36px -12px rgba(15,23,42,.22),
+    0 2px 8px -2px rgba(15,23,42,.1);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.24),
+    0 2px 6px rgba(14,165,233,.28);
+  --pron-link:#0369a1;
+  --pron-change:#b8420c;
+  --pron-elide:#7c3aed;
+  --pron-sg:#64748b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background:#0b1620;
+  --foreground:#e6f3fb;
+  --card:#111f2a;
+  --card-foreground:#e6f3fb;
+  --popover:#162836;
+  --popover-foreground:#e6f3fb;
+  --primary:#38bdf8;
+  --primary-foreground:#082032;
+  --secondary:rgba(56,189,248,.08);
+  --secondary-foreground:#e6f3fb;
+  --muted-surface:rgba(56,189,248,.07);
+  --muted-foreground:#a8bcc9;
+  --accent-surface:rgba(56,189,248,.14);
+  --surface-hover:rgba(56,189,248,.12);
+  --surface-press:rgba(56,189,248,.18);
+  --accent-foreground:#e6f3fb;
+  --border:rgba(120,180,215,.22);
+  --input:rgba(56,189,248,.28);
+  --ring:#7dd3fc;
+  --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
+  --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
+  --shadow-control:0 1px 3px rgba(2,8,14,.35);
+  --shadow-popover:var(--hairline),0 14px 42px -12px rgba(2,8,14,.65),
+    0 2px 8px -2px rgba(2,8,14,.4);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.2),
+    0 2px 8px rgba(2,8,14,.4);
+  --pron-link:#7dd3fc;
+  --pron-change:#fca5a5;
+  --pron-elide:#c4b5fd;
+  --pron-sg:#93a8b6;
+}
+
+/* 五类控件共用一套外观；语义只留在图标和文字上。 */
+html[data-theme] button.ctl {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; min-width:40px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--foreground);
+  font-family:var(--font); font-size:13px; font-weight:600; line-height:1;
+  box-shadow:none; white-space:nowrap; cursor:pointer;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover); color:var(--foreground);
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] button.ctl:focus-visible {
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+/* 分段组的内层按钮嵌在同一层里，只有尺寸小一档。 */
+html[data-theme] .seg { padding:2px; }
+html[data-theme] .seg button.ctl {
+  height:30px; padding:0 12px; border-color:transparent;
+  border-radius:8px; background:transparent; font-weight:600;
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover);
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] .voice-ico {
+  display:inline-flex; align-items:center; padding-left:8px; opacity:.6;
+}
+html[data-theme] button.zh-toggle.ctl { min-width:106px; }
+html[data-theme] button.zh-toggle.ctl .zh-icon { color:inherit; }
+html[data-theme] button.zh-toggle.ctl .zh-state { color:inherit; }
+html[data-theme] button.ctl.is-off { color:var(--muted); }
+html[data-theme] button.ctl.is-off .zh-icon { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -535,15 +612,15 @@ body.has-player .npesl-theme {
 <p class="unit-label">UNIT 9: TRAVELING AND CULTURE</p>
 <h1><button type="button" class="s title-s" data-start-f="0.000" data-end-f="2.784" data-start-m="0.000" data-end-m="1.968" data-text="International festivals" aria-label="朗读标题 International festivals">International festivals<svg class="spk" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button></h1>
 <p class="zh-title" lang="zh-CN">国际节日</p>
-<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true" style="display:inline-flex;align-items:center;padding-left:10px;opacity:.55"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" data-voice="f" aria-pressed="true">女声</button><button type="button" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn" data-speed-set="1" aria-pressed="true" aria-label="恢复常速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>恢复</span></button><button type="button" class="speed-btn" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="play-all" data-play-all aria-pressed="false"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span data-play-label>朗读全文</span></button><button type="button" class="marks-toggle" data-marks-toggle aria-pressed="true">标记</button></div></div>
+<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" class="ctl" data-voice="f" aria-pressed="true">女声</button><button type="button" class="ctl" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn ctl" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1" aria-pressed="true" aria-label="原速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>原速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="marks-toggle ctl" data-marks-toggle aria-pressed="true">标记</button></div></div>
 <div class="marks-key" aria-label="发音标记说明"><span><b class="lnk">‿</b> 连读 <span class="glide-note">j/w</span></span><span><b class="el">(t)</b> 省略</span><span><b class="chg">变音</b> <sup class="say">didja</sup></span></div>
 <div class="audio-status" data-audio-status role="status" aria-live="polite"></div>
-<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">恢复 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
-<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
-<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="2.784" data-end-f="4.128" data-start-m="1.968" data-end-m="3.144" data-text="festival" aria-label="朗读 festival">festival</button><span class="vocab-zh" lang="zh-CN">节庆</span></li><li><button type="button" class="s vocab-s" data-start-f="4.128" data-end-f="5.376" data-start-m="3.144" data-end-m="4.080" data-text="music" aria-label="朗读 music">music</button><span class="vocab-zh" lang="zh-CN">音乐</span></li><li><button type="button" class="s vocab-s" data-start-f="5.376" data-end-f="6.624" data-start-m="4.080" data-end-m="5.256" data-text="food" aria-label="朗读 food">food</button><span class="vocab-zh" lang="zh-CN">食物</span></li><li><button type="button" class="s vocab-s" data-start-f="6.624" data-end-f="7.728" data-start-m="5.256" data-end-m="6.504" data-text="dance" aria-label="朗读 dance">dance</button><span class="vocab-zh" lang="zh-CN">跳舞</span></li><li><button type="button" class="s vocab-s" data-start-f="7.728" data-end-f="8.832" data-start-m="6.504" data-end-m="7.368" data-text="people" aria-label="朗读 people">people</button><span class="vocab-zh" lang="zh-CN">人们</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="8.832" data-end-f="10.800" data-start-m="7.368" data-end-m="8.544" data-text="country" aria-label="朗读 country">country</button><span class="vocab-zh" lang="zh-CN">国家</span></li><li><button type="button" class="s vocab-s" data-start-f="10.800" data-end-f="11.904" data-start-m="8.544" data-end-m="9.648" data-text="week" aria-label="朗读 week">week</button><span class="vocab-zh" lang="zh-CN">一周</span></li><li><button type="button" class="s vocab-s" data-start-f="11.904" data-end-f="13.080" data-start-m="9.648" data-end-m="10.824" data-text="clothes" aria-label="朗读 clothes">clothes</button><span class="vocab-zh" lang="zh-CN">服装</span></li><li><button type="button" class="s vocab-s" data-start-f="13.080" data-end-f="14.016" data-start-m="10.824" data-end-m="11.688" data-text="big" aria-label="朗读 big">big</button><span class="vocab-zh" lang="zh-CN">盛大</span></li><li><button type="button" class="s vocab-s" data-start-f="14.016" data-end-f="14.784" data-start-m="11.688" data-end-m="12.792" data-text="street" aria-label="朗读 street">street</button><span class="vocab-zh" lang="zh-CN">街头</span></li></ol></div></div></section>
-<div class="sec-head"><h2>The Conversation</h2><button type="button" class="zh-toggle" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.784" data-end-f="16.608" data-start-m="12.792" data-end-m="14.520" data-wi="11" data-text="My name is Anna." aria-label="My name is Anna."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">Anna</span>.</button><span class="zh" lang="zh-CN">我叫安娜。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，名字是唯一新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="16.608" data-end-f="21.312" data-start-m="14.520" data-end-m="19.368" data-wi="12" data-text="Last summer, I went to an international festival in my city." aria-label="Last summer, I went to an international festival in my city."><span class="w" data-i="0">Las<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">summer</span>, <span class="w" data-i="2">I</span> <span class="w" data-i="3">wen<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">to</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="5">an</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">international</span> <span class="w" data-i="7">festival</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">in</span> <span class="w" data-i="9">my</span> <span class="chg"><span class="w" data-i="10">city</span><sup class="say" aria-hidden="true">ci-dy</sup></span>.</button><span class="zh" lang="zh-CN">去年夏天，我去了我们城市的一个国际节日活动。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是国际节日，去年夏天与所在城市是背景。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="21.312" data-end-f="24.168" data-start-m="19.368" data-end-m="22.152" data-wi="13" data-text="It was one week long, and it was free." aria-label="It was one week long, and it was free."><span class="w" data-i="0">I<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">one</span> <span class="w" data-i="3">week</span> <span class="w" data-i="4">long</span>, <span class="w" data-i="5">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">i<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">was</span> <span class="w" data-i="8">free</span>.</button><span class="zh" lang="zh-CN">活动持续一周，而且免费。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个特点并列：持续一周、免费。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="24.168" data-end-f="26.784" data-start-m="22.152" data-end-m="24.360" data-wi="14" data-text="There was music from many countries." aria-label="There was music from many countries."><span class="w" data-i="0">There</span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">music</span> <span class="w" data-i="3">from</span> <span class="w" data-i="4">many</span> <span class="w" data-i="5">countries</span>.</button><span class="zh" lang="zh-CN">那里有来自许多国家的音乐。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是有多国音乐，countries 是补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="26.784" data-end-f="30.528" data-start-m="24.360" data-end-m="27.696" data-wi="15" data-text="People danced in the street in beautiful clothes." aria-label="People danced in the street in beautiful clothes."><span class="w" data-i="0">People</span> <span class="w" data-i="1">danced</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">in</span> <span class="w" data-i="3">the</span> <span class="w" data-i="4">street</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">in</span> <span class="w" data-i="6">beautiful</span> <span class="w" data-i="7">clothes</span>.</button><span class="zh" lang="zh-CN">人们穿着漂亮的衣服在街上跳舞。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>重点是在街上跳舞，服装是补充画面。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="30.528" data-end-f="34.176" data-start-m="27.696" data-end-m="31.512" data-wi="16" data-text="I tried food from Japan, Mexico, and Italy." aria-label="I tried food from Japan, Mexico, and Italy."><span class="w" data-i="0">I</span> <span class="w" data-i="1">tried</span> <span class="w" data-i="2">foo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="3">from</span> <span class="w" data-i="4">Japan</span>, <span class="w" data-i="5">Mexico</span>, <span class="w" data-i="6">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">Italy</span>.</button><span class="zh" lang="zh-CN">我尝了日本、墨西哥和意大利的食物。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>列举三国食物，前两项升调、末项 Italy 降调。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="34.176" data-end-f="36.720" data-start-m="31.512" data-end-m="34.296" data-wi="17" data-text="Everything was new and delicious." aria-label="Everything was new and delicious."><span class="w" data-i="0">Everything</span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">new</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">delicious</span>.</button><span class="zh" lang="zh-CN">每样都很新鲜、很好吃。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个评价并列：新鲜和美味。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="36.720" data-end-f="38.448" data-start-m="34.296" data-end-m="36.504" data-wi="18" data-text="The festival was very big." aria-label="The festival was very big."><span class="w" data-i="0">The</span> <span class="w" data-i="1">festival</span> <span class="w" data-i="2">was</span> <span class="w" data-i="3">very</span> <span class="w" data-i="4">big</span>.</button><span class="zh" lang="zh-CN">活动非常盛大。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价节日规模，big 是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="38.448" data-end-f="43.056" data-start-m="36.504" data-end-m="40.968" data-wi="19" data-text="Thousands of people came from many countries, and we made new friends." aria-label="Thousands of people came from many countries, and we made new friends."><span class="w" data-i="0">Thousands</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">of</span> <span class="w" data-i="2">people</span> <span class="w" data-i="3">came</span> <span class="w" data-i="4">from</span> <span class="w" data-i="5">many</span> <span class="w" data-i="6">countries</span>, <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">we</span> <span class="w" data-i="9">ma<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span>e</span> <span class="w" data-i="10">new</span> <span class="w" data-i="11">friends</span>.</button><span class="zh" lang="zh-CN">成千上万的人从许多国家赶来，我们交到了新朋友。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个分句核心：人数众多，以及跨国交友。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="43.056" data-end-f="46.704" data-start-m="40.968" data-end-m="45.024" data-wi="20" data-text="In the evening, there were lights and music until midnight." aria-label="In the evening, there were lights and music until midnight."><span class="w" data-i="0">In</span> <span class="chg"><span class="w" data-i="1">the</span><sup class="say" aria-hidden="true">thee</sup></span> <span class="chg"><span class="w" data-i="2">evening</span><sup class="say" aria-hidden="true">ev&#x27;ning</sup></span>, <span class="w" data-i="3">there</span> <span class="w" data-i="4">were</span> <span class="w" data-i="5">lights</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="7">music</span> <span class="w" data-i="8">until</span> <span class="w" data-i="9">midnight</span>.</button><span class="zh" lang="zh-CN">晚上有灯光和音乐，一直持续到午夜。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>傍晚的灯光和音乐并列，midnight 是时间补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="46.704" data-end-f="48.600" data-start-m="45.024" data-end-m="46.512" data-wi="21" data-text="I loved every minute." aria-label="I loved every minute."><span class="w" data-i="0">I</span> <span class="w" data-i="1">loved</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="2">every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="3">minute</span>.</button><span class="zh" lang="zh-CN">我每一分钟都很喜欢。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>强调每一分钟都喜欢，every 是确认焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="48.600" data-end-f="50.424" data-start-m="46.512" data-end-m="48.336" data-wi="22" data-text="I am ready for next year!" aria-label="I am ready for next year!"><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">am</span> <span class="w" data-i="2">ready</span> <span class="w" data-i="3">for</span> <span class="w" data-i="4">nex<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="5">year</span>!</button><span class="zh" lang="zh-CN">我已经准备好明年再去了！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>表达期待明年，ready 是状态落点。</span></div></div></div></section>
-<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="50.424" data-end-f="53.448" data-start-m="48.336" data-end-m="50.640" data-text="When did Anna go to the festival?" aria-label="When did Anna go to the festival?">When did<span class="lnk" aria-hidden="true">‿</span> Anna go to the festival?</button><span class="q-zh" lang="zh-CN">Anna 是什么时候去参加那个节庆活动的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问时间，when 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="53.448" data-end-f="55.344" data-start-m="50.640" data-end-m="52.608" data-text="How long was the festival?" aria-label="How long was the festival?">How long was the festival?</button><span class="q-zh" lang="zh-CN">那个节庆活动持续了多久？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问持续时长，long 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="55.344" data-end-f="57.240" data-start-m="52.608" data-end-m="54.336" data-text="Where did people dance?" aria-label="Where did people dance?">Where di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> people dance?</button><span class="q-zh" lang="zh-CN">人们在哪儿跳舞？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问地点，where 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.240" data-end-f="59.544" data-start-m="54.336" data-end-m="56.400" data-text="What food did Anna try?" aria-label="What food did Anna try?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> foo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> did<span class="lnk" aria-hidden="true">‿</span> Anna try?</button><span class="q-zh" lang="zh-CN">Anna 尝了什么食物？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问尝试的食物，what 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.544" data-end-f="61.752" data-start-m="56.400" data-end-m="58.128" data-text="How many people came?" aria-label="How many people came?">How many people came?</button><span class="q-zh" lang="zh-CN">来了多少人？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问人数，many 是数量焦点。</span></div></li></ol></section>
-<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="61.752" data-end-f="65.880" data-start-m="58.128" data-end-m="60.192" data-text="Are there festivals in your country?" aria-label="Are there festivals in your country?">Are there festivals<span class="lnk" aria-hidden="true">‿</span> in your country?</button><span class="q-zh" lang="zh-CN">你的国家有节日吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问本国是否有节日，festivals 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="65.880" data-end-f="68.328" data-start-m="60.192" data-end-m="61.920" data-text="What festival do you like?" aria-label="What festival do you like?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> festival <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like?</button><span class="q-zh" lang="zh-CN">你喜欢什么节日？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问喜欢的节日，what 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="68.328" data-end-f="70.632" data-start-m="61.920" data-end-m="63.576" data-text="Do you like music and dancing?" aria-label="Do you like music and dancing?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like music<span class="lnk" aria-hidden="true">‿</span> an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> dancing?</button><span class="q-zh" lang="zh-CN">你喜欢音乐和跳舞吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>音乐和舞蹈两个并列对象，各一个焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="70.632" data-end-f="72.600" data-start-m="63.576" data-end-m="65.304" data-text="Do you dance in the street?" aria-label="Do you dance in the street?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> dance<span class="lnk" aria-hidden="true">‿</span> in the street?</button><span class="q-zh" lang="zh-CN">你会在街上跳舞吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否在街上跳舞，street 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="72.600" data-end-f="75.696" data-start-m="65.304" data-end-m="67.992" data-text="What food do people eat at festivals?" aria-label="What food do people eat at festivals?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> foo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> do people<span class="lnk" aria-hidden="true">‿</span> eat<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> festivals?</button><span class="q-zh" lang="zh-CN">人们在节日里吃什么食物？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问节日吃的食物，what 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="75.696" data-end-f="79.104" data-start-m="67.992" data-end-m="70.536" data-text="Do you wear special clothes at a festival?" aria-label="Do you wear special clothes at a festival?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> wear special clothes<span class="lnk" aria-hidden="true">‿</span> at<span class="lnk" aria-hidden="true">‿</span> a festival?</button><span class="q-zh" lang="zh-CN">过节时你会穿特别的衣服吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否穿特别服装，special 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="79.104" data-end-f="81.072" data-start-m="70.536" data-end-m="72.360" data-text="Are festivals expensive?" aria-label="Are festivals expensive?">Are festivals<span class="lnk" aria-hidden="true">‿</span> expensive?</button><span class="q-zh" lang="zh-CN">节日开销大吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问节日花费，expensive 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="81.072" data-end-f="83.136" data-start-m="72.360" data-end-m="74.424" data-text="Do tourists come to your city?" aria-label="Do tourists come to your city?">Do tourists come to your <span class="chg">city<sup class="say" aria-hidden="true">ci-dy</sup></span>?</button><span class="q-zh" lang="zh-CN">游客会来你的城市吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否有游客来访，tourists 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="83.136" data-end-f="85.752" data-start-m="74.424" data-end-m="76.008" data-text="What is your favorite holiday?" aria-label="What is your favorite holiday?">What<span class="lnk" aria-hidden="true">‿</span> is your <span class="chg">favorite<sup class="say" aria-hidden="true">fav&#x27;rite</sup></span> holiday?</button><span class="q-zh" lang="zh-CN">你最喜欢哪个节日？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问最喜欢的节日，favorite 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="85.752" data-end-f="87.816" data-start-m="76.008" data-end-m="78.384" data-text="Do you celebrate with your family?" aria-label="Do you celebrate with your family?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> celebra<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span>e with your family?</button><span class="q-zh" lang="zh-CN">你会和家人一起庆祝吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否与家人庆祝，family 是焦点。</span></div></li></ol></section>
+<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">原速 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
+<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle ctl" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
+<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle ctl" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="2.784" data-end-f="4.128" data-start-m="1.968" data-end-m="3.144" data-text="festival" aria-label="朗读 festival">festival</button><span class="vocab-zh" lang="zh-CN">节庆</span></li><li><button type="button" class="s vocab-s" data-start-f="4.128" data-end-f="5.376" data-start-m="3.144" data-end-m="4.080" data-text="music" aria-label="朗读 music">music</button><span class="vocab-zh" lang="zh-CN">音乐</span></li><li><button type="button" class="s vocab-s" data-start-f="5.376" data-end-f="6.624" data-start-m="4.080" data-end-m="5.256" data-text="food" aria-label="朗读 food">food</button><span class="vocab-zh" lang="zh-CN">食物</span></li><li><button type="button" class="s vocab-s" data-start-f="6.624" data-end-f="7.728" data-start-m="5.256" data-end-m="6.504" data-text="dance" aria-label="朗读 dance">dance</button><span class="vocab-zh" lang="zh-CN">跳舞</span></li><li><button type="button" class="s vocab-s" data-start-f="7.728" data-end-f="8.832" data-start-m="6.504" data-end-m="7.368" data-text="people" aria-label="朗读 people">people</button><span class="vocab-zh" lang="zh-CN">人们</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="8.832" data-end-f="10.800" data-start-m="7.368" data-end-m="8.544" data-text="country" aria-label="朗读 country">country</button><span class="vocab-zh" lang="zh-CN">国家</span></li><li><button type="button" class="s vocab-s" data-start-f="10.800" data-end-f="11.904" data-start-m="8.544" data-end-m="9.648" data-text="week" aria-label="朗读 week">week</button><span class="vocab-zh" lang="zh-CN">一周</span></li><li><button type="button" class="s vocab-s" data-start-f="11.904" data-end-f="13.080" data-start-m="9.648" data-end-m="10.824" data-text="clothes" aria-label="朗读 clothes">clothes</button><span class="vocab-zh" lang="zh-CN">服装</span></li><li><button type="button" class="s vocab-s" data-start-f="13.080" data-end-f="14.016" data-start-m="10.824" data-end-m="11.688" data-text="big" aria-label="朗读 big">big</button><span class="vocab-zh" lang="zh-CN">盛大</span></li><li><button type="button" class="s vocab-s" data-start-f="14.016" data-end-f="14.784" data-start-m="11.688" data-end-m="12.792" data-text="street" aria-label="朗读 street">street</button><span class="vocab-zh" lang="zh-CN">街头</span></li></ol></div></div></section>
+<div class="sec-head"><h2>The Conversation</h2><div class="sec-actions"><button type="button" class="loop-all ctl" data-loop-all aria-pressed="false" aria-label="循环朗读正文"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg><span data-loop-label>循环朗读</span></button><button type="button" class="zh-toggle ctl" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.784" data-end-f="16.608" data-start-m="12.792" data-end-m="14.520" data-wi="11" data-text="My name is Anna." aria-label="My name is Anna."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">Anna</span>.</button><span class="zh" lang="zh-CN">我叫安娜。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，名字是唯一新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="16.608" data-end-f="21.312" data-start-m="14.520" data-end-m="19.368" data-wi="12" data-text="Last summer, I went to an international festival in my city." aria-label="Last summer, I went to an international festival in my city."><span class="w" data-i="0">Las<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">summer</span>, <span class="w" data-i="2">I</span> <span class="w" data-i="3">wen<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">to</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="5">an</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">international</span> <span class="w" data-i="7">festival</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">in</span> <span class="w" data-i="9">my</span> <span class="chg"><span class="w" data-i="10">city</span><sup class="say" aria-hidden="true">ci-dy</sup></span>.</button><span class="zh" lang="zh-CN">去年夏天，我去了我们城市的一个国际节日活动。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是国际节日，去年夏天与所在城市是背景。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="21.312" data-end-f="24.168" data-start-m="19.368" data-end-m="22.152" data-wi="13" data-text="It was one week long, and it was free." aria-label="It was one week long, and it was free."><span class="w" data-i="0">I<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">one</span> <span class="w" data-i="3">week</span> <span class="w" data-i="4">long</span>, <span class="w" data-i="5">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">i<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">was</span> <span class="w" data-i="8">free</span>.</button><span class="zh" lang="zh-CN">活动持续一周，而且免费。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个特点并列：持续一周、免费。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="24.168" data-end-f="26.784" data-start-m="22.152" data-end-m="24.360" data-wi="14" data-text="There was music from many countries." aria-label="There was music from many countries."><span class="w" data-i="0">There</span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">music</span> <span class="w" data-i="3">from</span> <span class="w" data-i="4">many</span> <span class="w" data-i="5">countries</span>.</button><span class="zh" lang="zh-CN">那里有来自许多国家的音乐。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是有多国音乐，countries 是补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="26.784" data-end-f="30.528" data-start-m="24.360" data-end-m="27.696" data-wi="15" data-text="People danced in the street in beautiful clothes." aria-label="People danced in the street in beautiful clothes."><span class="w" data-i="0">People</span> <span class="w" data-i="1">danced</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">in</span> <span class="w" data-i="3">the</span> <span class="w" data-i="4">street</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">in</span> <span class="w" data-i="6">beautiful</span> <span class="w" data-i="7">clothes</span>.</button><span class="zh" lang="zh-CN">人们穿着漂亮的衣服在街上跳舞。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>重点是在街上跳舞，服装是补充画面。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="30.528" data-end-f="34.176" data-start-m="27.696" data-end-m="31.512" data-wi="16" data-text="I tried food from Japan, Mexico, and Italy." aria-label="I tried food from Japan, Mexico, and Italy."><span class="w" data-i="0">I</span> <span class="w" data-i="1">tried</span> <span class="w" data-i="2">foo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="3">from</span> <span class="w" data-i="4">Japan</span>, <span class="w" data-i="5">Mexico</span>, <span class="w" data-i="6">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">Italy</span>.</button><span class="zh" lang="zh-CN">我尝了日本、墨西哥和意大利的食物。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>列举三国食物，前两项升调、末项 Italy 降调。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="34.176" data-end-f="36.720" data-start-m="31.512" data-end-m="34.296" data-wi="17" data-text="Everything was new and delicious." aria-label="Everything was new and delicious."><span class="w" data-i="0">Everything</span> <span class="w" data-i="1">was</span> <span class="w" data-i="2">new</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">delicious</span>.</button><span class="zh" lang="zh-CN">每样都很新鲜、很好吃。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个评价并列：新鲜和美味。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="36.720" data-end-f="38.448" data-start-m="34.296" data-end-m="36.504" data-wi="18" data-text="The festival was very big." aria-label="The festival was very big."><span class="w" data-i="0">The</span> <span class="w" data-i="1">festival</span> <span class="w" data-i="2">was</span> <span class="w" data-i="3">very</span> <span class="w" data-i="4">big</span>.</button><span class="zh" lang="zh-CN">活动非常盛大。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价节日规模，big 是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="38.448" data-end-f="43.056" data-start-m="36.504" data-end-m="40.968" data-wi="19" data-text="Thousands of people came from many countries, and we made new friends." aria-label="Thousands of people came from many countries, and we made new friends."><span class="w" data-i="0">Thousands</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">of</span> <span class="w" data-i="2">people</span> <span class="w" data-i="3">came</span> <span class="w" data-i="4">from</span> <span class="w" data-i="5">many</span> <span class="w" data-i="6">countries</span>, <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">we</span> <span class="w" data-i="9">ma<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span>e</span> <span class="w" data-i="10">new</span> <span class="w" data-i="11">friends</span>.</button><span class="zh" lang="zh-CN">成千上万的人从许多国家赶来，我们交到了新朋友。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个分句核心：人数众多，以及跨国交友。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="43.056" data-end-f="46.704" data-start-m="40.968" data-end-m="45.024" data-wi="20" data-text="In the evening, there were lights and music until midnight." aria-label="In the evening, there were lights and music until midnight."><span class="w" data-i="0">In</span> <span class="chg"><span class="w" data-i="1">the</span><sup class="say" aria-hidden="true">thee</sup></span> <span class="chg"><span class="w" data-i="2">evening</span><sup class="say" aria-hidden="true">ev&#x27;ning</sup></span>, <span class="w" data-i="3">there</span> <span class="w" data-i="4">were</span> <span class="w" data-i="5">lights</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="7">music</span> <span class="w" data-i="8">until</span> <span class="w" data-i="9">midnight</span>.</button><span class="zh" lang="zh-CN">晚上有灯光和音乐，一直持续到午夜。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>傍晚的灯光和音乐并列，midnight 是时间补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="46.704" data-end-f="48.600" data-start-m="45.024" data-end-m="46.512" data-wi="21" data-text="I loved every minute." aria-label="I loved every minute."><span class="w" data-i="0">I</span> <span class="w" data-i="1">loved</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="2">every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="3">minute</span>.</button><span class="zh" lang="zh-CN">我每一分钟都很喜欢。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>强调每一分钟都喜欢，every 是确认焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="48.600" data-end-f="50.424" data-start-m="46.512" data-end-m="48.336" data-wi="22" data-text="I am ready for next year!" aria-label="I am ready for next year!"><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">am</span> <span class="w" data-i="2">ready</span> <span class="w" data-i="3">for</span> <span class="w" data-i="4">nex<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="5">year</span>!</button><span class="zh" lang="zh-CN">我已经准备好明年再去了！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>表达期待明年，ready 是状态落点。</span></div></div></div></section>
+<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle ctl" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="50.424" data-end-f="53.448" data-start-m="48.336" data-end-m="50.640" data-text="When did Anna go to the festival?" aria-label="When did Anna go to the festival?">When did<span class="lnk" aria-hidden="true">‿</span> Anna go to the festival?</button><span class="q-zh" lang="zh-CN">Anna 是什么时候去参加那个节庆活动的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问时间，when 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="53.448" data-end-f="55.344" data-start-m="50.640" data-end-m="52.608" data-text="How long was the festival?" aria-label="How long was the festival?">How long was the festival?</button><span class="q-zh" lang="zh-CN">那个节庆活动持续了多久？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问持续时长，long 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="55.344" data-end-f="57.240" data-start-m="52.608" data-end-m="54.336" data-text="Where did people dance?" aria-label="Where did people dance?">Where di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> people dance?</button><span class="q-zh" lang="zh-CN">人们在哪儿跳舞？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问地点，where 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.240" data-end-f="59.544" data-start-m="54.336" data-end-m="56.400" data-text="What food did Anna try?" aria-label="What food did Anna try?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> foo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> did<span class="lnk" aria-hidden="true">‿</span> Anna try?</button><span class="q-zh" lang="zh-CN">Anna 尝了什么食物？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问尝试的食物，what 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.544" data-end-f="61.752" data-start-m="56.400" data-end-m="58.128" data-text="How many people came?" aria-label="How many people came?">How many people came?</button><span class="q-zh" lang="zh-CN">来了多少人？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问人数，many 是数量焦点。</span></div></li></ol></section>
+<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle ctl" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="61.752" data-end-f="65.880" data-start-m="58.128" data-end-m="60.192" data-text="Are there festivals in your country?" aria-label="Are there festivals in your country?">Are there festivals<span class="lnk" aria-hidden="true">‿</span> in your country?</button><span class="q-zh" lang="zh-CN">你的国家有节日吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问本国是否有节日，festivals 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="65.880" data-end-f="68.328" data-start-m="60.192" data-end-m="61.920" data-text="What festival do you like?" aria-label="What festival do you like?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> festival <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like?</button><span class="q-zh" lang="zh-CN">你喜欢什么节日？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问喜欢的节日，what 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="68.328" data-end-f="70.632" data-start-m="61.920" data-end-m="63.576" data-text="Do you like music and dancing?" aria-label="Do you like music and dancing?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like music<span class="lnk" aria-hidden="true">‿</span> an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> dancing?</button><span class="q-zh" lang="zh-CN">你喜欢音乐和跳舞吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>音乐和舞蹈两个并列对象，各一个焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="70.632" data-end-f="72.600" data-start-m="63.576" data-end-m="65.304" data-text="Do you dance in the street?" aria-label="Do you dance in the street?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> dance<span class="lnk" aria-hidden="true">‿</span> in the street?</button><span class="q-zh" lang="zh-CN">你会在街上跳舞吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否在街上跳舞，street 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="72.600" data-end-f="75.696" data-start-m="65.304" data-end-m="67.992" data-text="What food do people eat at festivals?" aria-label="What food do people eat at festivals?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> foo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> do people<span class="lnk" aria-hidden="true">‿</span> eat<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> festivals?</button><span class="q-zh" lang="zh-CN">人们在节日里吃什么食物？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问节日吃的食物，what 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="75.696" data-end-f="79.104" data-start-m="67.992" data-end-m="70.536" data-text="Do you wear special clothes at a festival?" aria-label="Do you wear special clothes at a festival?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> wear special clothes<span class="lnk" aria-hidden="true">‿</span> at<span class="lnk" aria-hidden="true">‿</span> a festival?</button><span class="q-zh" lang="zh-CN">过节时你会穿特别的衣服吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否穿特别服装，special 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="79.104" data-end-f="81.072" data-start-m="70.536" data-end-m="72.360" data-text="Are festivals expensive?" aria-label="Are festivals expensive?">Are festivals<span class="lnk" aria-hidden="true">‿</span> expensive?</button><span class="q-zh" lang="zh-CN">节日开销大吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问节日花费，expensive 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="81.072" data-end-f="83.136" data-start-m="72.360" data-end-m="74.424" data-text="Do tourists come to your city?" aria-label="Do tourists come to your city?">Do tourists come to your <span class="chg">city<sup class="say" aria-hidden="true">ci-dy</sup></span>?</button><span class="q-zh" lang="zh-CN">游客会来你的城市吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否有游客来访，tourists 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="83.136" data-end-f="85.752" data-start-m="74.424" data-end-m="76.008" data-text="What is your favorite holiday?" aria-label="What is your favorite holiday?">What<span class="lnk" aria-hidden="true">‿</span> is your <span class="chg">favorite<sup class="say" aria-hidden="true">fav&#x27;rite</sup></span> holiday?</button><span class="q-zh" lang="zh-CN">你最喜欢哪个节日？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问最喜欢的节日，favorite 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="85.752" data-end-f="87.816" data-start-m="76.008" data-end-m="78.384" data-text="Do you celebrate with your family?" aria-label="Do you celebrate with your family?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> celebra<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span>e with your family?</button><span class="q-zh" lang="zh-CN">你会和家人一起庆祝吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否与家人庆祝，family 是焦点。</span></div></li></ol></section>
 <nav class="pager" aria-label="篇目翻页"><a class="pager-btn prev" href="09-01-traveling" rel="prev"><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="pager-copy"><span class="pager-kicker">上一篇</span><span class="pager-title">Traveling</span></span></a><a class="pager-btn next" href="09-03-international-cuisine" rel="next"><span class="pager-copy"><span class="pager-kicker">下一篇</span><span class="pager-title">International cuisine</span></span><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
 </main>
 <script id="spriteMap" type="application/json">{"f":"sprites/72aecb6af528.mp3","m":"sprites/aa3569c1d202.mp3"}</script>
@@ -636,16 +713,9 @@ body.has-player .npesl-theme {
   var ktvWords = null;
   var ktvIndex = -1;
   var seeking = false;
-  var playAllBtn = document.querySelector('[data-play-all]');
-  var playAllLabel = document.querySelector('[data-play-label]');
-  var fullItems = (function () {
-    var items = [];
-    var title = document.querySelector('.title-s');
-    if (title) items.push(title);
-    var sents = document.querySelectorAll('.story .s');
-    for (var i = 0; i < sents.length; i++) items.push(sents[i]);
-    return items;
-  })();
+  var loopBtn = document.querySelector('[data-loop-all]');
+  var loopLabel = document.querySelector('[data-loop-label]');
+  var articleItems = [].slice.call(document.querySelectorAll('.story .s'));
   try {
     var saved = localStorage.getItem('npesl-voice');
     if (saved === 'f' || saved === 'm') voice = saved;
@@ -769,15 +839,15 @@ body.has-player .npesl-theme {
     updateDockSpeed();
   }
 
-  function setPlayAll(on) {
-    if (!playAllBtn) return;
-    playAllBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (playAllLabel) playAllLabel.textContent = on ? '停止' : '朗读全文';
+  function setLoopPlay(on) {
+    if (!loopBtn) return;
+    loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (loopLabel) loopLabel.textContent = on ? '停止循环' : '循环朗读';
   }
 
   function stopPlaylist() {
     playlist = null;
-    setPlayAll(false);
+    setLoopPlay(false);
     stopAudio();
   }
 
@@ -1145,7 +1215,11 @@ body.has-player .npesl-theme {
 
   function playItem(index) {
     if (!playlist) return;
-    if (index >= playlist.items.length) { stopPlaylist(); return; }
+    if (index >= playlist.items.length) {
+      if (playlist.loop && playlist.items.length) playItem(0);
+      else stopPlaylist();
+      return;
+    }
     playlist.index = index;
     var btn = playlist.items[index];
     unmark();
@@ -1173,12 +1247,12 @@ body.has-player .npesl-theme {
     });
   }
 
-  function playAll() {
-    if (playlist) { stopPlaylist(); return; }
-    if (!fullItems.length) return;
-    stopAudio();
-    playlist = { items: fullItems, index: -1 };
-    setPlayAll(true);
+  function playLoop() {
+    if (playlist && playlist.loop) { stopPlaylist(); return; }
+    stopPlaylist();
+    if (!articleItems.length) return;
+    playlist = { items: articleItems, index: -1, loop: true };
+    setLoopPlay(true);
     playItem(0);
   }
 
@@ -1413,9 +1487,9 @@ body.has-player .npesl-theme {
     });
   }
   setSpeed(speed, false);
-  if (playAllBtn) {
-    setPlayAll(false);
-    playAllBtn.addEventListener('click', playAll);
+  if (loopBtn) {
+    setLoopPlay(false);
+    loopBtn.addEventListener('click', playLoop);
   }
 
   if (dockToggle) {

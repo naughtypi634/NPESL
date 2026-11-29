@@ -149,6 +149,10 @@ html[data-theme="dark"] {
   color:var(--muted); text-transform:uppercase; line-height:1.3;
 }
 .sec-head > .zh-toggle { flex:none; }
+/* 正文标题行里有两个控件：循环朗读只作用于这篇文章，和中文开关放一起。 */
+.sec-actions {
+  display:flex; align-items:center; gap:10px; flex:none;
+}
 /* 篇末翻页：左下上一篇、右下下一篇。颜色、圆角、阴影全部走主题 token，
    glass 是玻璃圆角，不用单独写。 */
 .pager {
@@ -221,57 +225,19 @@ html[data-theme="dark"] {
   gap:14px; flex-wrap:wrap; margin-top:28px;
 }
 .seg {
-  display:inline-flex; padding:3px; border-radius:999px;
-  background:var(--surface);
+  display:inline-flex; gap:2px;
 }
-.seg button {
-  border:0; background:transparent; color:var(--muted); font:inherit;
-  font-size:13.5px; font-weight:600; padding:6px 15px; border-radius:999px;
-  cursor:pointer; transition:background-color .15s ease,color .15s ease;
-}
-.seg button[aria-pressed="true"] { background:var(--bg); color:var(--fg); }
-.seg button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
 .toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.speed-group { display:flex; align-items:center; gap:6px; }
-.speed-btn {
-  display:inline-flex; align-items:center; gap:5px;
-  height:32px; padding:0 10px;
-  border:1px solid var(--rule); border-radius:10px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:12.5px; font-weight:500; line-height:1;
-  white-space:nowrap; cursor:pointer;
-}
-.speed-btn:hover { background:var(--blue-tint); }
-.speed-btn[aria-pressed="true"] {
-  border-color:var(--primary); background:var(--primary); color:var(--primary-foreground);
-}
-.speed-btn:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.speed-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .speed-ico { width:12px; height:12px; flex:none; fill:currentColor; }
 .speed-ico .stroke {
   fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all {
-  display:inline-flex; align-items:center; gap:7px;
-  border:1px solid transparent; background:var(--blue); color:var(--on-blue);
-  font:inherit; font-size:13.5px; font-weight:650; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-  transition:background-color .15s ease,color .15s ease;
+.loop-all svg {
+  width:14px; height:14px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all:hover { background:var(--blue-hover); }
-.play-all:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.play-all svg { width:15px; height:15px; fill:currentColor; flex:none; }
-.play-all .stop-icon { display:none; }
-.play-all[aria-pressed="true"] { background:var(--surface-strong); color:var(--fg); }
-.play-all[aria-pressed="true"] .play-icon { display:none; }
-.play-all[aria-pressed="true"] .stop-icon { display:inline; }
-.marks-toggle {
-  border:1px solid var(--rule); background:transparent; color:var(--muted);
-  font:inherit; font-size:13px; font-weight:600; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-}
-.marks-toggle[aria-pressed="true"] { color:var(--fg); border-color:var(--fg); }
-.marks-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .marks-key {
   display:flex; flex-wrap:wrap; gap:7px 16px; margin:12px 0 0;
   color:var(--muted); font-size:12.5px; line-height:1.5;
@@ -347,15 +313,16 @@ html.marks-off .el { color:inherit; font-weight:inherit; }
   display:block; margin-top:2px; color:var(--muted);
   font-size:14.5px; line-height:1.6; letter-spacing:0;
 }
-.story .stress-note, .qs .stress-note {
-  font-size:13.5px; line-height:1.6; color:var(--muted);
-  background:var(--surface); border-left:3px solid var(--blue);
-  border-radius:0 8px 8px 0; padding:6px 10px; margin-top:7px;
+.story .zh.stress-note, .qs .q-zh.stress-note {
+  display:block; margin-top:8px; padding:5px 10px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--muted);
+  font-size:13px; line-height:1.6;
 }
 .stress-note b {
-  display:inline-block; margin-right:6px; padding:0 6px;
-  border-radius:999px; background:var(--blue-tint); color:var(--blue);
-  font-size:11px; font-weight:700; letter-spacing:.02em;
+  display:inline-block; margin-right:6px; padding:1px 7px;
+  border-radius:8px; background:var(--accent-surface); color:var(--primary);
+  font-size:11px; font-weight:700; line-height:1.5;
   vertical-align:1px;
 }
 /* Karaoke: the spoken part of the sentence lights up word by word. */
@@ -388,21 +355,8 @@ html.zh-hide-conv .qs-conv .q-zh { display:none; }
   font-family:var(--font);
 }
 .zh-float[hidden] { display:none; }
-.zh-toggle {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:106px; height:35px; padding:0 12px;
-  border:1px solid var(--rule); border-radius:999px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:13px; font-weight:650;
-  cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.10);
-  transition:background-color .15s ease, color .15s ease;
-}
-.zh-toggle:hover { background:var(--surface-strong); }
-.zh-toggle .zh-icon { color:var(--blue); font-size:12px; font-weight:700; }
-.zh-toggle .zh-state { color:var(--muted); font-weight:600; }
-.zh-toggle.is-off { color:var(--muted); }
-.zh-toggle.is-off .zh-icon { color:var(--muted); }
-.zh-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.zh-toggle .zh-icon { font-size:12px; font-weight:700; }
+.zh-toggle .zh-state { font-weight:600; }
 body.has-player .page { padding-bottom:140px; }
 /* 播放条贴底、在手机上几乎占满宽度，右下角的主题按钮会被它和关闭键压住。
    按钮不隐藏，只抬到播放条上方（播放条高 62px + 底边 14px + 8px 间隙）。 */
@@ -520,13 +474,136 @@ body.has-player .npesl-theme {
   .kp-speed { padding:8px 6px; }
   .kp-close { width:34px; height:34px; }
   /* .zh-float 的 top/right 不覆盖：和返回按钮同一套 12px / 页面边距。 */
-  .sec-head { gap:12px; }
+  /* 两个控件并排放不下时，整组换到标题下一行右对齐。 */
+  .sec-head { gap:12px; flex-wrap:wrap; }
+  .sec-actions { margin-left:auto; }
   body.has-player .page { padding-bottom:132px; }
   /* 手机上的播放条矮一点（56px），主题按钮跟着降 6px。 */
   body.has-player .npesl-theme {
     bottom:calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background:#ffffff;
+  --foreground:#0f172a;
+  --card:#ffffff;
+  --card-foreground:#0f172a;
+  --popover:#ffffff;
+  --popover-foreground:#0f172a;
+  --primary:#0369a1;
+  --primary-foreground:#ffffff;
+  --secondary:rgba(14,165,233,.07);
+  --secondary-foreground:#0f172a;
+  --muted-surface:rgba(14,165,233,.05);
+  --muted-foreground:#5c6b7a;
+  --accent-surface:rgba(14,165,233,.12);
+  --surface-hover:rgba(14,165,233,.14);
+  --surface-press:rgba(14,165,233,.2);
+  --accent-foreground:#0f172a;
+  --border:#d8e4ee;
+  --input:rgba(3,105,161,.26);
+  --ring:#0284c7;
+  --hairline:inset 0 1px 0 rgba(15,23,42,.04);
+  --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
+  --shadow-control:0 1px 3px rgba(15,23,42,.08);
+  --shadow-popover:var(--hairline),0 12px 36px -12px rgba(15,23,42,.22),
+    0 2px 8px -2px rgba(15,23,42,.1);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.24),
+    0 2px 6px rgba(14,165,233,.28);
+  --pron-link:#0369a1;
+  --pron-change:#b8420c;
+  --pron-elide:#7c3aed;
+  --pron-sg:#64748b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background:#0b1620;
+  --foreground:#e6f3fb;
+  --card:#111f2a;
+  --card-foreground:#e6f3fb;
+  --popover:#162836;
+  --popover-foreground:#e6f3fb;
+  --primary:#38bdf8;
+  --primary-foreground:#082032;
+  --secondary:rgba(56,189,248,.08);
+  --secondary-foreground:#e6f3fb;
+  --muted-surface:rgba(56,189,248,.07);
+  --muted-foreground:#a8bcc9;
+  --accent-surface:rgba(56,189,248,.14);
+  --surface-hover:rgba(56,189,248,.12);
+  --surface-press:rgba(56,189,248,.18);
+  --accent-foreground:#e6f3fb;
+  --border:rgba(120,180,215,.22);
+  --input:rgba(56,189,248,.28);
+  --ring:#7dd3fc;
+  --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
+  --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
+  --shadow-control:0 1px 3px rgba(2,8,14,.35);
+  --shadow-popover:var(--hairline),0 14px 42px -12px rgba(2,8,14,.65),
+    0 2px 8px -2px rgba(2,8,14,.4);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.2),
+    0 2px 8px rgba(2,8,14,.4);
+  --pron-link:#7dd3fc;
+  --pron-change:#fca5a5;
+  --pron-elide:#c4b5fd;
+  --pron-sg:#93a8b6;
+}
+
+/* 五类控件共用一套外观；语义只留在图标和文字上。 */
+html[data-theme] button.ctl {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; min-width:40px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--foreground);
+  font-family:var(--font); font-size:13px; font-weight:600; line-height:1;
+  box-shadow:none; white-space:nowrap; cursor:pointer;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover); color:var(--foreground);
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] button.ctl:focus-visible {
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+/* 分段组的内层按钮嵌在同一层里，只有尺寸小一档。 */
+html[data-theme] .seg { padding:2px; }
+html[data-theme] .seg button.ctl {
+  height:30px; padding:0 12px; border-color:transparent;
+  border-radius:8px; background:transparent; font-weight:600;
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover);
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] .voice-ico {
+  display:inline-flex; align-items:center; padding-left:8px; opacity:.6;
+}
+html[data-theme] button.zh-toggle.ctl { min-width:106px; }
+html[data-theme] button.zh-toggle.ctl .zh-icon { color:inherit; }
+html[data-theme] button.zh-toggle.ctl .zh-state { color:inherit; }
+html[data-theme] button.ctl.is-off { color:var(--muted); }
+html[data-theme] button.ctl.is-off .zh-icon { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -535,15 +612,15 @@ body.has-player .npesl-theme {
 <p class="unit-label">UNIT 3: ENTERTAINMENT</p>
 <h1><button type="button" class="s title-s" data-start-f="0.000" data-end-f="1.104" data-start-m="0.000" data-end-m="1.344" data-text="Music" aria-label="朗读标题 Music">Music<svg class="spk" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button></h1>
 <p class="zh-title" lang="zh-CN">音乐</p>
-<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true" style="display:inline-flex;align-items:center;padding-left:10px;opacity:.55"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" data-voice="f" aria-pressed="true">女声</button><button type="button" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn" data-speed-set="1" aria-pressed="true" aria-label="恢复常速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>恢复</span></button><button type="button" class="speed-btn" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="play-all" data-play-all aria-pressed="false"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span data-play-label>朗读全文</span></button><button type="button" class="marks-toggle" data-marks-toggle aria-pressed="true">标记</button></div></div>
+<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" class="ctl" data-voice="f" aria-pressed="true">女声</button><button type="button" class="ctl" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn ctl" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1" aria-pressed="true" aria-label="原速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>原速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="marks-toggle ctl" data-marks-toggle aria-pressed="true">标记</button></div></div>
 <div class="marks-key" aria-label="发音标记说明"><span><b class="lnk">‿</b> 连读 <span class="glide-note">j/w</span></span><span><b class="el">(t)</b> 省略</span><span><b class="chg">变音</b> <sup class="say">didja</sup></span></div>
 <div class="audio-status" data-audio-status role="status" aria-live="polite"></div>
-<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">恢复 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
-<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
-<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="1.104" data-end-f="2.352" data-start-m="1.344" data-end-m="2.280" data-text="music" aria-label="朗读 music">music</button><span class="vocab-zh" lang="zh-CN">音乐</span></li><li><button type="button" class="s vocab-s" data-start-f="2.352" data-end-f="3.528" data-start-m="2.280" data-end-m="3.288" data-text="song" aria-label="朗读 song">song</button><span class="vocab-zh" lang="zh-CN">歌曲</span></li><li><button type="button" class="s vocab-s" data-start-f="3.528" data-end-f="4.776" data-start-m="3.288" data-end-m="4.224" data-text="listen" aria-label="朗读 listen">listen</button><span class="vocab-zh" lang="zh-CN">聆听</span></li><li><button type="button" class="s vocab-s" data-start-f="4.776" data-end-f="5.880" data-start-m="4.224" data-end-m="5.328" data-text="sing" aria-label="朗读 sing">sing</button><span class="vocab-zh" lang="zh-CN">唱歌</span></li><li><button type="button" class="s vocab-s" data-start-f="5.880" data-end-f="6.984" data-start-m="5.328" data-end-m="6.576" data-text="dance" aria-label="朗读 dance">dance</button><span class="vocab-zh" lang="zh-CN">跳舞</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="6.984" data-end-f="8.328" data-start-m="6.576" data-end-m="7.752" data-text="concert" aria-label="朗读 concert">concert</button><span class="vocab-zh" lang="zh-CN">演唱会</span></li><li><button type="button" class="s vocab-s" data-start-f="8.328" data-end-f="11.112" data-start-m="7.752" data-end-m="8.856" data-text="guitar" aria-label="朗读 guitar">guitar</button><span class="vocab-zh" lang="zh-CN">吉他</span></li><li><button type="button" class="s vocab-s" data-start-f="11.112" data-end-f="12.456" data-start-m="8.856" data-end-m="9.960" data-text="loud" aria-label="朗读 loud">loud</button><span class="vocab-zh" lang="zh-CN">大声</span></li><li><button type="button" class="s vocab-s" data-start-f="12.456" data-end-f="14.040" data-start-m="9.960" data-end-m="10.968" data-text="quiet" aria-label="朗读 quiet">quiet</button><span class="vocab-zh" lang="zh-CN">安静</span></li><li><button type="button" class="s vocab-s" data-start-f="14.040" data-end-f="15.768" data-start-m="10.968" data-end-m="12.456" data-text="headphones" aria-label="朗读 headphones">headphones</button><span class="vocab-zh" lang="zh-CN">耳机</span></li></ol></div></div></section>
-<div class="sec-head"><h2>The Conversation</h2><button type="button" class="zh-toggle" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="15.768" data-end-f="18.312" data-start-m="12.456" data-end-m="14.040" data-wi="11" data-text="My name is Oscar." aria-label="My name is Oscar."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">Oscar</span>.</button><span class="zh" lang="zh-CN">我叫奥斯卡。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，名字是唯一的新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="18.312" data-end-f="20.448" data-start-m="14.040" data-end-m="15.768" data-wi="12" data-text="Music is my life." aria-label="Music is my life."><span class="w" data-i="0">Music</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span> <span class="w" data-i="2">my</span> <span class="w" data-i="3">life</span>.</button><span class="zh" lang="zh-CN">音乐就是我的生活。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是 life，强调音乐在他生活里的分量。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="20.448" data-end-f="25.944" data-start-m="15.768" data-end-m="19.992" data-wi="13" data-text="I listen to music every day: at home, on the bus, and at work." aria-label="I listen to music every day: at home, on the bus, and at work."><span class="w" data-i="0">I</span> <span class="w" data-i="1">listen</span> <span class="w" data-i="2">to</span> <span class="w" data-i="3">music</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="4">every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="5">day</span>: <span class="w" data-i="6">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">home</span>, <span class="w" data-i="8">on</span> <span class="w" data-i="9">the</span> <span class="w" data-i="10">bus</span>, <span class="w" data-i="11">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="12">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="13">work</span>.</button><span class="zh" lang="zh-CN">我每天都听音乐：在家、在公交车上、上班时也听。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>三个地点并列，home、bus 升调，末项 work 降调；listen 是主句动作。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="25.944" data-end-f="28.392" data-start-m="19.992" data-end-m="22.848" data-wi="14" data-text="I have headphones in my bag all the time." aria-label="I have headphones in my bag all the time."><span class="w" data-i="0">I</span> <span class="w" data-i="1">have</span> <span class="w" data-i="2">headphones</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">in</span> <span class="w" data-i="4">my</span> <span class="w" data-i="5">bag</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">all</span> <span class="w" data-i="7">the</span> <span class="w" data-i="8">time</span>.</button><span class="zh" lang="zh-CN">我包里总是装着耳机。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是随身携带之久，all the time 是落点，headphones 和 bag 是内容。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="28.392" data-end-f="31.080" data-start-m="22.848" data-end-m="25.776" data-wi="15" data-text="I like pop songs and old rock songs." aria-label="I like pop songs and old rock songs."><span class="w" data-i="0">I</span> <span class="w" data-i="1">like</span> <span class="w" data-i="2">pop</span> <span class="w" data-i="3">songs</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">ol<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">rock</span> <span class="w" data-i="7">songs</span>.</button><span class="zh" lang="zh-CN">我喜欢流行歌曲和老摇滚。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两种音乐类型对比，pop 升、rock 降，songs 是共同中心词，old 修饰 rock。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="31.080" data-end-f="35.616" data-start-m="25.776" data-end-m="30.072" data-wi="16" data-text="In the morning, I listen to quiet music and drink my coffee." aria-label="In the morning, I listen to quiet music and drink my coffee."><span class="w" data-i="0">In</span> <span class="w" data-i="1">the</span> <span class="w" data-i="2">morning</span>, <span class="w" data-i="3">I</span> <span class="w" data-i="4">listen</span> <span class="w" data-i="5">to</span> <span class="w" data-i="6">quie<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">music</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">drink</span> <span class="w" data-i="10">my</span> <span class="w" data-i="11">coffee</span>.</button><span class="zh" lang="zh-CN">早上，我听安静的音乐，喝咖啡。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个分句各一个核心：quiet 是早上音乐的特点，coffee 是伴随动作的对象。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="35.616" data-end-f="40.080" data-start-m="30.072" data-end-m="34.440" data-wi="17" data-text="In the evening, I listen to loud music and dance in my room." aria-label="In the evening, I listen to loud music and dance in my room."><span class="w" data-i="0">In</span> <span class="chg"><span class="w" data-i="1">the</span><sup class="say" aria-hidden="true">thee</sup></span> <span class="chg"><span class="w" data-i="2">evening</span><sup class="say" aria-hidden="true">ev&#x27;ning</sup></span>, <span class="w" data-i="3">I</span> <span class="w" data-i="4">listen</span> <span class="w" data-i="5">to</span> <span class="w" data-i="6">lou<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="7">music</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">dance</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="10">in</span> <span class="w" data-i="11">my</span> <span class="w" data-i="12">room</span>.</button><span class="zh" lang="zh-CN">晚上，我听吵闹的音乐，在房间里跳舞。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与早上对照，loud 是傍晚音乐的特点，dance 是动作焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="40.080" data-end-f="42.528" data-start-m="34.440" data-end-m="37.224" data-wi="18" data-text="My sister says, &quot;Be quiet!&quot;" aria-label="My sister says, &quot;Be quiet!&quot;"><span class="w" data-i="0">My</span> <span class="w" data-i="1">sister</span> <span class="w" data-i="2">says</span>, &quot;<span class="w" data-i="3">Be</span> <span class="w" data-i="4">quiet</span>!&quot;</button><span class="zh" lang="zh-CN">我姐姐会说：“小声点！”</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>引语里的 quiet 是焦点，sister 是说话人。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="42.528" data-end-f="45.384" data-start-m="37.224" data-end-m="39.672" data-wi="19" data-text="I can play the guitar, and I can sing a little." aria-label="I can play the guitar, and I can sing a little."><span class="w" data-i="0">I</span> <span class="w" data-i="1">can</span> <span class="w" data-i="2">play</span> <span class="w" data-i="3">the</span> <span class="w" data-i="4">guitar</span>, <span class="w" data-i="5">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">I</span> <span class="w" data-i="7">can</span> <span class="w" data-i="8">sing</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">a</span> <span class="chg"><span class="w" data-i="10">little</span><sup class="say" aria-hidden="true">li-dle</sup></span>.</button><span class="zh" lang="zh-CN">我会弹吉他，也能唱一点。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个分句各一个核心：guitar 是会的乐器，sing 是另一项能力。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="45.384" data-end-f="56.952" data-start-m="39.672" data-end-m="43.008" data-wi="20" data-text="Last year, I went to a concert with my sister." aria-label="Last year, I went to a concert with my sister."><span class="w" data-i="0">Las<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">year</span>, <span class="w" data-i="2">I</span> <span class="w" data-i="3">wen<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">to</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="5">a</span> <span class="w" data-i="6">concer<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">with</span> <span class="w" data-i="8">my</span> <span class="w" data-i="9">sister</span>.</button><span class="zh" lang="zh-CN">去年，我和姐姐去听了一场演唱会。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>新信息是去了演唱会，concert 是核心，last year 交代时间。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="56.952" data-end-f="61.656" data-start-m="43.008" data-end-m="47.064" data-wi="21" data-text="There were 5,000 people, and the music was very loud." aria-label="There were 5,000 people, and the music was very loud."><span class="w" data-i="0">There</span> <span class="w" data-i="1">were</span> 5,000 <span class="w" data-i="2">people</span>, <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">the</span> <span class="w" data-i="5">music</span> <span class="w" data-i="6">was</span> <span class="w" data-i="7">very</span> <span class="w" data-i="8">loud</span>.</button><span class="zh" lang="zh-CN">现场有五千人，音乐非常响。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个分句各一个核心：people 是现场规模，loud 是音乐特点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="61.656" data-end-f="62.904" data-start-m="47.064" data-end-m="48.552" data-wi="22" data-text="It was amazing!" aria-label="It was amazing!"><span class="w" data-i="0">I<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">was</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">amazing</span>!</button><span class="zh" lang="zh-CN">太棒了！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价落点是 amazing，概括整场演唱会。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="62.904" data-end-f="64.632" data-start-m="48.552" data-end-m="50.448" data-wi="23" data-text="We sang all night." aria-label="We sang all night."><span class="w" data-i="0">We</span> <span class="w" data-i="1">sang</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">all</span> <span class="w" data-i="3">night</span>.</button><span class="zh" lang="zh-CN">我们唱了一整晚。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是唱了整晚，night 是时间落点，sang 是动作。</span></div></div></div></section>
-<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="64.632" data-end-f="67.320" data-start-m="50.448" data-end-m="52.896" data-text="Where does Oscar listen to music?" aria-label="Where does Oscar listen to music?">Where does<span class="lnk" aria-hidden="true">‿</span> Oscar listen to music?</button><span class="q-zh" lang="zh-CN">奥斯卡在哪里听音乐？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问地点，Where 是焦点，listen 是动作。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="67.320" data-end-f="68.904" data-start-m="52.896" data-end-m="54.624" data-text="What music does he like?" aria-label="What music does he like?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> music does he like?</button><span class="q-zh" lang="zh-CN">他喜欢什么音乐？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问喜欢的音乐类型，What 是焦点，music 是范围。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="68.904" data-end-f="71.040" data-start-m="54.624" data-end-m="56.520" data-text="What does he do in the evening?" aria-label="What does he do in the evening?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does he do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> in <span class="chg">the<sup class="say" aria-hidden="true">thee</sup></span> <span class="chg">evening<sup class="say" aria-hidden="true">ev&#x27;ning</sup></span>?</button><span class="q-zh" lang="zh-CN">他晚上做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问傍晚做什么，What 是焦点，evening 限定时间。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.040" data-end-f="73.176" data-start-m="56.520" data-end-m="58.488" data-text="What instrument can he play?" aria-label="What instrument can he play?">What<span class="lnk" aria-hidden="true">‿</span> instrumen<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> can he play?</button><span class="q-zh" lang="zh-CN">他会演奏什么乐器？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问哪种乐器，instrument 是焦点，play 是动作。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="73.176" data-end-f="75.864" data-start-m="58.488" data-end-m="60.792" data-text="Who did he go to a concert with?" aria-label="Who did he go to a concert with?">Who di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> he go to<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> a concer<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> with?</button><span class="q-zh" lang="zh-CN">他和谁一起去听了音乐会？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问和谁去，Who 是焦点，concert 是事件背景。</span></div></li></ol></section>
-<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="75.864" data-end-f="78.648" data-start-m="60.792" data-end-m="62.928" data-text="What kind of music do you like?" aria-label="What kind of music do you like?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> kind<span class="lnk" aria-hidden="true">‿</span> of music <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like?</button><span class="q-zh" lang="zh-CN">你喜欢什么样的音乐？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问音乐类型，kind 是焦点，music 是范围。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.648" data-end-f="81.264" data-start-m="62.928" data-end-m="65.304" data-text="Do you listen to music every day?" aria-label="Do you listen to music every day?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> listen to music<span class="lnk" aria-hidden="true">‿</span> <span class="chg">every<sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> day?</button><span class="q-zh" lang="zh-CN">你每天都听音乐吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问频率，every day 是关键，listen 和 music 只是背景。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="81.264" data-end-f="83.232" data-start-m="65.304" data-end-m="67.272" data-text="Do you sing in the shower?" aria-label="Do you sing in the shower?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> sing<span class="lnk" aria-hidden="true">‿</span> in the shower?</button><span class="q-zh" lang="zh-CN">你会在洗澡的时候唱歌吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问地点，shower 是对比焦点，sing 是动作。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="83.232" data-end-f="85.200" data-start-m="67.272" data-end-m="68.856" data-text="Can you play an instrument?" aria-label="Can you play an instrument?">Can you play<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> an<span class="lnk" aria-hidden="true">‿</span> instrument?</button><span class="q-zh" lang="zh-CN">你会演奏乐器吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否会乐器，instrument 是核心对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="85.200" data-end-f="87.408" data-start-m="68.856" data-end-m="70.752" data-text="Have you been to a concert?" aria-label="Have you been to a concert?">Have you been to<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> a concert?</button><span class="q-zh" lang="zh-CN">你去过演唱会吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否去过演唱会，concert 是核心对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="87.408" data-end-f="88.824" data-start-m="70.752" data-end-m="72.096" data-text="Do you dance?" aria-label="Do you dance?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> dance?</button><span class="q-zh" lang="zh-CN">你跳舞吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否跳舞，dance 是唯一焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="88.824" data-end-f="90.720" data-start-m="72.096" data-end-m="73.920" data-text="Do you use headphones?" aria-label="Do you use headphones?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> use headphones?</button><span class="q-zh" lang="zh-CN">你用耳机吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否用耳机，headphones 是核心对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="90.720" data-end-f="93.336" data-start-m="73.920" data-end-m="76.536" data-text="Do you like loud or quiet music?" aria-label="Do you like loud or quiet music?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like loud<span class="lnk" aria-hidden="true">‿</span> or quie<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> music?</button><span class="q-zh" lang="zh-CN">你喜欢大声的音乐还是安静的音乐？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>两种音乐二选一，loud 升、quiet 降，music 是共同对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="93.336" data-end-f="95.784" data-start-m="76.536" data-end-m="78.504" data-text="Who is your favorite singer?" aria-label="Who is your favorite singer?">Who<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> is your <span class="chg">favorite<sup class="say" aria-hidden="true">fav&#x27;rite</sup></span> singer?</button><span class="q-zh" lang="zh-CN">你最喜欢的歌手是谁？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问人，Who 是焦点，singer 是身份。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="95.784" data-end-f="98.400" data-start-m="78.504" data-end-m="80.472" data-text="Does music help you relax?" aria-label="Does music help you relax?">Does music help you relax?</button><span class="q-zh" lang="zh-CN">音乐能帮你放松吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问音乐的作用，relax 是焦点，music 是主语。</span></div></li></ol></section>
+<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">原速 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
+<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle ctl" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
+<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle ctl" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="1.104" data-end-f="2.352" data-start-m="1.344" data-end-m="2.280" data-text="music" aria-label="朗读 music">music</button><span class="vocab-zh" lang="zh-CN">音乐</span></li><li><button type="button" class="s vocab-s" data-start-f="2.352" data-end-f="3.528" data-start-m="2.280" data-end-m="3.288" data-text="song" aria-label="朗读 song">song</button><span class="vocab-zh" lang="zh-CN">歌曲</span></li><li><button type="button" class="s vocab-s" data-start-f="3.528" data-end-f="4.776" data-start-m="3.288" data-end-m="4.224" data-text="listen" aria-label="朗读 listen">listen</button><span class="vocab-zh" lang="zh-CN">聆听</span></li><li><button type="button" class="s vocab-s" data-start-f="4.776" data-end-f="5.880" data-start-m="4.224" data-end-m="5.328" data-text="sing" aria-label="朗读 sing">sing</button><span class="vocab-zh" lang="zh-CN">唱歌</span></li><li><button type="button" class="s vocab-s" data-start-f="5.880" data-end-f="6.984" data-start-m="5.328" data-end-m="6.576" data-text="dance" aria-label="朗读 dance">dance</button><span class="vocab-zh" lang="zh-CN">跳舞</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="6.984" data-end-f="8.328" data-start-m="6.576" data-end-m="7.752" data-text="concert" aria-label="朗读 concert">concert</button><span class="vocab-zh" lang="zh-CN">演唱会</span></li><li><button type="button" class="s vocab-s" data-start-f="8.328" data-end-f="11.112" data-start-m="7.752" data-end-m="8.856" data-text="guitar" aria-label="朗读 guitar">guitar</button><span class="vocab-zh" lang="zh-CN">吉他</span></li><li><button type="button" class="s vocab-s" data-start-f="11.112" data-end-f="12.456" data-start-m="8.856" data-end-m="9.960" data-text="loud" aria-label="朗读 loud">loud</button><span class="vocab-zh" lang="zh-CN">大声</span></li><li><button type="button" class="s vocab-s" data-start-f="12.456" data-end-f="14.040" data-start-m="9.960" data-end-m="10.968" data-text="quiet" aria-label="朗读 quiet">quiet</button><span class="vocab-zh" lang="zh-CN">安静</span></li><li><button type="button" class="s vocab-s" data-start-f="14.040" data-end-f="15.768" data-start-m="10.968" data-end-m="12.456" data-text="headphones" aria-label="朗读 headphones">headphones</button><span class="vocab-zh" lang="zh-CN">耳机</span></li></ol></div></div></section>
+<div class="sec-head"><h2>The Conversation</h2><div class="sec-actions"><button type="button" class="loop-all ctl" data-loop-all aria-pressed="false" aria-label="循环朗读正文"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg><span data-loop-label>循环朗读</span></button><button type="button" class="zh-toggle ctl" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="15.768" data-end-f="18.312" data-start-m="12.456" data-end-m="14.040" data-wi="11" data-text="My name is Oscar." aria-label="My name is Oscar."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">Oscar</span>.</button><span class="zh" lang="zh-CN">我叫奥斯卡。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，名字是唯一的新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="18.312" data-end-f="20.448" data-start-m="14.040" data-end-m="15.768" data-wi="12" data-text="Music is my life." aria-label="Music is my life."><span class="w" data-i="0">Music</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span> <span class="w" data-i="2">my</span> <span class="w" data-i="3">life</span>.</button><span class="zh" lang="zh-CN">音乐就是我的生活。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是 life，强调音乐在他生活里的分量。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="20.448" data-end-f="25.944" data-start-m="15.768" data-end-m="19.992" data-wi="13" data-text="I listen to music every day: at home, on the bus, and at work." aria-label="I listen to music every day: at home, on the bus, and at work."><span class="w" data-i="0">I</span> <span class="w" data-i="1">listen</span> <span class="w" data-i="2">to</span> <span class="w" data-i="3">music</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="4">every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="5">day</span>: <span class="w" data-i="6">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">home</span>, <span class="w" data-i="8">on</span> <span class="w" data-i="9">the</span> <span class="w" data-i="10">bus</span>, <span class="w" data-i="11">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="12">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="13">work</span>.</button><span class="zh" lang="zh-CN">我每天都听音乐：在家、在公交车上、上班时也听。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>三个地点并列，home、bus 升调，末项 work 降调；listen 是主句动作。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="25.944" data-end-f="28.392" data-start-m="19.992" data-end-m="22.848" data-wi="14" data-text="I have headphones in my bag all the time." aria-label="I have headphones in my bag all the time."><span class="w" data-i="0">I</span> <span class="w" data-i="1">have</span> <span class="w" data-i="2">headphones</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">in</span> <span class="w" data-i="4">my</span> <span class="w" data-i="5">bag</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">all</span> <span class="w" data-i="7">the</span> <span class="w" data-i="8">time</span>.</button><span class="zh" lang="zh-CN">我包里总是装着耳机。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是随身携带之久，all the time 是落点，headphones 和 bag 是内容。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="28.392" data-end-f="31.080" data-start-m="22.848" data-end-m="25.776" data-wi="15" data-text="I like pop songs and old rock songs." aria-label="I like pop songs and old rock songs."><span class="w" data-i="0">I</span> <span class="w" data-i="1">like</span> <span class="w" data-i="2">pop</span> <span class="w" data-i="3">songs</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">ol<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">rock</span> <span class="w" data-i="7">songs</span>.</button><span class="zh" lang="zh-CN">我喜欢流行歌曲和老摇滚。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两种音乐类型对比，pop 升、rock 降，songs 是共同中心词，old 修饰 rock。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="31.080" data-end-f="35.616" data-start-m="25.776" data-end-m="30.072" data-wi="16" data-text="In the morning, I listen to quiet music and drink my coffee." aria-label="In the morning, I listen to quiet music and drink my coffee."><span class="w" data-i="0">In</span> <span class="w" data-i="1">the</span> <span class="w" data-i="2">morning</span>, <span class="w" data-i="3">I</span> <span class="w" data-i="4">listen</span> <span class="w" data-i="5">to</span> <span class="w" data-i="6">quie<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">music</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">drink</span> <span class="w" data-i="10">my</span> <span class="w" data-i="11">coffee</span>.</button><span class="zh" lang="zh-CN">早上，我听安静的音乐，喝咖啡。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个分句各一个核心：quiet 是早上音乐的特点，coffee 是伴随动作的对象。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="35.616" data-end-f="40.080" data-start-m="30.072" data-end-m="34.440" data-wi="17" data-text="In the evening, I listen to loud music and dance in my room." aria-label="In the evening, I listen to loud music and dance in my room."><span class="w" data-i="0">In</span> <span class="chg"><span class="w" data-i="1">the</span><sup class="say" aria-hidden="true">thee</sup></span> <span class="chg"><span class="w" data-i="2">evening</span><sup class="say" aria-hidden="true">ev&#x27;ning</sup></span>, <span class="w" data-i="3">I</span> <span class="w" data-i="4">listen</span> <span class="w" data-i="5">to</span> <span class="w" data-i="6">lou<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="7">music</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">dance</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="10">in</span> <span class="w" data-i="11">my</span> <span class="w" data-i="12">room</span>.</button><span class="zh" lang="zh-CN">晚上，我听吵闹的音乐，在房间里跳舞。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与早上对照，loud 是傍晚音乐的特点，dance 是动作焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="40.080" data-end-f="42.528" data-start-m="34.440" data-end-m="37.224" data-wi="18" data-text="My sister says, &quot;Be quiet!&quot;" aria-label="My sister says, &quot;Be quiet!&quot;"><span class="w" data-i="0">My</span> <span class="w" data-i="1">sister</span> <span class="w" data-i="2">says</span>, &quot;<span class="w" data-i="3">Be</span> <span class="w" data-i="4">quiet</span>!&quot;</button><span class="zh" lang="zh-CN">我姐姐会说：“小声点！”</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>引语里的 quiet 是焦点，sister 是说话人。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="42.528" data-end-f="45.384" data-start-m="37.224" data-end-m="39.672" data-wi="19" data-text="I can play the guitar, and I can sing a little." aria-label="I can play the guitar, and I can sing a little."><span class="w" data-i="0">I</span> <span class="w" data-i="1">can</span> <span class="w" data-i="2">play</span> <span class="w" data-i="3">the</span> <span class="w" data-i="4">guitar</span>, <span class="w" data-i="5">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">I</span> <span class="w" data-i="7">can</span> <span class="w" data-i="8">sing</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">a</span> <span class="chg"><span class="w" data-i="10">little</span><sup class="say" aria-hidden="true">li-dle</sup></span>.</button><span class="zh" lang="zh-CN">我会弹吉他，也能唱一点。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个分句各一个核心：guitar 是会的乐器，sing 是另一项能力。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="45.384" data-end-f="56.952" data-start-m="39.672" data-end-m="43.008" data-wi="20" data-text="Last year, I went to a concert with my sister." aria-label="Last year, I went to a concert with my sister."><span class="w" data-i="0">Las<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">year</span>, <span class="w" data-i="2">I</span> <span class="w" data-i="3">wen<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">to</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="5">a</span> <span class="w" data-i="6">concer<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">with</span> <span class="w" data-i="8">my</span> <span class="w" data-i="9">sister</span>.</button><span class="zh" lang="zh-CN">去年，我和姐姐去听了一场演唱会。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>新信息是去了演唱会，concert 是核心，last year 交代时间。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="56.952" data-end-f="61.656" data-start-m="43.008" data-end-m="47.064" data-wi="21" data-text="There were 5,000 people, and the music was very loud." aria-label="There were 5,000 people, and the music was very loud."><span class="w" data-i="0">There</span> <span class="w" data-i="1">were</span> 5,000 <span class="w" data-i="2">people</span>, <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">the</span> <span class="w" data-i="5">music</span> <span class="w" data-i="6">was</span> <span class="w" data-i="7">very</span> <span class="w" data-i="8">loud</span>.</button><span class="zh" lang="zh-CN">现场有五千人，音乐非常响。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个分句各一个核心：people 是现场规模，loud 是音乐特点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="61.656" data-end-f="62.904" data-start-m="47.064" data-end-m="48.552" data-wi="22" data-text="It was amazing!" aria-label="It was amazing!"><span class="w" data-i="0">I<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="1">was</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">amazing</span>!</button><span class="zh" lang="zh-CN">太棒了！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价落点是 amazing，概括整场演唱会。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="62.904" data-end-f="64.632" data-start-m="48.552" data-end-m="50.448" data-wi="23" data-text="We sang all night." aria-label="We sang all night."><span class="w" data-i="0">We</span> <span class="w" data-i="1">sang</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">all</span> <span class="w" data-i="3">night</span>.</button><span class="zh" lang="zh-CN">我们唱了一整晚。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是唱了整晚，night 是时间落点，sang 是动作。</span></div></div></div></section>
+<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle ctl" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="64.632" data-end-f="67.320" data-start-m="50.448" data-end-m="52.896" data-text="Where does Oscar listen to music?" aria-label="Where does Oscar listen to music?">Where does<span class="lnk" aria-hidden="true">‿</span> Oscar listen to music?</button><span class="q-zh" lang="zh-CN">奥斯卡在哪里听音乐？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问地点，Where 是焦点，listen 是动作。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="67.320" data-end-f="68.904" data-start-m="52.896" data-end-m="54.624" data-text="What music does he like?" aria-label="What music does he like?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> music does he like?</button><span class="q-zh" lang="zh-CN">他喜欢什么音乐？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问喜欢的音乐类型，What 是焦点，music 是范围。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="68.904" data-end-f="71.040" data-start-m="54.624" data-end-m="56.520" data-text="What does he do in the evening?" aria-label="What does he do in the evening?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does he do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> in <span class="chg">the<sup class="say" aria-hidden="true">thee</sup></span> <span class="chg">evening<sup class="say" aria-hidden="true">ev&#x27;ning</sup></span>?</button><span class="q-zh" lang="zh-CN">他晚上做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问傍晚做什么，What 是焦点，evening 限定时间。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.040" data-end-f="73.176" data-start-m="56.520" data-end-m="58.488" data-text="What instrument can he play?" aria-label="What instrument can he play?">What<span class="lnk" aria-hidden="true">‿</span> instrumen<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> can he play?</button><span class="q-zh" lang="zh-CN">他会演奏什么乐器？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问哪种乐器，instrument 是焦点，play 是动作。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="73.176" data-end-f="75.864" data-start-m="58.488" data-end-m="60.792" data-text="Who did he go to a concert with?" aria-label="Who did he go to a concert with?">Who di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> he go to<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> a concer<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> with?</button><span class="q-zh" lang="zh-CN">他和谁一起去听了音乐会？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问和谁去，Who 是焦点，concert 是事件背景。</span></div></li></ol></section>
+<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle ctl" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="75.864" data-end-f="78.648" data-start-m="60.792" data-end-m="62.928" data-text="What kind of music do you like?" aria-label="What kind of music do you like?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> kind<span class="lnk" aria-hidden="true">‿</span> of music <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like?</button><span class="q-zh" lang="zh-CN">你喜欢什么样的音乐？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问音乐类型，kind 是焦点，music 是范围。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.648" data-end-f="81.264" data-start-m="62.928" data-end-m="65.304" data-text="Do you listen to music every day?" aria-label="Do you listen to music every day?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> listen to music<span class="lnk" aria-hidden="true">‿</span> <span class="chg">every<sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> day?</button><span class="q-zh" lang="zh-CN">你每天都听音乐吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问频率，every day 是关键，listen 和 music 只是背景。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="81.264" data-end-f="83.232" data-start-m="65.304" data-end-m="67.272" data-text="Do you sing in the shower?" aria-label="Do you sing in the shower?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> sing<span class="lnk" aria-hidden="true">‿</span> in the shower?</button><span class="q-zh" lang="zh-CN">你会在洗澡的时候唱歌吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问地点，shower 是对比焦点，sing 是动作。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="83.232" data-end-f="85.200" data-start-m="67.272" data-end-m="68.856" data-text="Can you play an instrument?" aria-label="Can you play an instrument?">Can you play<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> an<span class="lnk" aria-hidden="true">‿</span> instrument?</button><span class="q-zh" lang="zh-CN">你会演奏乐器吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否会乐器，instrument 是核心对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="85.200" data-end-f="87.408" data-start-m="68.856" data-end-m="70.752" data-text="Have you been to a concert?" aria-label="Have you been to a concert?">Have you been to<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> a concert?</button><span class="q-zh" lang="zh-CN">你去过演唱会吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否去过演唱会，concert 是核心对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="87.408" data-end-f="88.824" data-start-m="70.752" data-end-m="72.096" data-text="Do you dance?" aria-label="Do you dance?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> dance?</button><span class="q-zh" lang="zh-CN">你跳舞吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否跳舞，dance 是唯一焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="88.824" data-end-f="90.720" data-start-m="72.096" data-end-m="73.920" data-text="Do you use headphones?" aria-label="Do you use headphones?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> use headphones?</button><span class="q-zh" lang="zh-CN">你用耳机吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否用耳机，headphones 是核心对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="90.720" data-end-f="93.336" data-start-m="73.920" data-end-m="76.536" data-text="Do you like loud or quiet music?" aria-label="Do you like loud or quiet music?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like loud<span class="lnk" aria-hidden="true">‿</span> or quie<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> music?</button><span class="q-zh" lang="zh-CN">你喜欢大声的音乐还是安静的音乐？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>两种音乐二选一，loud 升、quiet 降，music 是共同对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="93.336" data-end-f="95.784" data-start-m="76.536" data-end-m="78.504" data-text="Who is your favorite singer?" aria-label="Who is your favorite singer?">Who<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> is your <span class="chg">favorite<sup class="say" aria-hidden="true">fav&#x27;rite</sup></span> singer?</button><span class="q-zh" lang="zh-CN">你最喜欢的歌手是谁？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问人，Who 是焦点，singer 是身份。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="95.784" data-end-f="98.400" data-start-m="78.504" data-end-m="80.472" data-text="Does music help you relax?" aria-label="Does music help you relax?">Does music help you relax?</button><span class="q-zh" lang="zh-CN">音乐能帮你放松吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问音乐的作用，relax 是焦点，music 是主语。</span></div></li></ol></section>
 <nav class="pager" aria-label="篇目翻页"><a class="pager-btn prev" href="03-02-books" rel="prev"><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="pager-copy"><span class="pager-kicker">上一篇</span><span class="pager-title">Books</span></span></a><a class="pager-btn next" href="03-04-video-mobile-pc-games" rel="next"><span class="pager-copy"><span class="pager-kicker">下一篇</span><span class="pager-title">Video, Mobile, PC Games</span></span><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
 </main>
 <script id="spriteMap" type="application/json">{"f":"sprites/4aefdb9672d9.mp3","m":"sprites/7c16f564c1c6.mp3"}</script>
@@ -636,16 +713,9 @@ body.has-player .npesl-theme {
   var ktvWords = null;
   var ktvIndex = -1;
   var seeking = false;
-  var playAllBtn = document.querySelector('[data-play-all]');
-  var playAllLabel = document.querySelector('[data-play-label]');
-  var fullItems = (function () {
-    var items = [];
-    var title = document.querySelector('.title-s');
-    if (title) items.push(title);
-    var sents = document.querySelectorAll('.story .s');
-    for (var i = 0; i < sents.length; i++) items.push(sents[i]);
-    return items;
-  })();
+  var loopBtn = document.querySelector('[data-loop-all]');
+  var loopLabel = document.querySelector('[data-loop-label]');
+  var articleItems = [].slice.call(document.querySelectorAll('.story .s'));
   try {
     var saved = localStorage.getItem('npesl-voice');
     if (saved === 'f' || saved === 'm') voice = saved;
@@ -769,15 +839,15 @@ body.has-player .npesl-theme {
     updateDockSpeed();
   }
 
-  function setPlayAll(on) {
-    if (!playAllBtn) return;
-    playAllBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (playAllLabel) playAllLabel.textContent = on ? '停止' : '朗读全文';
+  function setLoopPlay(on) {
+    if (!loopBtn) return;
+    loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (loopLabel) loopLabel.textContent = on ? '停止循环' : '循环朗读';
   }
 
   function stopPlaylist() {
     playlist = null;
-    setPlayAll(false);
+    setLoopPlay(false);
     stopAudio();
   }
 
@@ -1145,7 +1215,11 @@ body.has-player .npesl-theme {
 
   function playItem(index) {
     if (!playlist) return;
-    if (index >= playlist.items.length) { stopPlaylist(); return; }
+    if (index >= playlist.items.length) {
+      if (playlist.loop && playlist.items.length) playItem(0);
+      else stopPlaylist();
+      return;
+    }
     playlist.index = index;
     var btn = playlist.items[index];
     unmark();
@@ -1173,12 +1247,12 @@ body.has-player .npesl-theme {
     });
   }
 
-  function playAll() {
-    if (playlist) { stopPlaylist(); return; }
-    if (!fullItems.length) return;
-    stopAudio();
-    playlist = { items: fullItems, index: -1 };
-    setPlayAll(true);
+  function playLoop() {
+    if (playlist && playlist.loop) { stopPlaylist(); return; }
+    stopPlaylist();
+    if (!articleItems.length) return;
+    playlist = { items: articleItems, index: -1, loop: true };
+    setLoopPlay(true);
     playItem(0);
   }
 
@@ -1413,9 +1487,9 @@ body.has-player .npesl-theme {
     });
   }
   setSpeed(speed, false);
-  if (playAllBtn) {
-    setPlayAll(false);
-    playAllBtn.addEventListener('click', playAll);
+  if (loopBtn) {
+    setLoopPlay(false);
+    loopBtn.addEventListener('click', playLoop);
   }
 
   if (dockToggle) {

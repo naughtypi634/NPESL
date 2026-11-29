@@ -149,6 +149,10 @@ html[data-theme="dark"] {
   color:var(--muted); text-transform:uppercase; line-height:1.3;
 }
 .sec-head > .zh-toggle { flex:none; }
+/* 正文标题行里有两个控件：循环朗读只作用于这篇文章，和中文开关放一起。 */
+.sec-actions {
+  display:flex; align-items:center; gap:10px; flex:none;
+}
 /* 篇末翻页：左下上一篇、右下下一篇。颜色、圆角、阴影全部走主题 token，
    glass 是玻璃圆角，不用单独写。 */
 .pager {
@@ -221,57 +225,19 @@ html[data-theme="dark"] {
   gap:14px; flex-wrap:wrap; margin-top:28px;
 }
 .seg {
-  display:inline-flex; padding:3px; border-radius:999px;
-  background:var(--surface);
+  display:inline-flex; gap:2px;
 }
-.seg button {
-  border:0; background:transparent; color:var(--muted); font:inherit;
-  font-size:13.5px; font-weight:600; padding:6px 15px; border-radius:999px;
-  cursor:pointer; transition:background-color .15s ease,color .15s ease;
-}
-.seg button[aria-pressed="true"] { background:var(--bg); color:var(--fg); }
-.seg button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
 .toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.speed-group { display:flex; align-items:center; gap:6px; }
-.speed-btn {
-  display:inline-flex; align-items:center; gap:5px;
-  height:32px; padding:0 10px;
-  border:1px solid var(--rule); border-radius:10px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:12.5px; font-weight:500; line-height:1;
-  white-space:nowrap; cursor:pointer;
-}
-.speed-btn:hover { background:var(--blue-tint); }
-.speed-btn[aria-pressed="true"] {
-  border-color:var(--primary); background:var(--primary); color:var(--primary-foreground);
-}
-.speed-btn:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.speed-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .speed-ico { width:12px; height:12px; flex:none; fill:currentColor; }
 .speed-ico .stroke {
   fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all {
-  display:inline-flex; align-items:center; gap:7px;
-  border:1px solid transparent; background:var(--blue); color:var(--on-blue);
-  font:inherit; font-size:13.5px; font-weight:650; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-  transition:background-color .15s ease,color .15s ease;
+.loop-all svg {
+  width:14px; height:14px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all:hover { background:var(--blue-hover); }
-.play-all:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.play-all svg { width:15px; height:15px; fill:currentColor; flex:none; }
-.play-all .stop-icon { display:none; }
-.play-all[aria-pressed="true"] { background:var(--surface-strong); color:var(--fg); }
-.play-all[aria-pressed="true"] .play-icon { display:none; }
-.play-all[aria-pressed="true"] .stop-icon { display:inline; }
-.marks-toggle {
-  border:1px solid var(--rule); background:transparent; color:var(--muted);
-  font:inherit; font-size:13px; font-weight:600; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-}
-.marks-toggle[aria-pressed="true"] { color:var(--fg); border-color:var(--fg); }
-.marks-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .marks-key {
   display:flex; flex-wrap:wrap; gap:7px 16px; margin:12px 0 0;
   color:var(--muted); font-size:12.5px; line-height:1.5;
@@ -347,15 +313,16 @@ html.marks-off .el { color:inherit; font-weight:inherit; }
   display:block; margin-top:2px; color:var(--muted);
   font-size:14.5px; line-height:1.6; letter-spacing:0;
 }
-.story .stress-note, .qs .stress-note {
-  font-size:13.5px; line-height:1.6; color:var(--muted);
-  background:var(--surface); border-left:3px solid var(--blue);
-  border-radius:0 8px 8px 0; padding:6px 10px; margin-top:7px;
+.story .zh.stress-note, .qs .q-zh.stress-note {
+  display:block; margin-top:8px; padding:5px 10px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--muted);
+  font-size:13px; line-height:1.6;
 }
 .stress-note b {
-  display:inline-block; margin-right:6px; padding:0 6px;
-  border-radius:999px; background:var(--blue-tint); color:var(--blue);
-  font-size:11px; font-weight:700; letter-spacing:.02em;
+  display:inline-block; margin-right:6px; padding:1px 7px;
+  border-radius:8px; background:var(--accent-surface); color:var(--primary);
+  font-size:11px; font-weight:700; line-height:1.5;
   vertical-align:1px;
 }
 /* Karaoke: the spoken part of the sentence lights up word by word. */
@@ -388,21 +355,8 @@ html.zh-hide-conv .qs-conv .q-zh { display:none; }
   font-family:var(--font);
 }
 .zh-float[hidden] { display:none; }
-.zh-toggle {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:106px; height:35px; padding:0 12px;
-  border:1px solid var(--rule); border-radius:999px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:13px; font-weight:650;
-  cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.10);
-  transition:background-color .15s ease, color .15s ease;
-}
-.zh-toggle:hover { background:var(--surface-strong); }
-.zh-toggle .zh-icon { color:var(--blue); font-size:12px; font-weight:700; }
-.zh-toggle .zh-state { color:var(--muted); font-weight:600; }
-.zh-toggle.is-off { color:var(--muted); }
-.zh-toggle.is-off .zh-icon { color:var(--muted); }
-.zh-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.zh-toggle .zh-icon { font-size:12px; font-weight:700; }
+.zh-toggle .zh-state { font-weight:600; }
 body.has-player .page { padding-bottom:140px; }
 /* 播放条贴底、在手机上几乎占满宽度，右下角的主题按钮会被它和关闭键压住。
    按钮不隐藏，只抬到播放条上方（播放条高 62px + 底边 14px + 8px 间隙）。 */
@@ -520,13 +474,136 @@ body.has-player .npesl-theme {
   .kp-speed { padding:8px 6px; }
   .kp-close { width:34px; height:34px; }
   /* .zh-float 的 top/right 不覆盖：和返回按钮同一套 12px / 页面边距。 */
-  .sec-head { gap:12px; }
+  /* 两个控件并排放不下时，整组换到标题下一行右对齐。 */
+  .sec-head { gap:12px; flex-wrap:wrap; }
+  .sec-actions { margin-left:auto; }
   body.has-player .page { padding-bottom:132px; }
   /* 手机上的播放条矮一点（56px），主题按钮跟着降 6px。 */
   body.has-player .npesl-theme {
     bottom:calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background:#ffffff;
+  --foreground:#0f172a;
+  --card:#ffffff;
+  --card-foreground:#0f172a;
+  --popover:#ffffff;
+  --popover-foreground:#0f172a;
+  --primary:#0369a1;
+  --primary-foreground:#ffffff;
+  --secondary:rgba(14,165,233,.07);
+  --secondary-foreground:#0f172a;
+  --muted-surface:rgba(14,165,233,.05);
+  --muted-foreground:#5c6b7a;
+  --accent-surface:rgba(14,165,233,.12);
+  --surface-hover:rgba(14,165,233,.14);
+  --surface-press:rgba(14,165,233,.2);
+  --accent-foreground:#0f172a;
+  --border:#d8e4ee;
+  --input:rgba(3,105,161,.26);
+  --ring:#0284c7;
+  --hairline:inset 0 1px 0 rgba(15,23,42,.04);
+  --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
+  --shadow-control:0 1px 3px rgba(15,23,42,.08);
+  --shadow-popover:var(--hairline),0 12px 36px -12px rgba(15,23,42,.22),
+    0 2px 8px -2px rgba(15,23,42,.1);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.24),
+    0 2px 6px rgba(14,165,233,.28);
+  --pron-link:#0369a1;
+  --pron-change:#b8420c;
+  --pron-elide:#7c3aed;
+  --pron-sg:#64748b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background:#0b1620;
+  --foreground:#e6f3fb;
+  --card:#111f2a;
+  --card-foreground:#e6f3fb;
+  --popover:#162836;
+  --popover-foreground:#e6f3fb;
+  --primary:#38bdf8;
+  --primary-foreground:#082032;
+  --secondary:rgba(56,189,248,.08);
+  --secondary-foreground:#e6f3fb;
+  --muted-surface:rgba(56,189,248,.07);
+  --muted-foreground:#a8bcc9;
+  --accent-surface:rgba(56,189,248,.14);
+  --surface-hover:rgba(56,189,248,.12);
+  --surface-press:rgba(56,189,248,.18);
+  --accent-foreground:#e6f3fb;
+  --border:rgba(120,180,215,.22);
+  --input:rgba(56,189,248,.28);
+  --ring:#7dd3fc;
+  --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
+  --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
+  --shadow-control:0 1px 3px rgba(2,8,14,.35);
+  --shadow-popover:var(--hairline),0 14px 42px -12px rgba(2,8,14,.65),
+    0 2px 8px -2px rgba(2,8,14,.4);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.2),
+    0 2px 8px rgba(2,8,14,.4);
+  --pron-link:#7dd3fc;
+  --pron-change:#fca5a5;
+  --pron-elide:#c4b5fd;
+  --pron-sg:#93a8b6;
+}
+
+/* 五类控件共用一套外观；语义只留在图标和文字上。 */
+html[data-theme] button.ctl {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; min-width:40px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--foreground);
+  font-family:var(--font); font-size:13px; font-weight:600; line-height:1;
+  box-shadow:none; white-space:nowrap; cursor:pointer;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover); color:var(--foreground);
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] button.ctl:focus-visible {
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+/* 分段组的内层按钮嵌在同一层里，只有尺寸小一档。 */
+html[data-theme] .seg { padding:2px; }
+html[data-theme] .seg button.ctl {
+  height:30px; padding:0 12px; border-color:transparent;
+  border-radius:8px; background:transparent; font-weight:600;
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover);
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] .voice-ico {
+  display:inline-flex; align-items:center; padding-left:8px; opacity:.6;
+}
+html[data-theme] button.zh-toggle.ctl { min-width:106px; }
+html[data-theme] button.zh-toggle.ctl .zh-icon { color:inherit; }
+html[data-theme] button.zh-toggle.ctl .zh-state { color:inherit; }
+html[data-theme] button.ctl.is-off { color:var(--muted); }
+html[data-theme] button.ctl.is-off .zh-icon { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -535,15 +612,15 @@ body.has-player .npesl-theme {
 <p class="unit-label">UNIT 10: SCIENCE AND TECHNOLOGY</p>
 <h1><button type="button" class="s title-s" data-start-f="0.000" data-end-f="2.376" data-start-m="0.000" data-end-m="1.896" data-text="Space exploration" aria-label="朗读标题 Space exploration">Space exploration<svg class="spk" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button></h1>
 <p class="zh-title" lang="zh-CN">太空探索</p>
-<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true" style="display:inline-flex;align-items:center;padding-left:10px;opacity:.55"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" data-voice="f" aria-pressed="true">女声</button><button type="button" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn" data-speed-set="1" aria-pressed="true" aria-label="恢复常速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>恢复</span></button><button type="button" class="speed-btn" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="play-all" data-play-all aria-pressed="false"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span data-play-label>朗读全文</span></button><button type="button" class="marks-toggle" data-marks-toggle aria-pressed="true">标记</button></div></div>
+<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" class="ctl" data-voice="f" aria-pressed="true">女声</button><button type="button" class="ctl" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn ctl" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1" aria-pressed="true" aria-label="原速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>原速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="marks-toggle ctl" data-marks-toggle aria-pressed="true">标记</button></div></div>
 <div class="marks-key" aria-label="发音标记说明"><span><b class="lnk">‿</b> 连读 <span class="glide-note">j/w</span></span><span><b class="el">(t)</b> 省略</span><span><b class="chg">变音</b> <sup class="say">didja</sup></span></div>
 <div class="audio-status" data-audio-status role="status" aria-live="polite"></div>
-<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">恢复 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
-<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
-<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="2.376" data-end-f="3.792" data-start-m="1.896" data-end-m="3.072" data-text="space" aria-label="朗读 space">space</button><span class="vocab-zh" lang="zh-CN">太空</span></li><li><button type="button" class="s vocab-s" data-start-f="3.792" data-end-f="4.968" data-start-m="3.072" data-end-m="4.248" data-text="moon" aria-label="朗读 moon">moon</button><span class="vocab-zh" lang="zh-CN">月亮</span></li><li><button type="button" class="s vocab-s" data-start-f="4.968" data-end-f="6.792" data-start-m="4.248" data-end-m="5.592" data-text="star" aria-label="朗读 star">star</button><span class="vocab-zh" lang="zh-CN">星星</span></li><li><button type="button" class="s vocab-s" data-start-f="6.792" data-end-f="7.800" data-start-m="5.592" data-end-m="6.600" data-text="planet" aria-label="朗读 planet">planet</button><span class="vocab-zh" lang="zh-CN">行星</span></li><li><button type="button" class="s vocab-s" data-start-f="7.800" data-end-f="8.808" data-start-m="6.600" data-end-m="7.848" data-text="astronaut" aria-label="朗读 astronaut">astronaut</button><span class="vocab-zh" lang="zh-CN">宇航员</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="8.808" data-end-f="10.224" data-start-m="7.848" data-end-m="8.952" data-text="see" aria-label="朗读 see">see</button><span class="vocab-zh" lang="zh-CN">看见</span></li><li><button type="button" class="s vocab-s" data-start-f="10.224" data-end-f="11.472" data-start-m="8.952" data-end-m="9.888" data-text="travel" aria-label="朗读 travel">travel</button><span class="vocab-zh" lang="zh-CN">旅行</span></li><li><button type="button" class="s vocab-s" data-start-f="11.472" data-end-f="12.816" data-start-m="9.888" data-end-m="11.136" data-text="scientist" aria-label="朗读 scientist">scientist</button><span class="vocab-zh" lang="zh-CN">科学家</span></li><li><button type="button" class="s vocab-s" data-start-f="12.816" data-end-f="13.752" data-start-m="11.136" data-end-m="12.312" data-text="new" aria-label="朗读 new">new</button><span class="vocab-zh" lang="zh-CN">新的</span></li><li><button type="button" class="s vocab-s" data-start-f="13.752" data-end-f="14.616" data-start-m="12.312" data-end-m="13.800" data-text="sky" aria-label="朗读 sky">sky</button><span class="vocab-zh" lang="zh-CN">天空</span></li></ol></div></div></section>
-<div class="sec-head"><h2>The Conversation</h2><button type="button" class="zh-toggle" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.616" data-end-f="21.072" data-start-m="13.800" data-end-m="19.536" data-wi="11" data-text="When I was a child, I looked at the sky at night, and I could see the moon and thousands of stars." aria-label="When I was a child, I looked at the sky at night, and I could see the moon and thousands of stars."><span class="w" data-i="0">When</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">was</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">child</span>, <span class="w" data-i="5">I</span> <span class="w" data-i="6">looked</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="8">the</span> <span class="w" data-i="9">sky</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="10">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="11">night</span>, <span class="w" data-i="12">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="13">I</span> <span class="w" data-i="14">could</span> <span class="w" data-i="15">see</span> <span class="w" data-i="16">the</span> <span class="w" data-i="17">moon</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="18">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="19">thousands</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="20">of</span> <span class="w" data-i="21">stars</span>.</button><span class="zh" lang="zh-CN">小时候，我晚上会看天空，能看到月亮和成千上万颗星星。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>回忆童年夜空，moon 升、stars 降收尾；数量 thousands 是这一项的补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="21.072" data-end-f="23.688" data-start-m="19.536" data-end-m="22.080" data-wi="12" data-text="The sky was very big and dark." aria-label="The sky was very big and dark."><span class="w" data-i="0">The</span> <span class="w" data-i="1">sky</span> <span class="w" data-i="2">was</span> <span class="w" data-i="3">very</span> <span class="w" data-i="4">big</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">dark</span>.</button><span class="zh" lang="zh-CN">天空又大又黑。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>描写夜空，big 升、dark 降，dark 收尾。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="23.688" data-end-f="26.232" data-start-m="22.080" data-end-m="25.176" data-wi="13" data-text="Now scientists travel into space." aria-label="Now scientists travel into space."><span class="w" data-i="0">Now</span> <span class="w" data-i="1">scientists</span> <span class="w" data-i="2">travel</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">into</span> <span class="w" data-i="4">space</span>.</button><span class="zh" lang="zh-CN">现在，科学家会进入太空。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与童年想象对比，现在真正进入太空的是 scientists。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="26.232" data-end-f="29.256" data-start-m="25.176" data-end-m="28.032" data-wi="14" data-text="Astronauts live in a small station for months." aria-label="Astronauts live in a small station for months."><span class="w" data-i="0">Astronauts</span> <span class="w" data-i="1">live</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">in</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">small</span> <span class="w" data-i="5">station</span> <span class="w" data-i="6">for</span> <span class="w" data-i="7">months</span>.</button><span class="zh" lang="zh-CN">宇航员在一个小空间站里住好几个月。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>强调在狭小空间站待数月，months 是时长焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="29.256" data-end-f="33.480" data-start-m="28.032" data-end-m="32.256" data-wi="15" data-text="They work, exercise, and take photos of our planet." aria-label="They work, exercise, and take photos of our planet."><span class="w" data-i="0">They</span> <span class="w" data-i="1">work</span>, <span class="w" data-i="2">exercise</span>, <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">take</span> <span class="w" data-i="5">photos</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">of</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">our</span> <span class="w" data-i="8">planet</span>.</button><span class="zh" lang="zh-CN">他们工作、锻炼，还给我们的星球拍照。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>列举三项日常，work、exercise 升调，take photos 收尾降调。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="33.480" data-end-f="37.368" data-start-m="32.256" data-end-m="36.384" data-wi="16" data-text="In the morning, they see the sun 16 times a day!" aria-label="In the morning, they see the sun 16 times a day!"><span class="w" data-i="0">In</span> <span class="w" data-i="1">the</span> <span class="w" data-i="2">morning</span>, <span class="w" data-i="3">they</span> <span class="w" data-i="4">see</span> <span class="w" data-i="5">the</span> <span class="w" data-i="6">sun</span> 16 <span class="w" data-i="7">times</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">a</span> <span class="w" data-i="9">day</span>!</button><span class="zh" lang="zh-CN">早上，他们一天能看到十六次日出！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>强调一天看多次日出，times 是频率焦点。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="37.368" data-end-f="41.736" data-start-m="36.384" data-end-m="40.368" data-wi="17" data-text="They want to find new things, and maybe one day live on Mars." aria-label="They want to find new things, and maybe one day live on Mars."><span class="w" data-i="0">They</span> <span class="chg"><span class="w" data-i="1">want</span> <span class="w" data-i="2">to</span><sup class="say" aria-hidden="true">wanna</sup></span> <span class="w" data-i="3">fin<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">new</span> <span class="w" data-i="5">things</span>, <span class="w" data-i="6">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="7">maybe</span> <span class="w" data-i="8">one</span> <span class="w" data-i="9">day</span> <span class="w" data-i="10">live</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="11">on</span> <span class="w" data-i="12">Mars</span>.</button><span class="zh" lang="zh-CN">他们想发现新事物，也许有一天能住在火星上。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个平行目标：寻找新事物、未来住到 Mars，new 与 Mars 各为一个落点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="41.736" data-end-f="44.664" data-start-m="40.368" data-end-m="43.056" data-wi="18" data-text="A trip to Mars takes seven months." aria-label="A trip to Mars takes seven months."><span class="w" data-i="0">A</span> <span class="w" data-i="1">trip</span> <span class="w" data-i="2">to</span> <span class="w" data-i="3">Mars</span> <span class="w" data-i="4">takes</span> <span class="w" data-i="5">seven</span> <span class="w" data-i="6">months</span>.</button><span class="zh" lang="zh-CN">去火星的旅程要七个月。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>火星之旅耗时 seven months，数字 seven 是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="44.664" data-end-f="50.640" data-start-m="43.056" data-end-m="47.664" data-wi="19" data-text="Space travel is very expensive, but it teaches us about our world." aria-label="Space travel is very expensive, but it teaches us about our world."><span class="w" data-i="0">Space</span> <span class="w" data-i="1">travel</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">very</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="4">expensive</span>, <span class="chg"><span class="w" data-i="5">but</span> <span class="w" data-i="6">it</span><sup class="say" aria-hidden="true">budit</sup></span> <span class="w" data-i="7">teaches</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">us</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">about</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="10">our</span> <span class="w" data-i="11">world</span>.</button><span class="zh" lang="zh-CN">太空旅行非常贵，但它让我们更了解自己的世界。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>让步承认昂贵，转折后落在太空旅行的意义——教我们认识 world。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="50.640" data-end-f="52.368" data-start-m="47.664" data-end-m="49.152" data-wi="20" data-text="I would love to go!" aria-label="I would love to go!"><span class="w" data-i="0">I</span> <span class="w" data-i="1">would</span> <span class="w" data-i="2">love</span> <span class="w" data-i="3">to</span> <span class="w" data-i="4">go</span>!</button><span class="zh" lang="zh-CN">我很想去！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>表达强烈愿望，落点是 go。</span></div></div></div></section>
-<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="52.368" data-end-f="54.504" data-start-m="49.152" data-end-m="51.360" data-text="What could the writer see at night?" aria-label="What could the writer see at night?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> could the <span class="chg">writer<sup class="say" aria-hidden="true">wri-der</sup></span> see<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> night?</button><span class="q-zh" lang="zh-CN">作者晚上能看到什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问夜里能看到什么，What 是被问内容，at night 限定时间。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="54.504" data-end-f="57.288" data-start-m="51.360" data-end-m="53.496" data-text="Where do astronauts live now?" aria-label="Where do astronauts live now?">Where do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> astronauts live now?</button><span class="q-zh" lang="zh-CN">宇航员现在住在哪里？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问宇航员现在住哪，Where 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.288" data-end-f="60.072" data-start-m="53.496" data-end-m="56.040" data-text="What do astronauts do in space?" aria-label="What do astronauts do in space?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> astronauts do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> in space?</button><span class="q-zh" lang="zh-CN">宇航员在太空里做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问宇航员在太空做什么，What 是被问内容。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="60.072" data-end-f="63.000" data-start-m="56.040" data-end-m="58.968" data-text="What planet do they want to visit one day?" aria-label="What planet do they want to visit one day?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> plane<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> do they <span class="chg">want to<sup class="say" aria-hidden="true">wanna</sup></span> visi<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> one day?</button><span class="q-zh" lang="zh-CN">他们想有一天去哪个行星？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想访问哪颗行星，planet 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="63.000" data-end-f="64.824" data-start-m="58.968" data-end-m="60.864" data-text="Is space travel cheap?" aria-label="Is space travel cheap?">Is space travel cheap?</button><span class="q-zh" lang="zh-CN">太空旅行便宜吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问太空旅行贵不贵，cheap 是确认焦点。</span></div></li></ol></section>
-<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="64.824" data-end-f="66.888" data-start-m="60.864" data-end-m="62.928" data-text="Do you look at the stars?" aria-label="Do you look at the stars?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> look<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> the stars?</button><span class="q-zh" lang="zh-CN">你会看星星吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否看星星，stars 是对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="66.888" data-end-f="69.336" data-start-m="62.928" data-end-m="64.344" data-text="Do you like space?" aria-label="Do you like space?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like space?</button><span class="q-zh" lang="zh-CN">你喜欢太空吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢太空，space 是对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="69.336" data-end-f="71.784" data-start-m="64.344" data-end-m="66.648" data-text="Would you like to be an astronaut?" aria-label="Would you like to be an astronaut?"><span class="chg">Would you<sup class="say" aria-hidden="true">wouldja</sup></span> like to be<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> an<span class="lnk" aria-hidden="true">‿</span> astronaut?</button><span class="q-zh" lang="zh-CN">你想当宇航员吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想不想当宇航员，astronaut 是身份焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.784" data-end-f="73.992" data-start-m="66.648" data-end-m="68.376" data-text="Do you know the planets?" aria-label="Do you know the planets?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> know the planets?</button><span class="q-zh" lang="zh-CN">你了解行星吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否认识行星，planets 是对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="73.992" data-end-f="75.960" data-start-m="68.376" data-end-m="70.440" data-text="Is space travel important?" aria-label="Is space travel important?">Is space travel<span class="lnk" aria-hidden="true">‿</span> important?</button><span class="q-zh" lang="zh-CN">太空旅行重要吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问太空旅行是否重要，important 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="75.960" data-end-f="78.168" data-start-m="70.440" data-end-m="72.648" data-text="Do you watch movies about space?" aria-label="Do you watch movies about space?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> watch movies<span class="lnk" aria-hidden="true">‿</span> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> space?</button><span class="q-zh" lang="zh-CN">你看关于太空的电影吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否看太空题材电影，movies 是动作对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.168" data-end-f="80.616" data-start-m="72.648" data-end-m="75.024" data-text="What is interesting about space?" aria-label="What is interesting about space?">What<span class="lnk" aria-hidden="true">‿</span> is<span class="lnk" aria-hidden="true">‿</span> <span class="chg">interesting<sup class="say" aria-hidden="true">int&#x27;resting</sup></span><span class="lnk" aria-hidden="true">‿</span> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> space?</button><span class="q-zh" lang="zh-CN">太空有什么有意思的地方？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问太空哪里有趣，interesting 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.616" data-end-f="82.752" data-start-m="75.024" data-end-m="76.920" data-text="Would you like to visit the moon?" aria-label="Would you like to visit the moon?"><span class="chg">Would you<sup class="say" aria-hidden="true">wouldja</sup></span> like to visi<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> the moon?</button><span class="q-zh" lang="zh-CN">你想去月球看看吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想不想去月球，moon 是目的地焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="82.752" data-end-f="85.200" data-start-m="76.920" data-end-m="79.368" data-text="Do you want to see the earth from space?" aria-label="Do you want to see the earth from space?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> <span class="chg">want to<sup class="say" aria-hidden="true">wanna</sup></span> see <span class="chg">the<sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> earth from space?</button><span class="q-zh" lang="zh-CN">你想从太空看地球吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否想从太空看地球，earth 是对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="85.200" data-end-f="87.648" data-start-m="79.368" data-end-m="81.744" data-text="What do you want to learn about space?" aria-label="What do you want to learn about space?">What <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> <span class="chg">want to<sup class="say" aria-hidden="true">wanna</sup></span> learn<span class="lnk" aria-hidden="true">‿</span> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> space?</button><span class="q-zh" lang="zh-CN">你想了解太空的什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想了解太空的什么，What 是被问内容。</span></div></li></ol></section>
+<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">原速 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
+<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle ctl" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
+<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle ctl" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="2.376" data-end-f="3.792" data-start-m="1.896" data-end-m="3.072" data-text="space" aria-label="朗读 space">space</button><span class="vocab-zh" lang="zh-CN">太空</span></li><li><button type="button" class="s vocab-s" data-start-f="3.792" data-end-f="4.968" data-start-m="3.072" data-end-m="4.248" data-text="moon" aria-label="朗读 moon">moon</button><span class="vocab-zh" lang="zh-CN">月亮</span></li><li><button type="button" class="s vocab-s" data-start-f="4.968" data-end-f="6.792" data-start-m="4.248" data-end-m="5.592" data-text="star" aria-label="朗读 star">star</button><span class="vocab-zh" lang="zh-CN">星星</span></li><li><button type="button" class="s vocab-s" data-start-f="6.792" data-end-f="7.800" data-start-m="5.592" data-end-m="6.600" data-text="planet" aria-label="朗读 planet">planet</button><span class="vocab-zh" lang="zh-CN">行星</span></li><li><button type="button" class="s vocab-s" data-start-f="7.800" data-end-f="8.808" data-start-m="6.600" data-end-m="7.848" data-text="astronaut" aria-label="朗读 astronaut">astronaut</button><span class="vocab-zh" lang="zh-CN">宇航员</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="8.808" data-end-f="10.224" data-start-m="7.848" data-end-m="8.952" data-text="see" aria-label="朗读 see">see</button><span class="vocab-zh" lang="zh-CN">看见</span></li><li><button type="button" class="s vocab-s" data-start-f="10.224" data-end-f="11.472" data-start-m="8.952" data-end-m="9.888" data-text="travel" aria-label="朗读 travel">travel</button><span class="vocab-zh" lang="zh-CN">旅行</span></li><li><button type="button" class="s vocab-s" data-start-f="11.472" data-end-f="12.816" data-start-m="9.888" data-end-m="11.136" data-text="scientist" aria-label="朗读 scientist">scientist</button><span class="vocab-zh" lang="zh-CN">科学家</span></li><li><button type="button" class="s vocab-s" data-start-f="12.816" data-end-f="13.752" data-start-m="11.136" data-end-m="12.312" data-text="new" aria-label="朗读 new">new</button><span class="vocab-zh" lang="zh-CN">新的</span></li><li><button type="button" class="s vocab-s" data-start-f="13.752" data-end-f="14.616" data-start-m="12.312" data-end-m="13.800" data-text="sky" aria-label="朗读 sky">sky</button><span class="vocab-zh" lang="zh-CN">天空</span></li></ol></div></div></section>
+<div class="sec-head"><h2>The Conversation</h2><div class="sec-actions"><button type="button" class="loop-all ctl" data-loop-all aria-pressed="false" aria-label="循环朗读正文"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg><span data-loop-label>循环朗读</span></button><button type="button" class="zh-toggle ctl" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.616" data-end-f="21.072" data-start-m="13.800" data-end-m="19.536" data-wi="11" data-text="When I was a child, I looked at the sky at night, and I could see the moon and thousands of stars." aria-label="When I was a child, I looked at the sky at night, and I could see the moon and thousands of stars."><span class="w" data-i="0">When</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">was</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">child</span>, <span class="w" data-i="5">I</span> <span class="w" data-i="6">looked</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="8">the</span> <span class="w" data-i="9">sky</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="10">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="11">night</span>, <span class="w" data-i="12">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="13">I</span> <span class="w" data-i="14">could</span> <span class="w" data-i="15">see</span> <span class="w" data-i="16">the</span> <span class="w" data-i="17">moon</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="18">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="19">thousands</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="20">of</span> <span class="w" data-i="21">stars</span>.</button><span class="zh" lang="zh-CN">小时候，我晚上会看天空，能看到月亮和成千上万颗星星。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>回忆童年夜空，moon 升、stars 降收尾；数量 thousands 是这一项的补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="21.072" data-end-f="23.688" data-start-m="19.536" data-end-m="22.080" data-wi="12" data-text="The sky was very big and dark." aria-label="The sky was very big and dark."><span class="w" data-i="0">The</span> <span class="w" data-i="1">sky</span> <span class="w" data-i="2">was</span> <span class="w" data-i="3">very</span> <span class="w" data-i="4">big</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">dark</span>.</button><span class="zh" lang="zh-CN">天空又大又黑。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>描写夜空，big 升、dark 降，dark 收尾。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="23.688" data-end-f="26.232" data-start-m="22.080" data-end-m="25.176" data-wi="13" data-text="Now scientists travel into space." aria-label="Now scientists travel into space."><span class="w" data-i="0">Now</span> <span class="w" data-i="1">scientists</span> <span class="w" data-i="2">travel</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">into</span> <span class="w" data-i="4">space</span>.</button><span class="zh" lang="zh-CN">现在，科学家会进入太空。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与童年想象对比，现在真正进入太空的是 scientists。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="26.232" data-end-f="29.256" data-start-m="25.176" data-end-m="28.032" data-wi="14" data-text="Astronauts live in a small station for months." aria-label="Astronauts live in a small station for months."><span class="w" data-i="0">Astronauts</span> <span class="w" data-i="1">live</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">in</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">small</span> <span class="w" data-i="5">station</span> <span class="w" data-i="6">for</span> <span class="w" data-i="7">months</span>.</button><span class="zh" lang="zh-CN">宇航员在一个小空间站里住好几个月。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>强调在狭小空间站待数月，months 是时长焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="29.256" data-end-f="33.480" data-start-m="28.032" data-end-m="32.256" data-wi="15" data-text="They work, exercise, and take photos of our planet." aria-label="They work, exercise, and take photos of our planet."><span class="w" data-i="0">They</span> <span class="w" data-i="1">work</span>, <span class="w" data-i="2">exercise</span>, <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">take</span> <span class="w" data-i="5">photos</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">of</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">our</span> <span class="w" data-i="8">planet</span>.</button><span class="zh" lang="zh-CN">他们工作、锻炼，还给我们的星球拍照。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>列举三项日常，work、exercise 升调，take photos 收尾降调。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="33.480" data-end-f="37.368" data-start-m="32.256" data-end-m="36.384" data-wi="16" data-text="In the morning, they see the sun 16 times a day!" aria-label="In the morning, they see the sun 16 times a day!"><span class="w" data-i="0">In</span> <span class="w" data-i="1">the</span> <span class="w" data-i="2">morning</span>, <span class="w" data-i="3">they</span> <span class="w" data-i="4">see</span> <span class="w" data-i="5">the</span> <span class="w" data-i="6">sun</span> 16 <span class="w" data-i="7">times</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">a</span> <span class="w" data-i="9">day</span>!</button><span class="zh" lang="zh-CN">早上，他们一天能看到十六次日出！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>强调一天看多次日出，times 是频率焦点。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="37.368" data-end-f="41.736" data-start-m="36.384" data-end-m="40.368" data-wi="17" data-text="They want to find new things, and maybe one day live on Mars." aria-label="They want to find new things, and maybe one day live on Mars."><span class="w" data-i="0">They</span> <span class="chg"><span class="w" data-i="1">want</span> <span class="w" data-i="2">to</span><sup class="say" aria-hidden="true">wanna</sup></span> <span class="w" data-i="3">fin<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">new</span> <span class="w" data-i="5">things</span>, <span class="w" data-i="6">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="7">maybe</span> <span class="w" data-i="8">one</span> <span class="w" data-i="9">day</span> <span class="w" data-i="10">live</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="11">on</span> <span class="w" data-i="12">Mars</span>.</button><span class="zh" lang="zh-CN">他们想发现新事物，也许有一天能住在火星上。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个平行目标：寻找新事物、未来住到 Mars，new 与 Mars 各为一个落点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="41.736" data-end-f="44.664" data-start-m="40.368" data-end-m="43.056" data-wi="18" data-text="A trip to Mars takes seven months." aria-label="A trip to Mars takes seven months."><span class="w" data-i="0">A</span> <span class="w" data-i="1">trip</span> <span class="w" data-i="2">to</span> <span class="w" data-i="3">Mars</span> <span class="w" data-i="4">takes</span> <span class="w" data-i="5">seven</span> <span class="w" data-i="6">months</span>.</button><span class="zh" lang="zh-CN">去火星的旅程要七个月。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>火星之旅耗时 seven months，数字 seven 是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="44.664" data-end-f="50.640" data-start-m="43.056" data-end-m="47.664" data-wi="19" data-text="Space travel is very expensive, but it teaches us about our world." aria-label="Space travel is very expensive, but it teaches us about our world."><span class="w" data-i="0">Space</span> <span class="w" data-i="1">travel</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">very</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="4">expensive</span>, <span class="chg"><span class="w" data-i="5">but</span> <span class="w" data-i="6">it</span><sup class="say" aria-hidden="true">budit</sup></span> <span class="w" data-i="7">teaches</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">us</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">about</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="10">our</span> <span class="w" data-i="11">world</span>.</button><span class="zh" lang="zh-CN">太空旅行非常贵，但它让我们更了解自己的世界。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>让步承认昂贵，转折后落在太空旅行的意义——教我们认识 world。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="50.640" data-end-f="52.368" data-start-m="47.664" data-end-m="49.152" data-wi="20" data-text="I would love to go!" aria-label="I would love to go!"><span class="w" data-i="0">I</span> <span class="w" data-i="1">would</span> <span class="w" data-i="2">love</span> <span class="w" data-i="3">to</span> <span class="w" data-i="4">go</span>!</button><span class="zh" lang="zh-CN">我很想去！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>表达强烈愿望，落点是 go。</span></div></div></div></section>
+<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle ctl" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="52.368" data-end-f="54.504" data-start-m="49.152" data-end-m="51.360" data-text="What could the writer see at night?" aria-label="What could the writer see at night?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> could the <span class="chg">writer<sup class="say" aria-hidden="true">wri-der</sup></span> see<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> night?</button><span class="q-zh" lang="zh-CN">作者晚上能看到什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问夜里能看到什么，What 是被问内容，at night 限定时间。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="54.504" data-end-f="57.288" data-start-m="51.360" data-end-m="53.496" data-text="Where do astronauts live now?" aria-label="Where do astronauts live now?">Where do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> astronauts live now?</button><span class="q-zh" lang="zh-CN">宇航员现在住在哪里？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问宇航员现在住哪，Where 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.288" data-end-f="60.072" data-start-m="53.496" data-end-m="56.040" data-text="What do astronauts do in space?" aria-label="What do astronauts do in space?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> astronauts do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> in space?</button><span class="q-zh" lang="zh-CN">宇航员在太空里做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问宇航员在太空做什么，What 是被问内容。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="60.072" data-end-f="63.000" data-start-m="56.040" data-end-m="58.968" data-text="What planet do they want to visit one day?" aria-label="What planet do they want to visit one day?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> plane<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> do they <span class="chg">want to<sup class="say" aria-hidden="true">wanna</sup></span> visi<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> one day?</button><span class="q-zh" lang="zh-CN">他们想有一天去哪个行星？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想访问哪颗行星，planet 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="63.000" data-end-f="64.824" data-start-m="58.968" data-end-m="60.864" data-text="Is space travel cheap?" aria-label="Is space travel cheap?">Is space travel cheap?</button><span class="q-zh" lang="zh-CN">太空旅行便宜吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问太空旅行贵不贵，cheap 是确认焦点。</span></div></li></ol></section>
+<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle ctl" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="64.824" data-end-f="66.888" data-start-m="60.864" data-end-m="62.928" data-text="Do you look at the stars?" aria-label="Do you look at the stars?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> look<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> the stars?</button><span class="q-zh" lang="zh-CN">你会看星星吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否看星星，stars 是对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="66.888" data-end-f="69.336" data-start-m="62.928" data-end-m="64.344" data-text="Do you like space?" aria-label="Do you like space?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like space?</button><span class="q-zh" lang="zh-CN">你喜欢太空吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢太空，space 是对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="69.336" data-end-f="71.784" data-start-m="64.344" data-end-m="66.648" data-text="Would you like to be an astronaut?" aria-label="Would you like to be an astronaut?"><span class="chg">Would you<sup class="say" aria-hidden="true">wouldja</sup></span> like to be<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> an<span class="lnk" aria-hidden="true">‿</span> astronaut?</button><span class="q-zh" lang="zh-CN">你想当宇航员吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想不想当宇航员，astronaut 是身份焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.784" data-end-f="73.992" data-start-m="66.648" data-end-m="68.376" data-text="Do you know the planets?" aria-label="Do you know the planets?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> know the planets?</button><span class="q-zh" lang="zh-CN">你了解行星吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否认识行星，planets 是对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="73.992" data-end-f="75.960" data-start-m="68.376" data-end-m="70.440" data-text="Is space travel important?" aria-label="Is space travel important?">Is space travel<span class="lnk" aria-hidden="true">‿</span> important?</button><span class="q-zh" lang="zh-CN">太空旅行重要吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问太空旅行是否重要，important 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="75.960" data-end-f="78.168" data-start-m="70.440" data-end-m="72.648" data-text="Do you watch movies about space?" aria-label="Do you watch movies about space?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> watch movies<span class="lnk" aria-hidden="true">‿</span> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> space?</button><span class="q-zh" lang="zh-CN">你看关于太空的电影吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否看太空题材电影，movies 是动作对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.168" data-end-f="80.616" data-start-m="72.648" data-end-m="75.024" data-text="What is interesting about space?" aria-label="What is interesting about space?">What<span class="lnk" aria-hidden="true">‿</span> is<span class="lnk" aria-hidden="true">‿</span> <span class="chg">interesting<sup class="say" aria-hidden="true">int&#x27;resting</sup></span><span class="lnk" aria-hidden="true">‿</span> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> space?</button><span class="q-zh" lang="zh-CN">太空有什么有意思的地方？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问太空哪里有趣，interesting 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.616" data-end-f="82.752" data-start-m="75.024" data-end-m="76.920" data-text="Would you like to visit the moon?" aria-label="Would you like to visit the moon?"><span class="chg">Would you<sup class="say" aria-hidden="true">wouldja</sup></span> like to visi<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> the moon?</button><span class="q-zh" lang="zh-CN">你想去月球看看吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想不想去月球，moon 是目的地焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="82.752" data-end-f="85.200" data-start-m="76.920" data-end-m="79.368" data-text="Do you want to see the earth from space?" aria-label="Do you want to see the earth from space?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> <span class="chg">want to<sup class="say" aria-hidden="true">wanna</sup></span> see <span class="chg">the<sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> earth from space?</button><span class="q-zh" lang="zh-CN">你想从太空看地球吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否想从太空看地球，earth 是对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="85.200" data-end-f="87.648" data-start-m="79.368" data-end-m="81.744" data-text="What do you want to learn about space?" aria-label="What do you want to learn about space?">What <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> <span class="chg">want to<sup class="say" aria-hidden="true">wanna</sup></span> learn<span class="lnk" aria-hidden="true">‿</span> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> space?</button><span class="q-zh" lang="zh-CN">你想了解太空的什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想了解太空的什么，What 是被问内容。</span></div></li></ol></section>
 <nav class="pager" aria-label="篇目翻页"><a class="pager-btn prev" href="10-01-artificial-intelligence" rel="prev"><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="pager-copy"><span class="pager-kicker">上一篇</span><span class="pager-title">Artificial intelligence</span></span></a><a class="pager-btn next" href="10-03-alternative-energy" rel="next"><span class="pager-copy"><span class="pager-kicker">下一篇</span><span class="pager-title">Alternative energy</span></span><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
 </main>
 <script id="spriteMap" type="application/json">{"f":"sprites/1414a65d782d.mp3","m":"sprites/b067be98f498.mp3"}</script>
@@ -636,16 +713,9 @@ body.has-player .npesl-theme {
   var ktvWords = null;
   var ktvIndex = -1;
   var seeking = false;
-  var playAllBtn = document.querySelector('[data-play-all]');
-  var playAllLabel = document.querySelector('[data-play-label]');
-  var fullItems = (function () {
-    var items = [];
-    var title = document.querySelector('.title-s');
-    if (title) items.push(title);
-    var sents = document.querySelectorAll('.story .s');
-    for (var i = 0; i < sents.length; i++) items.push(sents[i]);
-    return items;
-  })();
+  var loopBtn = document.querySelector('[data-loop-all]');
+  var loopLabel = document.querySelector('[data-loop-label]');
+  var articleItems = [].slice.call(document.querySelectorAll('.story .s'));
   try {
     var saved = localStorage.getItem('npesl-voice');
     if (saved === 'f' || saved === 'm') voice = saved;
@@ -769,15 +839,15 @@ body.has-player .npesl-theme {
     updateDockSpeed();
   }
 
-  function setPlayAll(on) {
-    if (!playAllBtn) return;
-    playAllBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (playAllLabel) playAllLabel.textContent = on ? '停止' : '朗读全文';
+  function setLoopPlay(on) {
+    if (!loopBtn) return;
+    loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (loopLabel) loopLabel.textContent = on ? '停止循环' : '循环朗读';
   }
 
   function stopPlaylist() {
     playlist = null;
-    setPlayAll(false);
+    setLoopPlay(false);
     stopAudio();
   }
 
@@ -1145,7 +1215,11 @@ body.has-player .npesl-theme {
 
   function playItem(index) {
     if (!playlist) return;
-    if (index >= playlist.items.length) { stopPlaylist(); return; }
+    if (index >= playlist.items.length) {
+      if (playlist.loop && playlist.items.length) playItem(0);
+      else stopPlaylist();
+      return;
+    }
     playlist.index = index;
     var btn = playlist.items[index];
     unmark();
@@ -1173,12 +1247,12 @@ body.has-player .npesl-theme {
     });
   }
 
-  function playAll() {
-    if (playlist) { stopPlaylist(); return; }
-    if (!fullItems.length) return;
-    stopAudio();
-    playlist = { items: fullItems, index: -1 };
-    setPlayAll(true);
+  function playLoop() {
+    if (playlist && playlist.loop) { stopPlaylist(); return; }
+    stopPlaylist();
+    if (!articleItems.length) return;
+    playlist = { items: articleItems, index: -1, loop: true };
+    setLoopPlay(true);
     playItem(0);
   }
 
@@ -1413,9 +1487,9 @@ body.has-player .npesl-theme {
     });
   }
   setSpeed(speed, false);
-  if (playAllBtn) {
-    setPlayAll(false);
-    playAllBtn.addEventListener('click', playAll);
+  if (loopBtn) {
+    setLoopPlay(false);
+    loopBtn.addEventListener('click', playLoop);
   }
 
   if (dockToggle) {

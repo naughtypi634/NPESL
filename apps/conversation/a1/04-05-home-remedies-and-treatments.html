@@ -149,6 +149,10 @@ html[data-theme="dark"] {
   color:var(--muted); text-transform:uppercase; line-height:1.3;
 }
 .sec-head > .zh-toggle { flex:none; }
+/* 正文标题行里有两个控件：循环朗读只作用于这篇文章，和中文开关放一起。 */
+.sec-actions {
+  display:flex; align-items:center; gap:10px; flex:none;
+}
 /* 篇末翻页：左下上一篇、右下下一篇。颜色、圆角、阴影全部走主题 token，
    glass 是玻璃圆角，不用单独写。 */
 .pager {
@@ -221,57 +225,19 @@ html[data-theme="dark"] {
   gap:14px; flex-wrap:wrap; margin-top:28px;
 }
 .seg {
-  display:inline-flex; padding:3px; border-radius:999px;
-  background:var(--surface);
+  display:inline-flex; gap:2px;
 }
-.seg button {
-  border:0; background:transparent; color:var(--muted); font:inherit;
-  font-size:13.5px; font-weight:600; padding:6px 15px; border-radius:999px;
-  cursor:pointer; transition:background-color .15s ease,color .15s ease;
-}
-.seg button[aria-pressed="true"] { background:var(--bg); color:var(--fg); }
-.seg button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
 .toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.speed-group { display:flex; align-items:center; gap:6px; }
-.speed-btn {
-  display:inline-flex; align-items:center; gap:5px;
-  height:32px; padding:0 10px;
-  border:1px solid var(--rule); border-radius:10px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:12.5px; font-weight:500; line-height:1;
-  white-space:nowrap; cursor:pointer;
-}
-.speed-btn:hover { background:var(--blue-tint); }
-.speed-btn[aria-pressed="true"] {
-  border-color:var(--primary); background:var(--primary); color:var(--primary-foreground);
-}
-.speed-btn:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.speed-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .speed-ico { width:12px; height:12px; flex:none; fill:currentColor; }
 .speed-ico .stroke {
   fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all {
-  display:inline-flex; align-items:center; gap:7px;
-  border:1px solid transparent; background:var(--blue); color:var(--on-blue);
-  font:inherit; font-size:13.5px; font-weight:650; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-  transition:background-color .15s ease,color .15s ease;
+.loop-all svg {
+  width:14px; height:14px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all:hover { background:var(--blue-hover); }
-.play-all:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.play-all svg { width:15px; height:15px; fill:currentColor; flex:none; }
-.play-all .stop-icon { display:none; }
-.play-all[aria-pressed="true"] { background:var(--surface-strong); color:var(--fg); }
-.play-all[aria-pressed="true"] .play-icon { display:none; }
-.play-all[aria-pressed="true"] .stop-icon { display:inline; }
-.marks-toggle {
-  border:1px solid var(--rule); background:transparent; color:var(--muted);
-  font:inherit; font-size:13px; font-weight:600; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-}
-.marks-toggle[aria-pressed="true"] { color:var(--fg); border-color:var(--fg); }
-.marks-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .marks-key {
   display:flex; flex-wrap:wrap; gap:7px 16px; margin:12px 0 0;
   color:var(--muted); font-size:12.5px; line-height:1.5;
@@ -347,15 +313,16 @@ html.marks-off .el { color:inherit; font-weight:inherit; }
   display:block; margin-top:2px; color:var(--muted);
   font-size:14.5px; line-height:1.6; letter-spacing:0;
 }
-.story .stress-note, .qs .stress-note {
-  font-size:13.5px; line-height:1.6; color:var(--muted);
-  background:var(--surface); border-left:3px solid var(--blue);
-  border-radius:0 8px 8px 0; padding:6px 10px; margin-top:7px;
+.story .zh.stress-note, .qs .q-zh.stress-note {
+  display:block; margin-top:8px; padding:5px 10px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--muted);
+  font-size:13px; line-height:1.6;
 }
 .stress-note b {
-  display:inline-block; margin-right:6px; padding:0 6px;
-  border-radius:999px; background:var(--blue-tint); color:var(--blue);
-  font-size:11px; font-weight:700; letter-spacing:.02em;
+  display:inline-block; margin-right:6px; padding:1px 7px;
+  border-radius:8px; background:var(--accent-surface); color:var(--primary);
+  font-size:11px; font-weight:700; line-height:1.5;
   vertical-align:1px;
 }
 /* Karaoke: the spoken part of the sentence lights up word by word. */
@@ -388,21 +355,8 @@ html.zh-hide-conv .qs-conv .q-zh { display:none; }
   font-family:var(--font);
 }
 .zh-float[hidden] { display:none; }
-.zh-toggle {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:106px; height:35px; padding:0 12px;
-  border:1px solid var(--rule); border-radius:999px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:13px; font-weight:650;
-  cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.10);
-  transition:background-color .15s ease, color .15s ease;
-}
-.zh-toggle:hover { background:var(--surface-strong); }
-.zh-toggle .zh-icon { color:var(--blue); font-size:12px; font-weight:700; }
-.zh-toggle .zh-state { color:var(--muted); font-weight:600; }
-.zh-toggle.is-off { color:var(--muted); }
-.zh-toggle.is-off .zh-icon { color:var(--muted); }
-.zh-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.zh-toggle .zh-icon { font-size:12px; font-weight:700; }
+.zh-toggle .zh-state { font-weight:600; }
 body.has-player .page { padding-bottom:140px; }
 /* 播放条贴底、在手机上几乎占满宽度，右下角的主题按钮会被它和关闭键压住。
    按钮不隐藏，只抬到播放条上方（播放条高 62px + 底边 14px + 8px 间隙）。 */
@@ -520,13 +474,136 @@ body.has-player .npesl-theme {
   .kp-speed { padding:8px 6px; }
   .kp-close { width:34px; height:34px; }
   /* .zh-float 的 top/right 不覆盖：和返回按钮同一套 12px / 页面边距。 */
-  .sec-head { gap:12px; }
+  /* 两个控件并排放不下时，整组换到标题下一行右对齐。 */
+  .sec-head { gap:12px; flex-wrap:wrap; }
+  .sec-actions { margin-left:auto; }
   body.has-player .page { padding-bottom:132px; }
   /* 手机上的播放条矮一点（56px），主题按钮跟着降 6px。 */
   body.has-player .npesl-theme {
     bottom:calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background:#ffffff;
+  --foreground:#0f172a;
+  --card:#ffffff;
+  --card-foreground:#0f172a;
+  --popover:#ffffff;
+  --popover-foreground:#0f172a;
+  --primary:#0369a1;
+  --primary-foreground:#ffffff;
+  --secondary:rgba(14,165,233,.07);
+  --secondary-foreground:#0f172a;
+  --muted-surface:rgba(14,165,233,.05);
+  --muted-foreground:#5c6b7a;
+  --accent-surface:rgba(14,165,233,.12);
+  --surface-hover:rgba(14,165,233,.14);
+  --surface-press:rgba(14,165,233,.2);
+  --accent-foreground:#0f172a;
+  --border:#d8e4ee;
+  --input:rgba(3,105,161,.26);
+  --ring:#0284c7;
+  --hairline:inset 0 1px 0 rgba(15,23,42,.04);
+  --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
+  --shadow-control:0 1px 3px rgba(15,23,42,.08);
+  --shadow-popover:var(--hairline),0 12px 36px -12px rgba(15,23,42,.22),
+    0 2px 8px -2px rgba(15,23,42,.1);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.24),
+    0 2px 6px rgba(14,165,233,.28);
+  --pron-link:#0369a1;
+  --pron-change:#b8420c;
+  --pron-elide:#7c3aed;
+  --pron-sg:#64748b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background:#0b1620;
+  --foreground:#e6f3fb;
+  --card:#111f2a;
+  --card-foreground:#e6f3fb;
+  --popover:#162836;
+  --popover-foreground:#e6f3fb;
+  --primary:#38bdf8;
+  --primary-foreground:#082032;
+  --secondary:rgba(56,189,248,.08);
+  --secondary-foreground:#e6f3fb;
+  --muted-surface:rgba(56,189,248,.07);
+  --muted-foreground:#a8bcc9;
+  --accent-surface:rgba(56,189,248,.14);
+  --surface-hover:rgba(56,189,248,.12);
+  --surface-press:rgba(56,189,248,.18);
+  --accent-foreground:#e6f3fb;
+  --border:rgba(120,180,215,.22);
+  --input:rgba(56,189,248,.28);
+  --ring:#7dd3fc;
+  --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
+  --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
+  --shadow-control:0 1px 3px rgba(2,8,14,.35);
+  --shadow-popover:var(--hairline),0 14px 42px -12px rgba(2,8,14,.65),
+    0 2px 8px -2px rgba(2,8,14,.4);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.2),
+    0 2px 8px rgba(2,8,14,.4);
+  --pron-link:#7dd3fc;
+  --pron-change:#fca5a5;
+  --pron-elide:#c4b5fd;
+  --pron-sg:#93a8b6;
+}
+
+/* 五类控件共用一套外观；语义只留在图标和文字上。 */
+html[data-theme] button.ctl {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; min-width:40px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--foreground);
+  font-family:var(--font); font-size:13px; font-weight:600; line-height:1;
+  box-shadow:none; white-space:nowrap; cursor:pointer;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover); color:var(--foreground);
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] button.ctl:focus-visible {
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+/* 分段组的内层按钮嵌在同一层里，只有尺寸小一档。 */
+html[data-theme] .seg { padding:2px; }
+html[data-theme] .seg button.ctl {
+  height:30px; padding:0 12px; border-color:transparent;
+  border-radius:8px; background:transparent; font-weight:600;
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover);
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] .voice-ico {
+  display:inline-flex; align-items:center; padding-left:8px; opacity:.6;
+}
+html[data-theme] button.zh-toggle.ctl { min-width:106px; }
+html[data-theme] button.zh-toggle.ctl .zh-icon { color:inherit; }
+html[data-theme] button.zh-toggle.ctl .zh-state { color:inherit; }
+html[data-theme] button.ctl.is-off { color:var(--muted); }
+html[data-theme] button.ctl.is-off .zh-icon { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -535,15 +612,15 @@ body.has-player .npesl-theme {
 <p class="unit-label">UNIT 4: HEALTH AND WELLNESS</p>
 <h1><button type="button" class="s title-s" data-start-f="0.000" data-end-f="2.544" data-start-m="0.000" data-end-m="2.064" data-text="Home remedies and treatments" aria-label="朗读标题 Home remedies and treatments">Home remedies and treatments<svg class="spk" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button></h1>
 <p class="zh-title" lang="zh-CN">家庭疗法</p>
-<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true" style="display:inline-flex;align-items:center;padding-left:10px;opacity:.55"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" data-voice="f" aria-pressed="true">女声</button><button type="button" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn" data-speed-set="1" aria-pressed="true" aria-label="恢复常速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>恢复</span></button><button type="button" class="speed-btn" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="play-all" data-play-all aria-pressed="false"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span data-play-label>朗读全文</span></button><button type="button" class="marks-toggle" data-marks-toggle aria-pressed="true">标记</button></div></div>
+<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" class="ctl" data-voice="f" aria-pressed="true">女声</button><button type="button" class="ctl" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn ctl" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1" aria-pressed="true" aria-label="原速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>原速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="marks-toggle ctl" data-marks-toggle aria-pressed="true">标记</button></div></div>
 <div class="marks-key" aria-label="发音标记说明"><span><b class="lnk">‿</b> 连读 <span class="glide-note">j/w</span></span><span><b class="el">(t)</b> 省略</span><span><b class="chg">变音</b> <sup class="say">didja</sup></span></div>
 <div class="audio-status" data-audio-status role="status" aria-live="polite"></div>
-<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">恢复 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
-<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
-<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="2.544" data-end-f="3.480" data-start-m="2.064" data-end-m="3.312" data-text="home" aria-label="朗读 home">home</button><span class="vocab-zh" lang="zh-CN">家里</span></li><li><button type="button" class="s vocab-s" data-start-f="3.480" data-end-f="4.584" data-start-m="3.312" data-end-m="4.176" data-text="tea" aria-label="朗读 tea">tea</button><span class="vocab-zh" lang="zh-CN">茶</span></li><li><button type="button" class="s vocab-s" data-start-f="4.584" data-end-f="5.520" data-start-m="4.176" data-end-m="5.280" data-text="honey" aria-label="朗读 honey">honey</button><span class="vocab-zh" lang="zh-CN">蜂蜜</span></li><li><button type="button" class="s vocab-s" data-start-f="5.520" data-end-f="6.384" data-start-m="5.280" data-end-m="6.288" data-text="sleep" aria-label="朗读 sleep">sleep</button><span class="vocab-zh" lang="zh-CN">睡觉</span></li><li><button type="button" class="s vocab-s" data-start-f="6.384" data-end-f="7.560" data-start-m="6.288" data-end-m="7.464" data-text="water" aria-label="朗读 water"><span class="chg">water<sup class="say" aria-hidden="true">wa-der</sup></span></button><span class="vocab-zh" lang="zh-CN">水</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="7.560" data-end-f="8.568" data-start-m="7.464" data-end-m="8.328" data-text="rest" aria-label="朗读 rest">rest</button><span class="vocab-zh" lang="zh-CN">休息</span></li><li><button type="button" class="s vocab-s" data-start-f="8.568" data-end-f="9.984" data-start-m="8.328" data-end-m="9.576" data-text="family" aria-label="朗读 family">family</button><span class="vocab-zh" lang="zh-CN">家人</span></li><li><button type="button" class="s vocab-s" data-start-f="9.984" data-end-f="11.472" data-start-m="9.576" data-end-m="10.920" data-text="grandmother" aria-label="朗读 grandmother">grandmother</button><span class="vocab-zh" lang="zh-CN">奶奶</span></li><li><button type="button" class="s vocab-s" data-start-f="11.472" data-end-f="12.960" data-start-m="10.920" data-end-m="11.928" data-text="better" aria-label="朗读 better"><span class="chg">better<sup class="say" aria-hidden="true">be-der</sup></span></button><span class="vocab-zh" lang="zh-CN">好一些</span></li><li><button type="button" class="s vocab-s" data-start-f="12.960" data-end-f="14.448" data-start-m="11.928" data-end-m="13.032" data-text="old" aria-label="朗读 old">old</button><span class="vocab-zh" lang="zh-CN">老式</span></li></ol></div></div></section>
-<div class="sec-head"><h2>The Conversation</h2><button type="button" class="zh-toggle" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.448" data-end-f="16.032" data-start-m="13.032" data-end-m="14.040" data-wi="11" data-text="My name is Kim." aria-label="My name is Kim."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">Kim</span>.</button><span class="zh" lang="zh-CN">我叫金。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，焦点落在名字 Kim 上。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="16.032" data-end-f="19.368" data-start-m="14.040" data-end-m="17.136" data-wi="12" data-text="When I have a cold, I do not go to the doctor first." aria-label="When I have a cold, I do not go to the doctor first."><span class="w" data-i="0">When</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">have</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">cold</span>, <span class="w" data-i="5">I</span> <span class="w" data-i="6">do</span> <span class="w" data-i="7">no<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="8">go</span> <span class="w" data-i="9">to</span> <span class="w" data-i="10">the</span> <span class="w" data-i="11">doctor</span> <span class="w" data-i="12">first</span>.</button><span class="zh" lang="zh-CN">感冒时，我不会先去看医生。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>重点是感冒时先不去看医生，first 是顺序焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="19.368" data-end-f="21.432" data-start-m="17.136" data-end-m="19.032" data-wi="13" data-text="I use home remedies." aria-label="I use home remedies."><span class="w" data-i="0">I</span> <span class="w" data-i="1">use</span> <span class="w" data-i="2">home</span> <span class="w" data-i="3">remedies</span>.</button><span class="zh" lang="zh-CN">我会用家庭疗法。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>本段主题是家庭疗法，remedies 是焦点，home 修饰来源。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="21.432" data-end-f="24.048" data-start-m="19.032" data-end-m="21.096" data-wi="14" data-text="My family uses them, too." aria-label="My family uses them, too."><span class="w" data-i="0">My</span> <span class="w" data-i="1">family</span> <span class="w" data-i="2">uses</span> <span class="w" data-i="3">them</span>, <span class="w" data-i="4">too</span>.</button><span class="zh" lang="zh-CN">我的家人也用这些方法。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>too 引出家人也一样，焦点在 family。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="24.048" data-end-f="27.072" data-start-m="21.096" data-end-m="23.712" data-wi="15" data-text="They are old ideas, but they work." aria-label="They are old ideas, but they work."><span class="w" data-i="0">They</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">are</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">old</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">ideas</span>, <span class="w" data-i="4">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="5">they</span> <span class="w" data-i="6">work</span>.</button><span class="zh" lang="zh-CN">它们是很老的办法，但很管用。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>转折对比：想法虽 old，但确实 work，两个分句各一核心。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="27.072" data-end-f="30.336" data-start-m="23.712" data-end-m="26.640" data-wi="16" data-text="My grandmother makes hot tea with honey and lemon." aria-label="My grandmother makes hot tea with honey and lemon."><span class="w" data-i="0">My</span> <span class="w" data-i="1">grandmother</span> <span class="w" data-i="2">makes</span> <span class="w" data-i="3">ho<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">tea</span> <span class="w" data-i="5">with</span> <span class="w" data-i="6">honey</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">lemon</span>.</button><span class="zh" lang="zh-CN">我奶奶会用蜂蜜和柠檬泡热茶。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>介绍祖母的偏方，新信息是茶里的 honey 和 lemon，honey 升、lemon 降，grandmother 是已知来源。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="30.336" data-end-f="32.160" data-start-m="26.640" data-end-m="28.368" data-wi="17" data-text="It is sweet and good." aria-label="It is sweet and good."><span class="w" data-i="0">It</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span> <span class="w" data-i="2">sweet</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">good</span>.</button><span class="zh" lang="zh-CN">茶又甜又好喝。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价落点是 good，sweet 是味道描述。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="32.160" data-end-f="35.328" data-start-m="28.368" data-end-m="31.152" data-wi="18" data-text="I drink it and sleep for nine hours." aria-label="I drink it and sleep for nine hours."><span class="w" data-i="0">I</span> <span class="w" data-i="1">drink</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">it</span> <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">sleep</span> <span class="w" data-i="5">for</span> <span class="w" data-i="6">nine</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">hours</span>.</button><span class="zh" lang="zh-CN">我喝完茶，睡上九个小时。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>喝完睡九小时，hours 承载时长焦点，nine 补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="35.328" data-end-f="37.872" data-start-m="31.152" data-end-m="33.216" data-wi="19" data-text="In the morning, I feel much better." aria-label="In the morning, I feel much better."><span class="w" data-i="0">In</span> <span class="w" data-i="1">the</span> <span class="w" data-i="2">morning</span>, <span class="w" data-i="3">I</span> <span class="w" data-i="4">feel</span> <span class="w" data-i="5">much</span> <span class="chg"><span class="w" data-i="6">better</span><sup class="say" aria-hidden="true">be-der</sup></span>.</button><span class="zh" lang="zh-CN">早上起来，我感觉好多了。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>第二天早上明显好转，better 是焦点，much 加强程度。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="37.872" data-end-f="41.040" data-start-m="33.216" data-end-m="36.384" data-wi="20" data-text="I also drink a lot of water and rest in bed." aria-label="I also drink a lot of water and rest in bed."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">also</span> <span class="w" data-i="2">drink</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="3">a</span> <span class="w" data-i="4">lot</span> <span class="w" data-i="5">of</span><sup class="say" aria-hidden="true">a lotta</sup></span> <span class="chg"><span class="w" data-i="6">water</span><sup class="say" aria-hidden="true">wa-der</sup></span> <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">rest</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">in</span> <span class="w" data-i="10">bed</span>.</button><span class="zh" lang="zh-CN">我还会多喝水，卧床休息。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>also 引出补充做法，water 升、bed 降调收束。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="41.040" data-end-f="43.968" data-start-m="36.384" data-end-m="39.168" data-wi="21" data-text="After two days, I can go to work again." aria-label="After two days, I can go to work again."><span class="w" data-i="0">After</span> <span class="w" data-i="1">two</span> <span class="w" data-i="2">days</span>, <span class="w" data-i="3">I</span> <span class="w" data-i="4">can</span> <span class="w" data-i="5">go</span> <span class="w" data-i="6">to</span> <span class="w" data-i="7">work</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">again</span>.</button><span class="zh" lang="zh-CN">两天后，我就能重新去上班了。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>结果两天后能回去上班，work 是焦点，again 表示恢复。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="43.968" data-end-f="46.992" data-start-m="39.168" data-end-m="42.096" data-wi="22" data-text="My grandmother learned these things from her mother." aria-label="My grandmother learned these things from her mother."><span class="w" data-i="0">My</span> <span class="w" data-i="1">grandmother</span> <span class="w" data-i="2">learned</span> <span class="w" data-i="3">these</span> <span class="w" data-i="4">things</span> <span class="w" data-i="5">from</span> <span class="w" data-i="6">her</span> <span class="w" data-i="7">mother</span>.</button><span class="zh" lang="zh-CN">我奶奶是从她妈妈那里学到这些的。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>重点是这些做法来自她母亲，mother 是信息来源焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="46.992" data-end-f="50.880" data-start-m="42.096" data-end-m="45.672" data-wi="23" data-text="She is 82 years old, and she is never sick!" aria-label="She is 82 years old, and she is never sick!"><span class="w" data-i="0">She</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">is</span> 82 <span class="w" data-i="2">years</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">old</span>, <span class="w" data-i="4">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="5">she</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="6">is</span> <span class="w" data-i="7">never</span> <span class="w" data-i="8">sick</span>!</button><span class="zh" lang="zh-CN">她八十二岁了，从来不生病！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与年龄对比，never sick 才是焦点，never 加强否定。</span></div></div></div></section>
-<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="50.880" data-end-f="52.608" data-start-m="45.672" data-end-m="47.496" data-text="Who makes tea for Kim?" aria-label="Who makes tea for Kim?">Who makes tea for Kim?</button><span class="q-zh" lang="zh-CN">谁给Kim泡茶？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问谁给 Kim 泡茶，who 是提问焦点，tea 是对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="52.608" data-end-f="54.192" data-start-m="47.496" data-end-m="48.840" data-text="What is in the tea?" aria-label="What is in the tea?">What<span class="lnk" aria-hidden="true">‿</span> is<span class="lnk" aria-hidden="true">‿</span> in the tea?</button><span class="q-zh" lang="zh-CN">茶里有什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问茶里有什么，what 是提问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="54.192" data-end-f="57.456" data-start-m="48.840" data-end-m="51.936" data-text="What does Kim do after she drinks the tea?" aria-label="What does Kim do after she drinks the tea?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does Kim do after she drinks the tea?</button><span class="q-zh" lang="zh-CN">Kim喝完茶后做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问喝完茶后做什么，do 是提问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.456" data-end-f="59.832" data-start-m="51.936" data-end-m="54.480" data-text="How long does it take to feel better?" aria-label="How long does it take to feel better?">How long does<span class="lnk" aria-hidden="true">‿</span> i<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> take to feel <span class="chg">better<sup class="say" aria-hidden="true">be-der</sup></span>?</button><span class="q-zh" lang="zh-CN">要多久才会感觉好一些？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问多久好转，how long 是提问焦点，better 是目标。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.832" data-end-f="62.616" data-start-m="54.480" data-end-m="57.096" data-text="Where did the grandmother learn these ideas?" aria-label="Where did the grandmother learn these ideas?">Where di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> the grandmother learn these<span class="lnk" aria-hidden="true">‿</span> ideas?</button><span class="q-zh" lang="zh-CN">奶奶是从哪里学到这些想法的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问从哪儿学来，where 是提问焦点，learn 是动作。</span></div></li></ol></section>
-<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="62.616" data-end-f="65.064" data-start-m="57.096" data-end-m="59.232" data-text="What do you do when you are sick?" aria-label="What do you do when you are sick?">What <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> do when you<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> are sick?</button><span class="q-zh" lang="zh-CN">你生病的时候会怎么做？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问生病时怎么做，do 是提问焦点，sick 是条件。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="65.064" data-end-f="67.512" data-start-m="59.232" data-end-m="61.608" data-text="Does your family use home remedies?" aria-label="Does your family use home remedies?">Does your family use home remedies?</button><span class="q-zh" lang="zh-CN">你们家人会用土方子治病吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对家人是否用家庭疗法，remedies 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="67.512" data-end-f="69.576" data-start-m="61.608" data-end-m="63.672" data-text="Do you drink tea with honey?" aria-label="Do you drink tea with honey?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> drink tea with honey?</button><span class="q-zh" lang="zh-CN">你会喝加蜂蜜的茶吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对是否喝加蜂蜜的茶，honey 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="69.576" data-end-f="71.544" data-start-m="63.672" data-end-m="65.496" data-text="Do old remedies work?" aria-label="Do old remedies work?">Do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> ol<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> remedies work?</button><span class="q-zh" lang="zh-CN">老偏方管用吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对老偏方是否管用，work 是结果焦点，old 是修饰焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.544" data-end-f="74.568" data-start-m="65.496" data-end-m="68.352" data-text="What does your mother or grandmother make for you?" aria-label="What does your mother or grandmother make for you?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does your mother<span class="lnk" aria-hidden="true">‿</span> or grandmother make for you?</button><span class="q-zh" lang="zh-CN">你妈妈或者奶奶会给你做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问母亲或祖母为你做什么，make 是提问焦点，两个选择 mother 升、grandmother 降。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="74.568" data-end-f="76.776" data-start-m="68.352" data-end-m="70.656" data-text="Do you go to bed early when you are sick?" aria-label="Do you go to bed early when you are sick?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> go to bed<span class="lnk" aria-hidden="true">‿</span> early when you<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> are sick?</button><span class="q-zh" lang="zh-CN">你生病的时候会早早上床睡觉吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对生病时是否早睡，early 是焦点，sick 是条件。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="76.776" data-end-f="78.600" data-start-m="70.656" data-end-m="72.792" data-text="Do you drink a lot of water?" aria-label="Do you drink a lot of water?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> drink<span class="lnk" aria-hidden="true">‿</span> <span class="chg">a lot of<sup class="say" aria-hidden="true">a lotta</sup></span> <span class="chg">water<sup class="say" aria-hidden="true">wa-der</sup></span>?</button><span class="q-zh" lang="zh-CN">你会多喝水吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对是否喝很多水，lot 是程度焦点，water 是对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.600" data-end-f="80.664" data-start-m="72.792" data-end-m="74.760" data-text="Do you know a good home remedy?" aria-label="Do you know a good home remedy?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> know<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> a goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> home remedy?</button><span class="q-zh" lang="zh-CN">你知道什么好用的土方子吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对是否知道好用的偏方，remedy 是对象焦点，good 是评价。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.664" data-end-f="82.632" data-start-m="74.760" data-end-m="77.064" data-text="Is chicken soup good for a cold?" aria-label="Is chicken soup good for a cold?">Is chicken soup goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> for<span class="lnk" aria-hidden="true">‿</span> a cold?</button><span class="q-zh" lang="zh-CN">感冒的时候喝鸡汤管用吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对鸡汤对感冒是否有效，good 是评价焦点，soup 是对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="82.632" data-end-f="85.008" data-start-m="77.064" data-end-m="79.272" data-text="Who takes care of you when you are sick?" aria-label="Who takes care of you when you are sick?">Who takes care<span class="lnk" aria-hidden="true">‿</span> of you when you<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> are sick?</button><span class="q-zh" lang="zh-CN">你生病的时候谁来照顾你？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问生病时谁照顾你，who 是提问焦点，care 是动作核心。</span></div></li></ol></section>
+<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">原速 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
+<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle ctl" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
+<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle ctl" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="2.544" data-end-f="3.480" data-start-m="2.064" data-end-m="3.312" data-text="home" aria-label="朗读 home">home</button><span class="vocab-zh" lang="zh-CN">家里</span></li><li><button type="button" class="s vocab-s" data-start-f="3.480" data-end-f="4.584" data-start-m="3.312" data-end-m="4.176" data-text="tea" aria-label="朗读 tea">tea</button><span class="vocab-zh" lang="zh-CN">茶</span></li><li><button type="button" class="s vocab-s" data-start-f="4.584" data-end-f="5.520" data-start-m="4.176" data-end-m="5.280" data-text="honey" aria-label="朗读 honey">honey</button><span class="vocab-zh" lang="zh-CN">蜂蜜</span></li><li><button type="button" class="s vocab-s" data-start-f="5.520" data-end-f="6.384" data-start-m="5.280" data-end-m="6.288" data-text="sleep" aria-label="朗读 sleep">sleep</button><span class="vocab-zh" lang="zh-CN">睡觉</span></li><li><button type="button" class="s vocab-s" data-start-f="6.384" data-end-f="7.560" data-start-m="6.288" data-end-m="7.464" data-text="water" aria-label="朗读 water"><span class="chg">water<sup class="say" aria-hidden="true">wa-der</sup></span></button><span class="vocab-zh" lang="zh-CN">水</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="7.560" data-end-f="8.568" data-start-m="7.464" data-end-m="8.328" data-text="rest" aria-label="朗读 rest">rest</button><span class="vocab-zh" lang="zh-CN">休息</span></li><li><button type="button" class="s vocab-s" data-start-f="8.568" data-end-f="9.984" data-start-m="8.328" data-end-m="9.576" data-text="family" aria-label="朗读 family">family</button><span class="vocab-zh" lang="zh-CN">家人</span></li><li><button type="button" class="s vocab-s" data-start-f="9.984" data-end-f="11.472" data-start-m="9.576" data-end-m="10.920" data-text="grandmother" aria-label="朗读 grandmother">grandmother</button><span class="vocab-zh" lang="zh-CN">奶奶</span></li><li><button type="button" class="s vocab-s" data-start-f="11.472" data-end-f="12.960" data-start-m="10.920" data-end-m="11.928" data-text="better" aria-label="朗读 better"><span class="chg">better<sup class="say" aria-hidden="true">be-der</sup></span></button><span class="vocab-zh" lang="zh-CN">好一些</span></li><li><button type="button" class="s vocab-s" data-start-f="12.960" data-end-f="14.448" data-start-m="11.928" data-end-m="13.032" data-text="old" aria-label="朗读 old">old</button><span class="vocab-zh" lang="zh-CN">老式</span></li></ol></div></div></section>
+<div class="sec-head"><h2>The Conversation</h2><div class="sec-actions"><button type="button" class="loop-all ctl" data-loop-all aria-pressed="false" aria-label="循环朗读正文"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg><span data-loop-label>循环朗读</span></button><button type="button" class="zh-toggle ctl" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.448" data-end-f="16.032" data-start-m="13.032" data-end-m="14.040" data-wi="11" data-text="My name is Kim." aria-label="My name is Kim."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">Kim</span>.</button><span class="zh" lang="zh-CN">我叫金。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，焦点落在名字 Kim 上。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="16.032" data-end-f="19.368" data-start-m="14.040" data-end-m="17.136" data-wi="12" data-text="When I have a cold, I do not go to the doctor first." aria-label="When I have a cold, I do not go to the doctor first."><span class="w" data-i="0">When</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">have</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">cold</span>, <span class="w" data-i="5">I</span> <span class="w" data-i="6">do</span> <span class="w" data-i="7">no<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="8">go</span> <span class="w" data-i="9">to</span> <span class="w" data-i="10">the</span> <span class="w" data-i="11">doctor</span> <span class="w" data-i="12">first</span>.</button><span class="zh" lang="zh-CN">感冒时，我不会先去看医生。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>重点是感冒时先不去看医生，first 是顺序焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="19.368" data-end-f="21.432" data-start-m="17.136" data-end-m="19.032" data-wi="13" data-text="I use home remedies." aria-label="I use home remedies."><span class="w" data-i="0">I</span> <span class="w" data-i="1">use</span> <span class="w" data-i="2">home</span> <span class="w" data-i="3">remedies</span>.</button><span class="zh" lang="zh-CN">我会用家庭疗法。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>本段主题是家庭疗法，remedies 是焦点，home 修饰来源。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="21.432" data-end-f="24.048" data-start-m="19.032" data-end-m="21.096" data-wi="14" data-text="My family uses them, too." aria-label="My family uses them, too."><span class="w" data-i="0">My</span> <span class="w" data-i="1">family</span> <span class="w" data-i="2">uses</span> <span class="w" data-i="3">them</span>, <span class="w" data-i="4">too</span>.</button><span class="zh" lang="zh-CN">我的家人也用这些方法。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>too 引出家人也一样，焦点在 family。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="24.048" data-end-f="27.072" data-start-m="21.096" data-end-m="23.712" data-wi="15" data-text="They are old ideas, but they work." aria-label="They are old ideas, but they work."><span class="w" data-i="0">They</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">are</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">old</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">ideas</span>, <span class="w" data-i="4">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="5">they</span> <span class="w" data-i="6">work</span>.</button><span class="zh" lang="zh-CN">它们是很老的办法，但很管用。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>转折对比：想法虽 old，但确实 work，两个分句各一核心。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="27.072" data-end-f="30.336" data-start-m="23.712" data-end-m="26.640" data-wi="16" data-text="My grandmother makes hot tea with honey and lemon." aria-label="My grandmother makes hot tea with honey and lemon."><span class="w" data-i="0">My</span> <span class="w" data-i="1">grandmother</span> <span class="w" data-i="2">makes</span> <span class="w" data-i="3">ho<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">tea</span> <span class="w" data-i="5">with</span> <span class="w" data-i="6">honey</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">lemon</span>.</button><span class="zh" lang="zh-CN">我奶奶会用蜂蜜和柠檬泡热茶。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>介绍祖母的偏方，新信息是茶里的 honey 和 lemon，honey 升、lemon 降，grandmother 是已知来源。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="30.336" data-end-f="32.160" data-start-m="26.640" data-end-m="28.368" data-wi="17" data-text="It is sweet and good." aria-label="It is sweet and good."><span class="w" data-i="0">It</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">is</span> <span class="w" data-i="2">sweet</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">good</span>.</button><span class="zh" lang="zh-CN">茶又甜又好喝。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价落点是 good，sweet 是味道描述。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="32.160" data-end-f="35.328" data-start-m="28.368" data-end-m="31.152" data-wi="18" data-text="I drink it and sleep for nine hours." aria-label="I drink it and sleep for nine hours."><span class="w" data-i="0">I</span> <span class="w" data-i="1">drink</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">it</span> <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">sleep</span> <span class="w" data-i="5">for</span> <span class="w" data-i="6">nine</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="7">hours</span>.</button><span class="zh" lang="zh-CN">我喝完茶，睡上九个小时。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>喝完睡九小时，hours 承载时长焦点，nine 补充。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="35.328" data-end-f="37.872" data-start-m="31.152" data-end-m="33.216" data-wi="19" data-text="In the morning, I feel much better." aria-label="In the morning, I feel much better."><span class="w" data-i="0">In</span> <span class="w" data-i="1">the</span> <span class="w" data-i="2">morning</span>, <span class="w" data-i="3">I</span> <span class="w" data-i="4">feel</span> <span class="w" data-i="5">much</span> <span class="chg"><span class="w" data-i="6">better</span><sup class="say" aria-hidden="true">be-der</sup></span>.</button><span class="zh" lang="zh-CN">早上起来，我感觉好多了。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>第二天早上明显好转，better 是焦点，much 加强程度。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="37.872" data-end-f="41.040" data-start-m="33.216" data-end-m="36.384" data-wi="20" data-text="I also drink a lot of water and rest in bed." aria-label="I also drink a lot of water and rest in bed."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">also</span> <span class="w" data-i="2">drink</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="3">a</span> <span class="w" data-i="4">lot</span> <span class="w" data-i="5">of</span><sup class="say" aria-hidden="true">a lotta</sup></span> <span class="chg"><span class="w" data-i="6">water</span><sup class="say" aria-hidden="true">wa-der</sup></span> <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">rest</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">in</span> <span class="w" data-i="10">bed</span>.</button><span class="zh" lang="zh-CN">我还会多喝水，卧床休息。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>also 引出补充做法，water 升、bed 降调收束。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="41.040" data-end-f="43.968" data-start-m="36.384" data-end-m="39.168" data-wi="21" data-text="After two days, I can go to work again." aria-label="After two days, I can go to work again."><span class="w" data-i="0">After</span> <span class="w" data-i="1">two</span> <span class="w" data-i="2">days</span>, <span class="w" data-i="3">I</span> <span class="w" data-i="4">can</span> <span class="w" data-i="5">go</span> <span class="w" data-i="6">to</span> <span class="w" data-i="7">work</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">again</span>.</button><span class="zh" lang="zh-CN">两天后，我就能重新去上班了。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>结果两天后能回去上班，work 是焦点，again 表示恢复。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="43.968" data-end-f="46.992" data-start-m="39.168" data-end-m="42.096" data-wi="22" data-text="My grandmother learned these things from her mother." aria-label="My grandmother learned these things from her mother."><span class="w" data-i="0">My</span> <span class="w" data-i="1">grandmother</span> <span class="w" data-i="2">learned</span> <span class="w" data-i="3">these</span> <span class="w" data-i="4">things</span> <span class="w" data-i="5">from</span> <span class="w" data-i="6">her</span> <span class="w" data-i="7">mother</span>.</button><span class="zh" lang="zh-CN">我奶奶是从她妈妈那里学到这些的。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>重点是这些做法来自她母亲，mother 是信息来源焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="46.992" data-end-f="50.880" data-start-m="42.096" data-end-m="45.672" data-wi="23" data-text="She is 82 years old, and she is never sick!" aria-label="She is 82 years old, and she is never sick!"><span class="w" data-i="0">She</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">is</span> 82 <span class="w" data-i="2">years</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">old</span>, <span class="w" data-i="4">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="5">she</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="6">is</span> <span class="w" data-i="7">never</span> <span class="w" data-i="8">sick</span>!</button><span class="zh" lang="zh-CN">她八十二岁了，从来不生病！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>与年龄对比，never sick 才是焦点，never 加强否定。</span></div></div></div></section>
+<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle ctl" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="50.880" data-end-f="52.608" data-start-m="45.672" data-end-m="47.496" data-text="Who makes tea for Kim?" aria-label="Who makes tea for Kim?">Who makes tea for Kim?</button><span class="q-zh" lang="zh-CN">谁给Kim泡茶？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问谁给 Kim 泡茶，who 是提问焦点，tea 是对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="52.608" data-end-f="54.192" data-start-m="47.496" data-end-m="48.840" data-text="What is in the tea?" aria-label="What is in the tea?">What<span class="lnk" aria-hidden="true">‿</span> is<span class="lnk" aria-hidden="true">‿</span> in the tea?</button><span class="q-zh" lang="zh-CN">茶里有什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问茶里有什么，what 是提问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="54.192" data-end-f="57.456" data-start-m="48.840" data-end-m="51.936" data-text="What does Kim do after she drinks the tea?" aria-label="What does Kim do after she drinks the tea?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does Kim do after she drinks the tea?</button><span class="q-zh" lang="zh-CN">Kim喝完茶后做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问喝完茶后做什么，do 是提问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.456" data-end-f="59.832" data-start-m="51.936" data-end-m="54.480" data-text="How long does it take to feel better?" aria-label="How long does it take to feel better?">How long does<span class="lnk" aria-hidden="true">‿</span> i<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> take to feel <span class="chg">better<sup class="say" aria-hidden="true">be-der</sup></span>?</button><span class="q-zh" lang="zh-CN">要多久才会感觉好一些？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问多久好转，how long 是提问焦点，better 是目标。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.832" data-end-f="62.616" data-start-m="54.480" data-end-m="57.096" data-text="Where did the grandmother learn these ideas?" aria-label="Where did the grandmother learn these ideas?">Where di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> the grandmother learn these<span class="lnk" aria-hidden="true">‿</span> ideas?</button><span class="q-zh" lang="zh-CN">奶奶是从哪里学到这些想法的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问从哪儿学来，where 是提问焦点，learn 是动作。</span></div></li></ol></section>
+<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle ctl" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="62.616" data-end-f="65.064" data-start-m="57.096" data-end-m="59.232" data-text="What do you do when you are sick?" aria-label="What do you do when you are sick?">What <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> do when you<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> are sick?</button><span class="q-zh" lang="zh-CN">你生病的时候会怎么做？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问生病时怎么做，do 是提问焦点，sick 是条件。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="65.064" data-end-f="67.512" data-start-m="59.232" data-end-m="61.608" data-text="Does your family use home remedies?" aria-label="Does your family use home remedies?">Does your family use home remedies?</button><span class="q-zh" lang="zh-CN">你们家人会用土方子治病吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对家人是否用家庭疗法，remedies 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="67.512" data-end-f="69.576" data-start-m="61.608" data-end-m="63.672" data-text="Do you drink tea with honey?" aria-label="Do you drink tea with honey?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> drink tea with honey?</button><span class="q-zh" lang="zh-CN">你会喝加蜂蜜的茶吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对是否喝加蜂蜜的茶，honey 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="69.576" data-end-f="71.544" data-start-m="63.672" data-end-m="65.496" data-text="Do old remedies work?" aria-label="Do old remedies work?">Do<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> ol<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> remedies work?</button><span class="q-zh" lang="zh-CN">老偏方管用吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对老偏方是否管用，work 是结果焦点，old 是修饰焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.544" data-end-f="74.568" data-start-m="65.496" data-end-m="68.352" data-text="What does your mother or grandmother make for you?" aria-label="What does your mother or grandmother make for you?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does your mother<span class="lnk" aria-hidden="true">‿</span> or grandmother make for you?</button><span class="q-zh" lang="zh-CN">你妈妈或者奶奶会给你做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问母亲或祖母为你做什么，make 是提问焦点，两个选择 mother 升、grandmother 降。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="74.568" data-end-f="76.776" data-start-m="68.352" data-end-m="70.656" data-text="Do you go to bed early when you are sick?" aria-label="Do you go to bed early when you are sick?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> go to bed<span class="lnk" aria-hidden="true">‿</span> early when you<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> are sick?</button><span class="q-zh" lang="zh-CN">你生病的时候会早早上床睡觉吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对生病时是否早睡，early 是焦点，sick 是条件。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="76.776" data-end-f="78.600" data-start-m="70.656" data-end-m="72.792" data-text="Do you drink a lot of water?" aria-label="Do you drink a lot of water?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> drink<span class="lnk" aria-hidden="true">‿</span> <span class="chg">a lot of<sup class="say" aria-hidden="true">a lotta</sup></span> <span class="chg">water<sup class="say" aria-hidden="true">wa-der</sup></span>?</button><span class="q-zh" lang="zh-CN">你会多喝水吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对是否喝很多水，lot 是程度焦点，water 是对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.600" data-end-f="80.664" data-start-m="72.792" data-end-m="74.760" data-text="Do you know a good home remedy?" aria-label="Do you know a good home remedy?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> know<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> a goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> home remedy?</button><span class="q-zh" lang="zh-CN">你知道什么好用的土方子吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对是否知道好用的偏方，remedy 是对象焦点，good 是评价。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.664" data-end-f="82.632" data-start-m="74.760" data-end-m="77.064" data-text="Is chicken soup good for a cold?" aria-label="Is chicken soup good for a cold?">Is chicken soup goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> for<span class="lnk" aria-hidden="true">‿</span> a cold?</button><span class="q-zh" lang="zh-CN">感冒的时候喝鸡汤管用吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>是非问，核对鸡汤对感冒是否有效，good 是评价焦点，soup 是对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="82.632" data-end-f="85.008" data-start-m="77.064" data-end-m="79.272" data-text="Who takes care of you when you are sick?" aria-label="Who takes care of you when you are sick?">Who takes care<span class="lnk" aria-hidden="true">‿</span> of you when you<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> are sick?</button><span class="q-zh" lang="zh-CN">你生病的时候谁来照顾你？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问生病时谁照顾你，who 是提问焦点，care 是动作核心。</span></div></li></ol></section>
 <nav class="pager" aria-label="篇目翻页"><a class="pager-btn prev" href="04-04-hospitals-and-illnesses" rel="prev"><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="pager-copy"><span class="pager-kicker">上一篇</span><span class="pager-title">Hospitals and illnesses</span></span></a><a class="pager-btn next" href="05-01-popular-jobs-and-careers" rel="next"><span class="pager-copy"><span class="pager-kicker">下一篇</span><span class="pager-title">Popular jobs and careers</span></span><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
 </main>
 <script id="spriteMap" type="application/json">{"f":"sprites/7e4e78a99d2d.mp3","m":"sprites/b1867075615f.mp3"}</script>
@@ -636,16 +713,9 @@ body.has-player .npesl-theme {
   var ktvWords = null;
   var ktvIndex = -1;
   var seeking = false;
-  var playAllBtn = document.querySelector('[data-play-all]');
-  var playAllLabel = document.querySelector('[data-play-label]');
-  var fullItems = (function () {
-    var items = [];
-    var title = document.querySelector('.title-s');
-    if (title) items.push(title);
-    var sents = document.querySelectorAll('.story .s');
-    for (var i = 0; i < sents.length; i++) items.push(sents[i]);
-    return items;
-  })();
+  var loopBtn = document.querySelector('[data-loop-all]');
+  var loopLabel = document.querySelector('[data-loop-label]');
+  var articleItems = [].slice.call(document.querySelectorAll('.story .s'));
   try {
     var saved = localStorage.getItem('npesl-voice');
     if (saved === 'f' || saved === 'm') voice = saved;
@@ -769,15 +839,15 @@ body.has-player .npesl-theme {
     updateDockSpeed();
   }
 
-  function setPlayAll(on) {
-    if (!playAllBtn) return;
-    playAllBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (playAllLabel) playAllLabel.textContent = on ? '停止' : '朗读全文';
+  function setLoopPlay(on) {
+    if (!loopBtn) return;
+    loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (loopLabel) loopLabel.textContent = on ? '停止循环' : '循环朗读';
   }
 
   function stopPlaylist() {
     playlist = null;
-    setPlayAll(false);
+    setLoopPlay(false);
     stopAudio();
   }
 
@@ -1145,7 +1215,11 @@ body.has-player .npesl-theme {
 
   function playItem(index) {
     if (!playlist) return;
-    if (index >= playlist.items.length) { stopPlaylist(); return; }
+    if (index >= playlist.items.length) {
+      if (playlist.loop && playlist.items.length) playItem(0);
+      else stopPlaylist();
+      return;
+    }
     playlist.index = index;
     var btn = playlist.items[index];
     unmark();
@@ -1173,12 +1247,12 @@ body.has-player .npesl-theme {
     });
   }
 
-  function playAll() {
-    if (playlist) { stopPlaylist(); return; }
-    if (!fullItems.length) return;
-    stopAudio();
-    playlist = { items: fullItems, index: -1 };
-    setPlayAll(true);
+  function playLoop() {
+    if (playlist && playlist.loop) { stopPlaylist(); return; }
+    stopPlaylist();
+    if (!articleItems.length) return;
+    playlist = { items: articleItems, index: -1, loop: true };
+    setLoopPlay(true);
     playItem(0);
   }
 
@@ -1413,9 +1487,9 @@ body.has-player .npesl-theme {
     });
   }
   setSpeed(speed, false);
-  if (playAllBtn) {
-    setPlayAll(false);
-    playAllBtn.addEventListener('click', playAll);
+  if (loopBtn) {
+    setLoopPlay(false);
+    loopBtn.addEventListener('click', playLoop);
   }
 
   if (dockToggle) {

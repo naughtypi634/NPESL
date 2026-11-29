@@ -149,6 +149,10 @@ html[data-theme="dark"] {
   color:var(--muted); text-transform:uppercase; line-height:1.3;
 }
 .sec-head > .zh-toggle { flex:none; }
+/* 正文标题行里有两个控件：循环朗读只作用于这篇文章，和中文开关放一起。 */
+.sec-actions {
+  display:flex; align-items:center; gap:10px; flex:none;
+}
 /* 篇末翻页：左下上一篇、右下下一篇。颜色、圆角、阴影全部走主题 token，
    glass 是玻璃圆角，不用单独写。 */
 .pager {
@@ -221,57 +225,19 @@ html[data-theme="dark"] {
   gap:14px; flex-wrap:wrap; margin-top:28px;
 }
 .seg {
-  display:inline-flex; padding:3px; border-radius:999px;
-  background:var(--surface);
+  display:inline-flex; gap:2px;
 }
-.seg button {
-  border:0; background:transparent; color:var(--muted); font:inherit;
-  font-size:13.5px; font-weight:600; padding:6px 15px; border-radius:999px;
-  cursor:pointer; transition:background-color .15s ease,color .15s ease;
-}
-.seg button[aria-pressed="true"] { background:var(--bg); color:var(--fg); }
-.seg button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
 .toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.speed-group { display:flex; align-items:center; gap:6px; }
-.speed-btn {
-  display:inline-flex; align-items:center; gap:5px;
-  height:32px; padding:0 10px;
-  border:1px solid var(--rule); border-radius:10px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:12.5px; font-weight:500; line-height:1;
-  white-space:nowrap; cursor:pointer;
-}
-.speed-btn:hover { background:var(--blue-tint); }
-.speed-btn[aria-pressed="true"] {
-  border-color:var(--primary); background:var(--primary); color:var(--primary-foreground);
-}
-.speed-btn:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.speed-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .speed-ico { width:12px; height:12px; flex:none; fill:currentColor; }
 .speed-ico .stroke {
   fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all {
-  display:inline-flex; align-items:center; gap:7px;
-  border:1px solid transparent; background:var(--blue); color:var(--on-blue);
-  font:inherit; font-size:13.5px; font-weight:650; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-  transition:background-color .15s ease,color .15s ease;
+.loop-all svg {
+  width:14px; height:14px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all:hover { background:var(--blue-hover); }
-.play-all:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.play-all svg { width:15px; height:15px; fill:currentColor; flex:none; }
-.play-all .stop-icon { display:none; }
-.play-all[aria-pressed="true"] { background:var(--surface-strong); color:var(--fg); }
-.play-all[aria-pressed="true"] .play-icon { display:none; }
-.play-all[aria-pressed="true"] .stop-icon { display:inline; }
-.marks-toggle {
-  border:1px solid var(--rule); background:transparent; color:var(--muted);
-  font:inherit; font-size:13px; font-weight:600; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-}
-.marks-toggle[aria-pressed="true"] { color:var(--fg); border-color:var(--fg); }
-.marks-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .marks-key {
   display:flex; flex-wrap:wrap; gap:7px 16px; margin:12px 0 0;
   color:var(--muted); font-size:12.5px; line-height:1.5;
@@ -347,15 +313,16 @@ html.marks-off .el { color:inherit; font-weight:inherit; }
   display:block; margin-top:2px; color:var(--muted);
   font-size:14.5px; line-height:1.6; letter-spacing:0;
 }
-.story .stress-note, .qs .stress-note {
-  font-size:13.5px; line-height:1.6; color:var(--muted);
-  background:var(--surface); border-left:3px solid var(--blue);
-  border-radius:0 8px 8px 0; padding:6px 10px; margin-top:7px;
+.story .zh.stress-note, .qs .q-zh.stress-note {
+  display:block; margin-top:8px; padding:5px 10px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--muted);
+  font-size:13px; line-height:1.6;
 }
 .stress-note b {
-  display:inline-block; margin-right:6px; padding:0 6px;
-  border-radius:999px; background:var(--blue-tint); color:var(--blue);
-  font-size:11px; font-weight:700; letter-spacing:.02em;
+  display:inline-block; margin-right:6px; padding:1px 7px;
+  border-radius:8px; background:var(--accent-surface); color:var(--primary);
+  font-size:11px; font-weight:700; line-height:1.5;
   vertical-align:1px;
 }
 /* Karaoke: the spoken part of the sentence lights up word by word. */
@@ -388,21 +355,8 @@ html.zh-hide-conv .qs-conv .q-zh { display:none; }
   font-family:var(--font);
 }
 .zh-float[hidden] { display:none; }
-.zh-toggle {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:106px; height:35px; padding:0 12px;
-  border:1px solid var(--rule); border-radius:999px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:13px; font-weight:650;
-  cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.10);
-  transition:background-color .15s ease, color .15s ease;
-}
-.zh-toggle:hover { background:var(--surface-strong); }
-.zh-toggle .zh-icon { color:var(--blue); font-size:12px; font-weight:700; }
-.zh-toggle .zh-state { color:var(--muted); font-weight:600; }
-.zh-toggle.is-off { color:var(--muted); }
-.zh-toggle.is-off .zh-icon { color:var(--muted); }
-.zh-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.zh-toggle .zh-icon { font-size:12px; font-weight:700; }
+.zh-toggle .zh-state { font-weight:600; }
 body.has-player .page { padding-bottom:140px; }
 /* 播放条贴底、在手机上几乎占满宽度，右下角的主题按钮会被它和关闭键压住。
    按钮不隐藏，只抬到播放条上方（播放条高 62px + 底边 14px + 8px 间隙）。 */
@@ -520,13 +474,136 @@ body.has-player .npesl-theme {
   .kp-speed { padding:8px 6px; }
   .kp-close { width:34px; height:34px; }
   /* .zh-float 的 top/right 不覆盖：和返回按钮同一套 12px / 页面边距。 */
-  .sec-head { gap:12px; }
+  /* 两个控件并排放不下时，整组换到标题下一行右对齐。 */
+  .sec-head { gap:12px; flex-wrap:wrap; }
+  .sec-actions { margin-left:auto; }
   body.has-player .page { padding-bottom:132px; }
   /* 手机上的播放条矮一点（56px），主题按钮跟着降 6px。 */
   body.has-player .npesl-theme {
     bottom:calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background:#ffffff;
+  --foreground:#0f172a;
+  --card:#ffffff;
+  --card-foreground:#0f172a;
+  --popover:#ffffff;
+  --popover-foreground:#0f172a;
+  --primary:#0369a1;
+  --primary-foreground:#ffffff;
+  --secondary:rgba(14,165,233,.07);
+  --secondary-foreground:#0f172a;
+  --muted-surface:rgba(14,165,233,.05);
+  --muted-foreground:#5c6b7a;
+  --accent-surface:rgba(14,165,233,.12);
+  --surface-hover:rgba(14,165,233,.14);
+  --surface-press:rgba(14,165,233,.2);
+  --accent-foreground:#0f172a;
+  --border:#d8e4ee;
+  --input:rgba(3,105,161,.26);
+  --ring:#0284c7;
+  --hairline:inset 0 1px 0 rgba(15,23,42,.04);
+  --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
+  --shadow-control:0 1px 3px rgba(15,23,42,.08);
+  --shadow-popover:var(--hairline),0 12px 36px -12px rgba(15,23,42,.22),
+    0 2px 8px -2px rgba(15,23,42,.1);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.24),
+    0 2px 6px rgba(14,165,233,.28);
+  --pron-link:#0369a1;
+  --pron-change:#b8420c;
+  --pron-elide:#7c3aed;
+  --pron-sg:#64748b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background:#0b1620;
+  --foreground:#e6f3fb;
+  --card:#111f2a;
+  --card-foreground:#e6f3fb;
+  --popover:#162836;
+  --popover-foreground:#e6f3fb;
+  --primary:#38bdf8;
+  --primary-foreground:#082032;
+  --secondary:rgba(56,189,248,.08);
+  --secondary-foreground:#e6f3fb;
+  --muted-surface:rgba(56,189,248,.07);
+  --muted-foreground:#a8bcc9;
+  --accent-surface:rgba(56,189,248,.14);
+  --surface-hover:rgba(56,189,248,.12);
+  --surface-press:rgba(56,189,248,.18);
+  --accent-foreground:#e6f3fb;
+  --border:rgba(120,180,215,.22);
+  --input:rgba(56,189,248,.28);
+  --ring:#7dd3fc;
+  --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
+  --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
+  --shadow-control:0 1px 3px rgba(2,8,14,.35);
+  --shadow-popover:var(--hairline),0 14px 42px -12px rgba(2,8,14,.65),
+    0 2px 8px -2px rgba(2,8,14,.4);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.2),
+    0 2px 8px rgba(2,8,14,.4);
+  --pron-link:#7dd3fc;
+  --pron-change:#fca5a5;
+  --pron-elide:#c4b5fd;
+  --pron-sg:#93a8b6;
+}
+
+/* 五类控件共用一套外观；语义只留在图标和文字上。 */
+html[data-theme] button.ctl {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; min-width:40px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--foreground);
+  font-family:var(--font); font-size:13px; font-weight:600; line-height:1;
+  box-shadow:none; white-space:nowrap; cursor:pointer;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover); color:var(--foreground);
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] button.ctl:focus-visible {
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+/* 分段组的内层按钮嵌在同一层里，只有尺寸小一档。 */
+html[data-theme] .seg { padding:2px; }
+html[data-theme] .seg button.ctl {
+  height:30px; padding:0 12px; border-color:transparent;
+  border-radius:8px; background:transparent; font-weight:600;
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover);
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] .voice-ico {
+  display:inline-flex; align-items:center; padding-left:8px; opacity:.6;
+}
+html[data-theme] button.zh-toggle.ctl { min-width:106px; }
+html[data-theme] button.zh-toggle.ctl .zh-icon { color:inherit; }
+html[data-theme] button.zh-toggle.ctl .zh-state { color:inherit; }
+html[data-theme] button.ctl.is-off { color:var(--muted); }
+html[data-theme] button.ctl.is-off .zh-icon { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -535,15 +612,15 @@ body.has-player .npesl-theme {
 <p class="unit-label">UNIT 1: FAMILY AND RELATIONSHIPS</p>
 <h1><button type="button" class="s title-s" data-start-f="0.000" data-end-f="1.008" data-start-m="0.000" data-end-m="1.248" data-text="Friendship" aria-label="朗读标题 Friendship">Friendship<svg class="spk" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button></h1>
 <p class="zh-title" lang="zh-CN">友谊</p>
-<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true" style="display:inline-flex;align-items:center;padding-left:10px;opacity:.55"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" data-voice="f" aria-pressed="true">女声</button><button type="button" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn" data-speed-set="1" aria-pressed="true" aria-label="恢复常速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>恢复</span></button><button type="button" class="speed-btn" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="play-all" data-play-all aria-pressed="false"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span data-play-label>朗读全文</span></button><button type="button" class="marks-toggle" data-marks-toggle aria-pressed="true">标记</button></div></div>
+<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" class="ctl" data-voice="f" aria-pressed="true">女声</button><button type="button" class="ctl" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn ctl" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1" aria-pressed="true" aria-label="原速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>原速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="marks-toggle ctl" data-marks-toggle aria-pressed="true">标记</button></div></div>
 <div class="marks-key" aria-label="发音标记说明"><span><b class="lnk">‿</b> 连读 <span class="glide-note">j/w</span></span><span><b class="el">(t)</b> 省略</span><span><b class="chg">变音</b> <sup class="say">didja</sup></span></div>
 <div class="audio-status" data-audio-status role="status" aria-live="polite"></div>
-<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">恢复 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
-<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
-<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="1.008" data-end-f="2.184" data-start-m="1.248" data-end-m="2.496" data-text="best friend" aria-label="朗读 best friend">bes<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> friend</button><span class="vocab-zh" lang="zh-CN">最好的朋友</span></li><li><button type="button" class="s vocab-s" data-start-f="2.184" data-end-f="3.288" data-start-m="2.496" data-end-m="3.600" data-text="meet" aria-label="朗读 meet">meet</button><span class="vocab-zh" lang="zh-CN">结识</span></li><li><button type="button" class="s vocab-s" data-start-f="3.288" data-end-f="5.016" data-start-m="3.600" data-end-m="5.256" data-text="science class" aria-label="朗读 science class">science class</button><span class="vocab-zh" lang="zh-CN">科学课</span></li><li><button type="button" class="s vocab-s" data-start-f="5.016" data-end-f="6.192" data-start-m="5.256" data-end-m="6.264" data-text="smile" aria-label="朗读 smile">smile</button><span class="vocab-zh" lang="zh-CN">微笑</span></li><li><button type="button" class="s vocab-s" data-start-f="6.192" data-end-f="7.776" data-start-m="6.264" data-end-m="7.512" data-text="funny" aria-label="朗读 funny">funny</button><span class="vocab-zh" lang="zh-CN">幽默</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="7.776" data-end-f="8.952" data-start-m="7.512" data-end-m="8.856" data-text="laugh" aria-label="朗读 laugh">laugh</button><span class="vocab-zh" lang="zh-CN">大笑</span></li><li><button type="button" class="s vocab-s" data-start-f="8.952" data-end-f="10.200" data-start-m="8.856" data-end-m="9.792" data-text="listen" aria-label="朗读 listen">listen</button><span class="vocab-zh" lang="zh-CN">倾听</span></li><li><button type="button" class="s vocab-s" data-start-f="10.200" data-end-f="11.544" data-start-m="9.792" data-end-m="10.800" data-text="problem" aria-label="朗读 problem">problem</button><span class="vocab-zh" lang="zh-CN">难题</span></li><li><button type="button" class="s vocab-s" data-start-f="11.544" data-end-f="13.032" data-start-m="10.800" data-end-m="12.288" data-text="be there for someone" aria-label="朗读 be there for someone">be there for someone</button><span class="vocab-zh" lang="zh-CN">随时陪伴</span></li><li><button type="button" class="s vocab-s" data-start-f="13.032" data-end-f="13.968" data-start-m="12.288" data-end-m="13.464" data-text="lucky" aria-label="朗读 lucky">lucky</button><span class="vocab-zh" lang="zh-CN">幸运</span></li></ol></div></div></section>
-<div class="sec-head"><h2>The Conversation</h2><button type="button" class="zh-toggle" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="13.968" data-end-f="15.552" data-start-m="13.464" data-end-m="15.048" data-wi="11" data-text="My name is Mia." aria-label="My name is Mia."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">Mia</span>.</button><span class="zh" lang="zh-CN">我叫米娅。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，Mia 是回答“名字”的信息焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="15.552" data-end-f="18.000" data-start-m="15.048" data-end-m="17.736" data-wi="12" data-text="I met my best friend in high school." aria-label="I met my best friend in high school."><span class="w" data-i="0">I</span> <span class="w" data-i="1">me<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="2">my</span> <span class="w" data-i="3">bes<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">friend</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">in</span> <span class="w" data-i="6">high</span> <span class="w" data-i="7">school</span>.</button><span class="zh" lang="zh-CN">我是在高中认识我最好的朋友的。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>交代相识地点；best friend 是已知话题，新信息是 high school，复合词重音落在 high。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="18.000" data-end-f="20.064" data-start-m="17.736" data-end-m="19.320" data-wi="13" data-text="Her name is Lily." aria-label="Her name is Lily."><span class="w" data-i="0">Her</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">Lily</span>.</button><span class="zh" lang="zh-CN">她叫莉莉。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>点出朋友名字，Lily 是新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="20.064" data-end-f="22.920" data-start-m="19.320" data-end-m="21.384" data-wi="14" data-text="We were in the same science class." aria-label="We were in the same science class."><span class="w" data-i="0">We</span> <span class="w" data-i="1">were</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">in</span> <span class="w" data-i="3">the</span> <span class="w" data-i="4">same</span> <span class="w" data-i="5">science</span> <span class="w" data-i="6">class</span>.</button><span class="zh" lang="zh-CN">我们当时在同一个科学班。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>same 强调同班，science 是课程。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="22.920" data-end-f="26.256" data-start-m="21.384" data-end-m="24.960" data-wi="15" data-text="One day I said hello, and she smiled at me." aria-label="One day I said hello, and she smiled at me."><span class="w" data-i="0">One</span> <span class="w" data-i="1">day</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="2">I</span> <span class="w" data-i="3">sai<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">hello</span>, <span class="w" data-i="5">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">she</span> <span class="w" data-i="7">smiled</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="9">me</span>.</button><span class="zh" lang="zh-CN">有一天我跟她打了招呼，她对我笑了。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个动作推动相识，hello/smiled 是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="26.256" data-end-f="30.000" data-start-m="24.960" data-end-m="28.464" data-wi="16" data-text="After that, we sat together every day and talked." aria-label="After that, we sat together every day and talked."><span class="w" data-i="0">After</span> <span class="w" data-i="1">that</span>, <span class="w" data-i="2">we</span> <span class="w" data-i="3">sa<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">together</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="5">every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="6">day</span> <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">talked</span>.</button><span class="zh" lang="zh-CN">从那以后，我们每天坐在一起聊天。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>从那以后每天一起坐、聊天，together 是关系焦点。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="30.000" data-end-f="32.064" data-start-m="28.464" data-end-m="30.600" data-wi="17" data-text="Lily is very funny." aria-label="Lily is very funny."><span class="w" data-i="0">Lily</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">is</span> <span class="w" data-i="2">very</span> <span class="w" data-i="3">funny</span>.</button><span class="zh" lang="zh-CN">莉莉很幽默。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价朋友性格，funny 是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="32.064" data-end-f="34.200" data-start-m="30.600" data-end-m="32.496" data-wi="18" data-text="She makes me laugh a lot." aria-label="She makes me laugh a lot."><span class="w" data-i="0">She</span> <span class="w" data-i="1">makes</span> <span class="w" data-i="2">me</span> <span class="w" data-i="3">laugh</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">a</span> <span class="w" data-i="5">lot</span>.</button><span class="zh" lang="zh-CN">她常常把我逗笑。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>说明她风趣的效果，laugh 是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="34.200" data-end-f="37.944" data-start-m="32.496" data-end-m="37.032" data-wi="19" data-text="When I have a problem, I call her, and she listens to me." aria-label="When I have a problem, I call her, and she listens to me."><span class="w" data-i="0">When</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">have</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">problem</span>, <span class="w" data-i="5">I</span> <span class="w" data-i="6">call</span> <span class="w" data-i="7">her</span>, <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">she</span> <span class="w" data-i="10">listens</span> <span class="w" data-i="11">to</span> <span class="w" data-i="12">me</span>.</button><span class="zh" lang="zh-CN">我遇到问题时，会打电话给她，她会听我说。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>遇到问题打电话，她倾听，problem/listens 各是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="37.944" data-end-f="39.912" data-start-m="37.032" data-end-m="39.168" data-wi="20" data-text="She is always there for me." aria-label="She is always there for me."><span class="w" data-i="0">She</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">always</span> <span class="w" data-i="3">there</span> <span class="w" data-i="4">for</span> <span class="w" data-i="5">me</span>.</button><span class="zh" lang="zh-CN">她一直陪着我。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>always 强调始终在场，there for me 是关系表达。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="39.912" data-end-f="41.880" data-start-m="39.168" data-end-m="40.896" data-wi="21" data-text="She is a great friend." aria-label="She is a great friend."><span class="w" data-i="0">She</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">a</span> <span class="w" data-i="3">grea<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">friend</span>.</button><span class="zh" lang="zh-CN">她是个很棒的朋友。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价她是个好朋友，great 是焦点。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="41.880" data-end-f="43.464" data-start-m="40.896" data-end-m="42.552" data-wi="22" data-text="Now we are older." aria-label="Now we are older."><span class="w" data-i="0">Now</span> <span class="w" data-i="1">we</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="2">are</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">older</span>.</button><span class="zh" lang="zh-CN">现在我们长大了。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>Now 与校园时期对比，older 是变化焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="43.464" data-end-f="46.728" data-start-m="42.552" data-end-m="45.816" data-wi="23" data-text="I live in a different city, but we talk every week." aria-label="I live in a different city, but we talk every week."><span class="w" data-i="0">I</span> <span class="w" data-i="1">live</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">in</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="chg"><span class="w" data-i="4">different</span><sup class="say" aria-hidden="true">diff&#x27;rent</sup></span> <span class="chg"><span class="w" data-i="5">city</span><sup class="say" aria-hidden="true">ci-dy</sup></span>, <span class="w" data-i="6">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">we</span> <span class="w" data-i="8">talk</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="9">every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="10">week</span>.</button><span class="zh" lang="zh-CN">我住在另一座城市，但我们每周都会聊天。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>转折：住不同城市但每周联系，different/week 对比。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="46.728" data-end-f="49.032" data-start-m="45.816" data-end-m="48.024" data-wi="24" data-text="Good friends are hard to find." aria-label="Good friends are hard to find."><span class="w" data-i="0">Goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="1">friends</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">are</span> <span class="w" data-i="3">har<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">to</span> <span class="w" data-i="5">find</span>.</button><span class="zh" lang="zh-CN">好朋友很难得。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价句，hard 是核心判断。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="49.032" data-end-f="51.240" data-start-m="48.024" data-end-m="50.328" data-wi="25" data-text="I am very lucky to have Lily." aria-label="I am very lucky to have Lily."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">am</span> <span class="w" data-i="2">very</span> <span class="w" data-i="3">lucky</span> <span class="w" data-i="4">to</span> <span class="w" data-i="5">have</span> <span class="w" data-i="6">Lily</span>.</button><span class="zh" lang="zh-CN">有莉莉我很幸运。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>结尾表达庆幸，lucky 是情感焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="51.240" data-end-f="53.376" data-start-m="50.328" data-end-m="52.296" data-wi="26" data-text="She is like a sister to me." aria-label="She is like a sister to me."><span class="w" data-i="0">She</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">is</span> <span class="w" data-i="2">like</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">sister</span> <span class="w" data-i="5">to</span> <span class="w" data-i="6">me</span>.</button><span class="zh" lang="zh-CN">她就像我的姐妹一样。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>把她比作姐妹，sister 是关系落点。</span></div></div></div></section>
-<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="53.376" data-end-f="55.344" data-start-m="52.296" data-end-m="54.360" data-text="Where did Mia meet Lily?" aria-label="Where did Mia meet Lily?">Where di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> Mia mee<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> Lily?</button><span class="q-zh" lang="zh-CN">Mia是在哪里认识Lily的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问认识地点，Where 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="55.344" data-end-f="57.408" data-start-m="54.360" data-end-m="55.944" data-text="What class were they in?" aria-label="What class were they in?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> class were they<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> in?</button><span class="q-zh" lang="zh-CN">她们当时在哪个班？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问在哪门课，class 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.408" data-end-f="59.232" data-start-m="55.944" data-end-m="57.600" data-text="What is Lily like?" aria-label="What is Lily like?">What<span class="lnk" aria-hidden="true">‿</span> is Lily like?</button><span class="q-zh" lang="zh-CN">Lily是个什么样的人？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问 Lily 的性格，like 是询问落点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.232" data-end-f="61.680" data-start-m="57.600" data-end-m="60.216" data-text="Does Mia live near Lily now?" aria-label="Does Mia live near Lily now?">Does Mia live near Lily now?</button><span class="q-zh" lang="zh-CN">Mia现在住得离Lily近吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问现在是否住得近，near 是焦点，now 对比过去。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="61.680" data-end-f="64.536" data-start-m="60.216" data-end-m="62.520" data-text="How often do Mia and Lily talk?" aria-label="How often do Mia and Lily talk?">How<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> often do Mia an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> Lily talk?</button><span class="q-zh" lang="zh-CN">Mia和Lily多久聊一次？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问联系频率，often 是疑问焦点。</span></div></li></ol></section>
-<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="64.536" data-end-f="66.192" data-start-m="62.520" data-end-m="64.248" data-text="Who is your best friend?" aria-label="Who is your best friend?">Who<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> is your bes<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> friend?</button><span class="q-zh" lang="zh-CN">你最好的朋友是谁？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问最好的朋友是谁，best 是限定焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="66.192" data-end-f="68.976" data-start-m="64.248" data-end-m="66.384" data-text="How did you meet your best friend?" aria-label="How did you meet your best friend?">How <span class="chg">did you<sup class="say" aria-hidden="true">didja</sup></span> mee<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> your bes<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> friend?</button><span class="q-zh" lang="zh-CN">你和你最好的朋友是怎么认识的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问相识方式，meet 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="68.976" data-end-f="71.424" data-start-m="66.384" data-end-m="68.520" data-text="What do you like to do with your friends?" aria-label="What do you like to do with your friends?">What <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like to do with your friends?</button><span class="q-zh" lang="zh-CN">你喜欢和朋友们一起做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问喜欢和朋友做什么，do 是活动焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.424" data-end-f="73.560" data-start-m="68.520" data-end-m="70.416" data-text="What is a good friend like?" aria-label="What is a good friend like?">What<span class="lnk" aria-hidden="true">‿</span> is<span class="lnk" aria-hidden="true">‿</span> a goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> frien<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> like?</button><span class="q-zh" lang="zh-CN">好朋友是什么样的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问好朋友是什么样，good 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="73.560" data-end-f="75.768" data-start-m="70.416" data-end-m="72.624" data-text="Do you have friends in other cities?" aria-label="Do you have friends in other cities?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> have friends<span class="lnk" aria-hidden="true">‿</span> in<span class="lnk" aria-hidden="true">‿</span> other cities?</button><span class="q-zh" lang="zh-CN">你在别的城市有朋友吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否有外地的朋友，other 是范围焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="75.768" data-end-f="78.624" data-start-m="72.624" data-end-m="75.168" data-text="Do you call your friends or send messages?" aria-label="Do you call your friends or send messages?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> call your friends or sen<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> messages?</button><span class="q-zh" lang="zh-CN">你给朋友打电话还是发消息？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>两种联系方式二选一，call 升、messages 降，friends 是共同对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.624" data-end-f="80.832" data-start-m="75.168" data-end-m="77.544" data-text="Do you laugh a lot with your friends?" aria-label="Do you laugh a lot with your friends?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> laugh<span class="lnk" aria-hidden="true">‿</span> a lo<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> with your friends?</button><span class="q-zh" lang="zh-CN">你和朋友们在一起时经常哈哈大笑吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否常和朋友一起笑，laugh 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.832" data-end-f="86.256" data-start-m="77.544" data-end-m="79.272" data-text="Are you there for your friends?" aria-label="Are you there for your friends?">Are you there for your friends?</button><span class="q-zh" lang="zh-CN">朋友需要你的时候，你会在他们身边吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>there for someone 是固定表达，there 承载陪伴支持之意。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="86.256" data-end-f="88.560" data-start-m="79.272" data-end-m="81.408" data-text="Is it easy to make new friends?" aria-label="Is it easy to make new friends?">Is<span class="lnk" aria-hidden="true">‿</span> it<span class="lnk" aria-hidden="true">‿</span> easy to make new friends?</button><span class="q-zh" lang="zh-CN">交新朋友容易吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问交新朋友是否容易，easy 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="88.560" data-end-f="91.728" data-start-m="81.408" data-end-m="84.672" data-text="Do you have a friend who is like a brother or sister?" aria-label="Do you have a friend who is like a brother or sister?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> have<span class="lnk" aria-hidden="true">‿</span> a friend who<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> is like<span class="lnk" aria-hidden="true">‿</span> a brother<span class="lnk" aria-hidden="true">‿</span> or sister?</button><span class="q-zh" lang="zh-CN">你有没有像兄弟姐妹一样的朋友？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否有像兄弟姐妹的朋友，brother 升、sister 降。</span></div></li></ol></section>
+<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">原速 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
+<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle ctl" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
+<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle ctl" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="1.008" data-end-f="2.184" data-start-m="1.248" data-end-m="2.496" data-text="best friend" aria-label="朗读 best friend">bes<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> friend</button><span class="vocab-zh" lang="zh-CN">最好的朋友</span></li><li><button type="button" class="s vocab-s" data-start-f="2.184" data-end-f="3.288" data-start-m="2.496" data-end-m="3.600" data-text="meet" aria-label="朗读 meet">meet</button><span class="vocab-zh" lang="zh-CN">结识</span></li><li><button type="button" class="s vocab-s" data-start-f="3.288" data-end-f="5.016" data-start-m="3.600" data-end-m="5.256" data-text="science class" aria-label="朗读 science class">science class</button><span class="vocab-zh" lang="zh-CN">科学课</span></li><li><button type="button" class="s vocab-s" data-start-f="5.016" data-end-f="6.192" data-start-m="5.256" data-end-m="6.264" data-text="smile" aria-label="朗读 smile">smile</button><span class="vocab-zh" lang="zh-CN">微笑</span></li><li><button type="button" class="s vocab-s" data-start-f="6.192" data-end-f="7.776" data-start-m="6.264" data-end-m="7.512" data-text="funny" aria-label="朗读 funny">funny</button><span class="vocab-zh" lang="zh-CN">幽默</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="7.776" data-end-f="8.952" data-start-m="7.512" data-end-m="8.856" data-text="laugh" aria-label="朗读 laugh">laugh</button><span class="vocab-zh" lang="zh-CN">大笑</span></li><li><button type="button" class="s vocab-s" data-start-f="8.952" data-end-f="10.200" data-start-m="8.856" data-end-m="9.792" data-text="listen" aria-label="朗读 listen">listen</button><span class="vocab-zh" lang="zh-CN">倾听</span></li><li><button type="button" class="s vocab-s" data-start-f="10.200" data-end-f="11.544" data-start-m="9.792" data-end-m="10.800" data-text="problem" aria-label="朗读 problem">problem</button><span class="vocab-zh" lang="zh-CN">难题</span></li><li><button type="button" class="s vocab-s" data-start-f="11.544" data-end-f="13.032" data-start-m="10.800" data-end-m="12.288" data-text="be there for someone" aria-label="朗读 be there for someone">be there for someone</button><span class="vocab-zh" lang="zh-CN">随时陪伴</span></li><li><button type="button" class="s vocab-s" data-start-f="13.032" data-end-f="13.968" data-start-m="12.288" data-end-m="13.464" data-text="lucky" aria-label="朗读 lucky">lucky</button><span class="vocab-zh" lang="zh-CN">幸运</span></li></ol></div></div></section>
+<div class="sec-head"><h2>The Conversation</h2><div class="sec-actions"><button type="button" class="loop-all ctl" data-loop-all aria-pressed="false" aria-label="循环朗读正文"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg><span data-loop-label>循环朗读</span></button><button type="button" class="zh-toggle ctl" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="13.968" data-end-f="15.552" data-start-m="13.464" data-end-m="15.048" data-wi="11" data-text="My name is Mia." aria-label="My name is Mia."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">Mia</span>.</button><span class="zh" lang="zh-CN">我叫米娅。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，Mia 是回答“名字”的信息焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="15.552" data-end-f="18.000" data-start-m="15.048" data-end-m="17.736" data-wi="12" data-text="I met my best friend in high school." aria-label="I met my best friend in high school."><span class="w" data-i="0">I</span> <span class="w" data-i="1">me<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="2">my</span> <span class="w" data-i="3">bes<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">friend</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">in</span> <span class="w" data-i="6">high</span> <span class="w" data-i="7">school</span>.</button><span class="zh" lang="zh-CN">我是在高中认识我最好的朋友的。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>交代相识地点；best friend 是已知话题，新信息是 high school，复合词重音落在 high。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="18.000" data-end-f="20.064" data-start-m="17.736" data-end-m="19.320" data-wi="13" data-text="Her name is Lily." aria-label="Her name is Lily."><span class="w" data-i="0">Her</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">Lily</span>.</button><span class="zh" lang="zh-CN">她叫莉莉。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>点出朋友名字，Lily 是新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="20.064" data-end-f="22.920" data-start-m="19.320" data-end-m="21.384" data-wi="14" data-text="We were in the same science class." aria-label="We were in the same science class."><span class="w" data-i="0">We</span> <span class="w" data-i="1">were</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">in</span> <span class="w" data-i="3">the</span> <span class="w" data-i="4">same</span> <span class="w" data-i="5">science</span> <span class="w" data-i="6">class</span>.</button><span class="zh" lang="zh-CN">我们当时在同一个科学班。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>same 强调同班，science 是课程。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="22.920" data-end-f="26.256" data-start-m="21.384" data-end-m="24.960" data-wi="15" data-text="One day I said hello, and she smiled at me." aria-label="One day I said hello, and she smiled at me."><span class="w" data-i="0">One</span> <span class="w" data-i="1">day</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="2">I</span> <span class="w" data-i="3">sai<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">hello</span>, <span class="w" data-i="5">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">she</span> <span class="w" data-i="7">smiled</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="9">me</span>.</button><span class="zh" lang="zh-CN">有一天我跟她打了招呼，她对我笑了。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个动作推动相识，hello/smiled 是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="26.256" data-end-f="30.000" data-start-m="24.960" data-end-m="28.464" data-wi="16" data-text="After that, we sat together every day and talked." aria-label="After that, we sat together every day and talked."><span class="w" data-i="0">After</span> <span class="w" data-i="1">that</span>, <span class="w" data-i="2">we</span> <span class="w" data-i="3">sa<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">together</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="5">every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="6">day</span> <span class="w" data-i="7">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="8">talked</span>.</button><span class="zh" lang="zh-CN">从那以后，我们每天坐在一起聊天。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>从那以后每天一起坐、聊天，together 是关系焦点。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="30.000" data-end-f="32.064" data-start-m="28.464" data-end-m="30.600" data-wi="17" data-text="Lily is very funny." aria-label="Lily is very funny."><span class="w" data-i="0">Lily</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">is</span> <span class="w" data-i="2">very</span> <span class="w" data-i="3">funny</span>.</button><span class="zh" lang="zh-CN">莉莉很幽默。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价朋友性格，funny 是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="32.064" data-end-f="34.200" data-start-m="30.600" data-end-m="32.496" data-wi="18" data-text="She makes me laugh a lot." aria-label="She makes me laugh a lot."><span class="w" data-i="0">She</span> <span class="w" data-i="1">makes</span> <span class="w" data-i="2">me</span> <span class="w" data-i="3">laugh</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">a</span> <span class="w" data-i="5">lot</span>.</button><span class="zh" lang="zh-CN">她常常把我逗笑。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>说明她风趣的效果，laugh 是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="34.200" data-end-f="37.944" data-start-m="32.496" data-end-m="37.032" data-wi="19" data-text="When I have a problem, I call her, and she listens to me." aria-label="When I have a problem, I call her, and she listens to me."><span class="w" data-i="0">When</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">have</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">problem</span>, <span class="w" data-i="5">I</span> <span class="w" data-i="6">call</span> <span class="w" data-i="7">her</span>, <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">she</span> <span class="w" data-i="10">listens</span> <span class="w" data-i="11">to</span> <span class="w" data-i="12">me</span>.</button><span class="zh" lang="zh-CN">我遇到问题时，会打电话给她，她会听我说。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>遇到问题打电话，她倾听，problem/listens 各是焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="37.944" data-end-f="39.912" data-start-m="37.032" data-end-m="39.168" data-wi="20" data-text="She is always there for me." aria-label="She is always there for me."><span class="w" data-i="0">She</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">always</span> <span class="w" data-i="3">there</span> <span class="w" data-i="4">for</span> <span class="w" data-i="5">me</span>.</button><span class="zh" lang="zh-CN">她一直陪着我。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>always 强调始终在场，there for me 是关系表达。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="39.912" data-end-f="41.880" data-start-m="39.168" data-end-m="40.896" data-wi="21" data-text="She is a great friend." aria-label="She is a great friend."><span class="w" data-i="0">She</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">a</span> <span class="w" data-i="3">grea<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">friend</span>.</button><span class="zh" lang="zh-CN">她是个很棒的朋友。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价她是个好朋友，great 是焦点。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="41.880" data-end-f="43.464" data-start-m="40.896" data-end-m="42.552" data-wi="22" data-text="Now we are older." aria-label="Now we are older."><span class="w" data-i="0">Now</span> <span class="w" data-i="1">we</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="2">are</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">older</span>.</button><span class="zh" lang="zh-CN">现在我们长大了。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>Now 与校园时期对比，older 是变化焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="43.464" data-end-f="46.728" data-start-m="42.552" data-end-m="45.816" data-wi="23" data-text="I live in a different city, but we talk every week." aria-label="I live in a different city, but we talk every week."><span class="w" data-i="0">I</span> <span class="w" data-i="1">live</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">in</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="chg"><span class="w" data-i="4">different</span><sup class="say" aria-hidden="true">diff&#x27;rent</sup></span> <span class="chg"><span class="w" data-i="5">city</span><sup class="say" aria-hidden="true">ci-dy</sup></span>, <span class="w" data-i="6">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="7">we</span> <span class="w" data-i="8">talk</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="9">every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="10">week</span>.</button><span class="zh" lang="zh-CN">我住在另一座城市，但我们每周都会聊天。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>转折：住不同城市但每周联系，different/week 对比。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="46.728" data-end-f="49.032" data-start-m="45.816" data-end-m="48.024" data-wi="24" data-text="Good friends are hard to find." aria-label="Good friends are hard to find."><span class="w" data-i="0">Goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="1">friends</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">are</span> <span class="w" data-i="3">har<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">to</span> <span class="w" data-i="5">find</span>.</button><span class="zh" lang="zh-CN">好朋友很难得。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>评价句，hard 是核心判断。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="49.032" data-end-f="51.240" data-start-m="48.024" data-end-m="50.328" data-wi="25" data-text="I am very lucky to have Lily." aria-label="I am very lucky to have Lily."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">am</span> <span class="w" data-i="2">very</span> <span class="w" data-i="3">lucky</span> <span class="w" data-i="4">to</span> <span class="w" data-i="5">have</span> <span class="w" data-i="6">Lily</span>.</button><span class="zh" lang="zh-CN">有莉莉我很幸运。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>结尾表达庆幸，lucky 是情感焦点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="51.240" data-end-f="53.376" data-start-m="50.328" data-end-m="52.296" data-wi="26" data-text="She is like a sister to me." aria-label="She is like a sister to me."><span class="w" data-i="0">She</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">is</span> <span class="w" data-i="2">like</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">sister</span> <span class="w" data-i="5">to</span> <span class="w" data-i="6">me</span>.</button><span class="zh" lang="zh-CN">她就像我的姐妹一样。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>把她比作姐妹，sister 是关系落点。</span></div></div></div></section>
+<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle ctl" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="53.376" data-end-f="55.344" data-start-m="52.296" data-end-m="54.360" data-text="Where did Mia meet Lily?" aria-label="Where did Mia meet Lily?">Where di<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> Mia mee<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> Lily?</button><span class="q-zh" lang="zh-CN">Mia是在哪里认识Lily的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问认识地点，Where 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="55.344" data-end-f="57.408" data-start-m="54.360" data-end-m="55.944" data-text="What class were they in?" aria-label="What class were they in?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> class were they<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> in?</button><span class="q-zh" lang="zh-CN">她们当时在哪个班？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问在哪门课，class 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.408" data-end-f="59.232" data-start-m="55.944" data-end-m="57.600" data-text="What is Lily like?" aria-label="What is Lily like?">What<span class="lnk" aria-hidden="true">‿</span> is Lily like?</button><span class="q-zh" lang="zh-CN">Lily是个什么样的人？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问 Lily 的性格，like 是询问落点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.232" data-end-f="61.680" data-start-m="57.600" data-end-m="60.216" data-text="Does Mia live near Lily now?" aria-label="Does Mia live near Lily now?">Does Mia live near Lily now?</button><span class="q-zh" lang="zh-CN">Mia现在住得离Lily近吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问现在是否住得近，near 是焦点，now 对比过去。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="61.680" data-end-f="64.536" data-start-m="60.216" data-end-m="62.520" data-text="How often do Mia and Lily talk?" aria-label="How often do Mia and Lily talk?">How<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> often do Mia an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> Lily talk?</button><span class="q-zh" lang="zh-CN">Mia和Lily多久聊一次？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问联系频率，often 是疑问焦点。</span></div></li></ol></section>
+<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle ctl" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="64.536" data-end-f="66.192" data-start-m="62.520" data-end-m="64.248" data-text="Who is your best friend?" aria-label="Who is your best friend?">Who<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> is your bes<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> friend?</button><span class="q-zh" lang="zh-CN">你最好的朋友是谁？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问最好的朋友是谁，best 是限定焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="66.192" data-end-f="68.976" data-start-m="64.248" data-end-m="66.384" data-text="How did you meet your best friend?" aria-label="How did you meet your best friend?">How <span class="chg">did you<sup class="say" aria-hidden="true">didja</sup></span> mee<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> your bes<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> friend?</button><span class="q-zh" lang="zh-CN">你和你最好的朋友是怎么认识的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问相识方式，meet 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="68.976" data-end-f="71.424" data-start-m="66.384" data-end-m="68.520" data-text="What do you like to do with your friends?" aria-label="What do you like to do with your friends?">What <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like to do with your friends?</button><span class="q-zh" lang="zh-CN">你喜欢和朋友们一起做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问喜欢和朋友做什么，do 是活动焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.424" data-end-f="73.560" data-start-m="68.520" data-end-m="70.416" data-text="What is a good friend like?" aria-label="What is a good friend like?">What<span class="lnk" aria-hidden="true">‿</span> is<span class="lnk" aria-hidden="true">‿</span> a goo<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> frien<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> like?</button><span class="q-zh" lang="zh-CN">好朋友是什么样的？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问好朋友是什么样，good 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="73.560" data-end-f="75.768" data-start-m="70.416" data-end-m="72.624" data-text="Do you have friends in other cities?" aria-label="Do you have friends in other cities?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> have friends<span class="lnk" aria-hidden="true">‿</span> in<span class="lnk" aria-hidden="true">‿</span> other cities?</button><span class="q-zh" lang="zh-CN">你在别的城市有朋友吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否有外地的朋友，other 是范围焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="75.768" data-end-f="78.624" data-start-m="72.624" data-end-m="75.168" data-text="Do you call your friends or send messages?" aria-label="Do you call your friends or send messages?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> call your friends or sen<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> messages?</button><span class="q-zh" lang="zh-CN">你给朋友打电话还是发消息？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>两种联系方式二选一，call 升、messages 降，friends 是共同对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.624" data-end-f="80.832" data-start-m="75.168" data-end-m="77.544" data-text="Do you laugh a lot with your friends?" aria-label="Do you laugh a lot with your friends?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> laugh<span class="lnk" aria-hidden="true">‿</span> a lo<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> with your friends?</button><span class="q-zh" lang="zh-CN">你和朋友们在一起时经常哈哈大笑吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否常和朋友一起笑，laugh 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.832" data-end-f="86.256" data-start-m="77.544" data-end-m="79.272" data-text="Are you there for your friends?" aria-label="Are you there for your friends?">Are you there for your friends?</button><span class="q-zh" lang="zh-CN">朋友需要你的时候，你会在他们身边吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>there for someone 是固定表达，there 承载陪伴支持之意。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="86.256" data-end-f="88.560" data-start-m="79.272" data-end-m="81.408" data-text="Is it easy to make new friends?" aria-label="Is it easy to make new friends?">Is<span class="lnk" aria-hidden="true">‿</span> it<span class="lnk" aria-hidden="true">‿</span> easy to make new friends?</button><span class="q-zh" lang="zh-CN">交新朋友容易吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问交新朋友是否容易，easy 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="88.560" data-end-f="91.728" data-start-m="81.408" data-end-m="84.672" data-text="Do you have a friend who is like a brother or sister?" aria-label="Do you have a friend who is like a brother or sister?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> have<span class="lnk" aria-hidden="true">‿</span> a friend who<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> is like<span class="lnk" aria-hidden="true">‿</span> a brother<span class="lnk" aria-hidden="true">‿</span> or sister?</button><span class="q-zh" lang="zh-CN">你有没有像兄弟姐妹一样的朋友？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否有像兄弟姐妹的朋友，brother 升、sister 降。</span></div></li></ol></section>
 <nav class="pager" aria-label="篇目翻页"><a class="pager-btn prev" href="01-03-parenting" rel="prev"><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="pager-copy"><span class="pager-kicker">上一篇</span><span class="pager-title">Parenting</span></span></a><a class="pager-btn next" href="01-05-love-and-dating" rel="next"><span class="pager-copy"><span class="pager-kicker">下一篇</span><span class="pager-title">Love and dating</span></span><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
 </main>
 <script id="spriteMap" type="application/json">{"f":"sprites/443224d5a43f.mp3","m":"sprites/1dfc64981f1f.mp3"}</script>
@@ -636,16 +713,9 @@ body.has-player .npesl-theme {
   var ktvWords = null;
   var ktvIndex = -1;
   var seeking = false;
-  var playAllBtn = document.querySelector('[data-play-all]');
-  var playAllLabel = document.querySelector('[data-play-label]');
-  var fullItems = (function () {
-    var items = [];
-    var title = document.querySelector('.title-s');
-    if (title) items.push(title);
-    var sents = document.querySelectorAll('.story .s');
-    for (var i = 0; i < sents.length; i++) items.push(sents[i]);
-    return items;
-  })();
+  var loopBtn = document.querySelector('[data-loop-all]');
+  var loopLabel = document.querySelector('[data-loop-label]');
+  var articleItems = [].slice.call(document.querySelectorAll('.story .s'));
   try {
     var saved = localStorage.getItem('npesl-voice');
     if (saved === 'f' || saved === 'm') voice = saved;
@@ -769,15 +839,15 @@ body.has-player .npesl-theme {
     updateDockSpeed();
   }
 
-  function setPlayAll(on) {
-    if (!playAllBtn) return;
-    playAllBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (playAllLabel) playAllLabel.textContent = on ? '停止' : '朗读全文';
+  function setLoopPlay(on) {
+    if (!loopBtn) return;
+    loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (loopLabel) loopLabel.textContent = on ? '停止循环' : '循环朗读';
   }
 
   function stopPlaylist() {
     playlist = null;
-    setPlayAll(false);
+    setLoopPlay(false);
     stopAudio();
   }
 
@@ -1145,7 +1215,11 @@ body.has-player .npesl-theme {
 
   function playItem(index) {
     if (!playlist) return;
-    if (index >= playlist.items.length) { stopPlaylist(); return; }
+    if (index >= playlist.items.length) {
+      if (playlist.loop && playlist.items.length) playItem(0);
+      else stopPlaylist();
+      return;
+    }
     playlist.index = index;
     var btn = playlist.items[index];
     unmark();
@@ -1173,12 +1247,12 @@ body.has-player .npesl-theme {
     });
   }
 
-  function playAll() {
-    if (playlist) { stopPlaylist(); return; }
-    if (!fullItems.length) return;
-    stopAudio();
-    playlist = { items: fullItems, index: -1 };
-    setPlayAll(true);
+  function playLoop() {
+    if (playlist && playlist.loop) { stopPlaylist(); return; }
+    stopPlaylist();
+    if (!articleItems.length) return;
+    playlist = { items: articleItems, index: -1, loop: true };
+    setLoopPlay(true);
     playItem(0);
   }
 
@@ -1413,9 +1487,9 @@ body.has-player .npesl-theme {
     });
   }
   setSpeed(speed, false);
-  if (playAllBtn) {
-    setPlayAll(false);
-    playAllBtn.addEventListener('click', playAll);
+  if (loopBtn) {
+    setLoopPlay(false);
+    loopBtn.addEventListener('click', playLoop);
   }
 
   if (dockToggle) {

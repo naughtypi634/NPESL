@@ -149,6 +149,10 @@ html[data-theme="dark"] {
   color:var(--muted); text-transform:uppercase; line-height:1.3;
 }
 .sec-head > .zh-toggle { flex:none; }
+/* 正文标题行里有两个控件：循环朗读只作用于这篇文章，和中文开关放一起。 */
+.sec-actions {
+  display:flex; align-items:center; gap:10px; flex:none;
+}
 /* 篇末翻页：左下上一篇、右下下一篇。颜色、圆角、阴影全部走主题 token，
    glass 是玻璃圆角，不用单独写。 */
 .pager {
@@ -221,57 +225,19 @@ html[data-theme="dark"] {
   gap:14px; flex-wrap:wrap; margin-top:28px;
 }
 .seg {
-  display:inline-flex; padding:3px; border-radius:999px;
-  background:var(--surface);
+  display:inline-flex; gap:2px;
 }
-.seg button {
-  border:0; background:transparent; color:var(--muted); font:inherit;
-  font-size:13.5px; font-weight:600; padding:6px 15px; border-radius:999px;
-  cursor:pointer; transition:background-color .15s ease,color .15s ease;
-}
-.seg button[aria-pressed="true"] { background:var(--bg); color:var(--fg); }
-.seg button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
 .toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.speed-group { display:flex; align-items:center; gap:6px; }
-.speed-btn {
-  display:inline-flex; align-items:center; gap:5px;
-  height:32px; padding:0 10px;
-  border:1px solid var(--rule); border-radius:10px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:12.5px; font-weight:500; line-height:1;
-  white-space:nowrap; cursor:pointer;
-}
-.speed-btn:hover { background:var(--blue-tint); }
-.speed-btn[aria-pressed="true"] {
-  border-color:var(--primary); background:var(--primary); color:var(--primary-foreground);
-}
-.speed-btn:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.speed-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .speed-ico { width:12px; height:12px; flex:none; fill:currentColor; }
 .speed-ico .stroke {
   fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all {
-  display:inline-flex; align-items:center; gap:7px;
-  border:1px solid transparent; background:var(--blue); color:var(--on-blue);
-  font:inherit; font-size:13.5px; font-weight:650; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-  transition:background-color .15s ease,color .15s ease;
+.loop-all svg {
+  width:14px; height:14px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all:hover { background:var(--blue-hover); }
-.play-all:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.play-all svg { width:15px; height:15px; fill:currentColor; flex:none; }
-.play-all .stop-icon { display:none; }
-.play-all[aria-pressed="true"] { background:var(--surface-strong); color:var(--fg); }
-.play-all[aria-pressed="true"] .play-icon { display:none; }
-.play-all[aria-pressed="true"] .stop-icon { display:inline; }
-.marks-toggle {
-  border:1px solid var(--rule); background:transparent; color:var(--muted);
-  font:inherit; font-size:13px; font-weight:600; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-}
-.marks-toggle[aria-pressed="true"] { color:var(--fg); border-color:var(--fg); }
-.marks-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .marks-key {
   display:flex; flex-wrap:wrap; gap:7px 16px; margin:12px 0 0;
   color:var(--muted); font-size:12.5px; line-height:1.5;
@@ -347,15 +313,16 @@ html.marks-off .el { color:inherit; font-weight:inherit; }
   display:block; margin-top:2px; color:var(--muted);
   font-size:14.5px; line-height:1.6; letter-spacing:0;
 }
-.story .stress-note, .qs .stress-note {
-  font-size:13.5px; line-height:1.6; color:var(--muted);
-  background:var(--surface); border-left:3px solid var(--blue);
-  border-radius:0 8px 8px 0; padding:6px 10px; margin-top:7px;
+.story .zh.stress-note, .qs .q-zh.stress-note {
+  display:block; margin-top:8px; padding:5px 10px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--muted);
+  font-size:13px; line-height:1.6;
 }
 .stress-note b {
-  display:inline-block; margin-right:6px; padding:0 6px;
-  border-radius:999px; background:var(--blue-tint); color:var(--blue);
-  font-size:11px; font-weight:700; letter-spacing:.02em;
+  display:inline-block; margin-right:6px; padding:1px 7px;
+  border-radius:8px; background:var(--accent-surface); color:var(--primary);
+  font-size:11px; font-weight:700; line-height:1.5;
   vertical-align:1px;
 }
 /* Karaoke: the spoken part of the sentence lights up word by word. */
@@ -388,21 +355,8 @@ html.zh-hide-conv .qs-conv .q-zh { display:none; }
   font-family:var(--font);
 }
 .zh-float[hidden] { display:none; }
-.zh-toggle {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:106px; height:35px; padding:0 12px;
-  border:1px solid var(--rule); border-radius:999px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:13px; font-weight:650;
-  cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.10);
-  transition:background-color .15s ease, color .15s ease;
-}
-.zh-toggle:hover { background:var(--surface-strong); }
-.zh-toggle .zh-icon { color:var(--blue); font-size:12px; font-weight:700; }
-.zh-toggle .zh-state { color:var(--muted); font-weight:600; }
-.zh-toggle.is-off { color:var(--muted); }
-.zh-toggle.is-off .zh-icon { color:var(--muted); }
-.zh-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.zh-toggle .zh-icon { font-size:12px; font-weight:700; }
+.zh-toggle .zh-state { font-weight:600; }
 body.has-player .page { padding-bottom:140px; }
 /* 播放条贴底、在手机上几乎占满宽度，右下角的主题按钮会被它和关闭键压住。
    按钮不隐藏，只抬到播放条上方（播放条高 62px + 底边 14px + 8px 间隙）。 */
@@ -520,13 +474,136 @@ body.has-player .npesl-theme {
   .kp-speed { padding:8px 6px; }
   .kp-close { width:34px; height:34px; }
   /* .zh-float 的 top/right 不覆盖：和返回按钮同一套 12px / 页面边距。 */
-  .sec-head { gap:12px; }
+  /* 两个控件并排放不下时，整组换到标题下一行右对齐。 */
+  .sec-head { gap:12px; flex-wrap:wrap; }
+  .sec-actions { margin-left:auto; }
   body.has-player .page { padding-bottom:132px; }
   /* 手机上的播放条矮一点（56px），主题按钮跟着降 6px。 */
   body.has-player .npesl-theme {
     bottom:calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background:#ffffff;
+  --foreground:#0f172a;
+  --card:#ffffff;
+  --card-foreground:#0f172a;
+  --popover:#ffffff;
+  --popover-foreground:#0f172a;
+  --primary:#0369a1;
+  --primary-foreground:#ffffff;
+  --secondary:rgba(14,165,233,.07);
+  --secondary-foreground:#0f172a;
+  --muted-surface:rgba(14,165,233,.05);
+  --muted-foreground:#5c6b7a;
+  --accent-surface:rgba(14,165,233,.12);
+  --surface-hover:rgba(14,165,233,.14);
+  --surface-press:rgba(14,165,233,.2);
+  --accent-foreground:#0f172a;
+  --border:#d8e4ee;
+  --input:rgba(3,105,161,.26);
+  --ring:#0284c7;
+  --hairline:inset 0 1px 0 rgba(15,23,42,.04);
+  --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
+  --shadow-control:0 1px 3px rgba(15,23,42,.08);
+  --shadow-popover:var(--hairline),0 12px 36px -12px rgba(15,23,42,.22),
+    0 2px 8px -2px rgba(15,23,42,.1);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.24),
+    0 2px 6px rgba(14,165,233,.28);
+  --pron-link:#0369a1;
+  --pron-change:#b8420c;
+  --pron-elide:#7c3aed;
+  --pron-sg:#64748b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background:#0b1620;
+  --foreground:#e6f3fb;
+  --card:#111f2a;
+  --card-foreground:#e6f3fb;
+  --popover:#162836;
+  --popover-foreground:#e6f3fb;
+  --primary:#38bdf8;
+  --primary-foreground:#082032;
+  --secondary:rgba(56,189,248,.08);
+  --secondary-foreground:#e6f3fb;
+  --muted-surface:rgba(56,189,248,.07);
+  --muted-foreground:#a8bcc9;
+  --accent-surface:rgba(56,189,248,.14);
+  --surface-hover:rgba(56,189,248,.12);
+  --surface-press:rgba(56,189,248,.18);
+  --accent-foreground:#e6f3fb;
+  --border:rgba(120,180,215,.22);
+  --input:rgba(56,189,248,.28);
+  --ring:#7dd3fc;
+  --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
+  --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
+  --shadow-control:0 1px 3px rgba(2,8,14,.35);
+  --shadow-popover:var(--hairline),0 14px 42px -12px rgba(2,8,14,.65),
+    0 2px 8px -2px rgba(2,8,14,.4);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.2),
+    0 2px 8px rgba(2,8,14,.4);
+  --pron-link:#7dd3fc;
+  --pron-change:#fca5a5;
+  --pron-elide:#c4b5fd;
+  --pron-sg:#93a8b6;
+}
+
+/* 五类控件共用一套外观；语义只留在图标和文字上。 */
+html[data-theme] button.ctl {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; min-width:40px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--foreground);
+  font-family:var(--font); font-size:13px; font-weight:600; line-height:1;
+  box-shadow:none; white-space:nowrap; cursor:pointer;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover); color:var(--foreground);
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] button.ctl:focus-visible {
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+/* 分段组的内层按钮嵌在同一层里，只有尺寸小一档。 */
+html[data-theme] .seg { padding:2px; }
+html[data-theme] .seg button.ctl {
+  height:30px; padding:0 12px; border-color:transparent;
+  border-radius:8px; background:transparent; font-weight:600;
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover);
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] .voice-ico {
+  display:inline-flex; align-items:center; padding-left:8px; opacity:.6;
+}
+html[data-theme] button.zh-toggle.ctl { min-width:106px; }
+html[data-theme] button.zh-toggle.ctl .zh-icon { color:inherit; }
+html[data-theme] button.zh-toggle.ctl .zh-state { color:inherit; }
+html[data-theme] button.ctl.is-off { color:var(--muted); }
+html[data-theme] button.ctl.is-off .zh-icon { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -535,15 +612,15 @@ body.has-player .npesl-theme {
 <p class="unit-label">UNIT 5: WORK AND CAREER</p>
 <h1><button type="button" class="s title-s" data-start-f="0.000" data-end-f="2.856" data-start-m="0.000" data-end-m="1.896" data-text="Common Problems in the workplace" aria-label="朗读标题 Common Problems in the workplace">Common Problems in the workplace<svg class="spk" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button></h1>
 <p class="zh-title" lang="zh-CN">职场常见问题</p>
-<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true" style="display:inline-flex;align-items:center;padding-left:10px;opacity:.55"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" data-voice="f" aria-pressed="true">女声</button><button type="button" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn" data-speed-set="1" aria-pressed="true" aria-label="恢复常速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>恢复</span></button><button type="button" class="speed-btn" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="play-all" data-play-all aria-pressed="false"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span data-play-label>朗读全文</span></button><button type="button" class="marks-toggle" data-marks-toggle aria-pressed="true">标记</button></div></div>
+<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" class="ctl" data-voice="f" aria-pressed="true">女声</button><button type="button" class="ctl" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn ctl" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1" aria-pressed="true" aria-label="原速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>原速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="marks-toggle ctl" data-marks-toggle aria-pressed="true">标记</button></div></div>
 <div class="marks-key" aria-label="发音标记说明"><span><b class="lnk">‿</b> 连读 <span class="glide-note">j/w</span></span><span><b class="el">(t)</b> 省略</span><span><b class="chg">变音</b> <sup class="say">didja</sup></span></div>
 <div class="audio-status" data-audio-status role="status" aria-live="polite"></div>
-<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">恢复 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
-<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
-<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="2.856" data-end-f="4.200" data-start-m="1.896" data-end-m="2.904" data-text="problem" aria-label="朗读 problem">problem</button><span class="vocab-zh" lang="zh-CN">问题</span></li><li><button type="button" class="s vocab-s" data-start-f="4.200" data-end-f="5.208" data-start-m="2.904" data-end-m="3.912" data-text="busy" aria-label="朗读 busy">busy</button><span class="vocab-zh" lang="zh-CN">忙碌</span></li><li><button type="button" class="s vocab-s" data-start-f="5.208" data-end-f="6.312" data-start-m="3.912" data-end-m="4.920" data-text="money" aria-label="朗读 money">money</button><span class="vocab-zh" lang="zh-CN">钱</span></li><li><button type="button" class="s vocab-s" data-start-f="6.312" data-end-f="7.560" data-start-m="4.920" data-end-m="6.024" data-text="hours" aria-label="朗读 hours">hours</button><span class="vocab-zh" lang="zh-CN">工时</span></li><li><button type="button" class="s vocab-s" data-start-f="7.560" data-end-f="8.664" data-start-m="6.024" data-end-m="7.032" data-text="tired" aria-label="朗读 tired">tired</button><span class="vocab-zh" lang="zh-CN">疲倦</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="8.664" data-end-f="9.768" data-start-m="7.032" data-end-m="7.896" data-text="meeting" aria-label="朗读 meeting"><span class="chg">meeting<sup class="say" aria-hidden="true">mee-ding</sup></span></button><span class="vocab-zh" lang="zh-CN">会议</span></li><li><button type="button" class="s vocab-s" data-start-f="9.768" data-end-f="10.872" data-start-m="7.896" data-end-m="9.072" data-text="colleague" aria-label="朗读 colleague">colleague</button><span class="vocab-zh" lang="zh-CN">同事</span></li><li><button type="button" class="s vocab-s" data-start-f="10.872" data-end-f="12.048" data-start-m="9.072" data-end-m="10.080" data-text="late" aria-label="朗读 late">late</button><span class="vocab-zh" lang="zh-CN">迟到</span></li><li><button type="button" class="s vocab-s" data-start-f="12.048" data-end-f="13.152" data-start-m="10.080" data-end-m="10.944" data-text="help" aria-label="朗读 help">help</button><span class="vocab-zh" lang="zh-CN">帮助</span></li><li><button type="button" class="s vocab-s" data-start-f="13.152" data-end-f="14.328" data-start-m="10.944" data-end-m="12.048" data-text="talk" aria-label="朗读 talk">talk</button><span class="vocab-zh" lang="zh-CN">沟通</span></li></ol></div></div></section>
-<div class="sec-head"><h2>The Conversation</h2><button type="button" class="zh-toggle" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.328" data-end-f="16.224" data-start-m="12.048" data-end-m="13.872" data-wi="11" data-text="My name is Tina." aria-label="My name is Tina."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">Tina</span>.</button><span class="zh" lang="zh-CN">我叫蒂娜。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，名字 Tina 是唯一新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="16.224" data-end-f="19.728" data-start-m="13.872" data-end-m="17.208" data-wi="12" data-text="I like my job, but there are some problems." aria-label="I like my job, but there are some problems."><span class="w" data-i="0">I</span> <span class="w" data-i="1">like</span> <span class="w" data-i="2">my</span> <span class="w" data-i="3">job</span>, <span class="w" data-i="4">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="5">there</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">are</span> <span class="w" data-i="7">some</span> <span class="w" data-i="8">problems</span>.</button><span class="zh" lang="zh-CN">我喜欢我的工作，但也有一些问题。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>先承认喜欢工作是让步，转折后的 problems 才是本段重点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="19.728" data-end-f="23.544" data-start-m="17.208" data-end-m="20.784" data-wi="13" data-text="My office is very busy, and I work long hours." aria-label="My office is very busy, and I work long hours."><span class="w" data-i="0">My</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">office</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">very</span> <span class="w" data-i="4">busy</span>, <span class="w" data-i="5">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">I</span> <span class="w" data-i="7">work</span> <span class="w" data-i="8">long</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">hours</span>.</button><span class="zh" lang="zh-CN">我的办公室很忙，我工作时间很长。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个问题：办公室忙、工时 long。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="23.544" data-end-f="27.768" data-start-m="20.784" data-end-m="25.488" data-wi="14" data-text="Sometimes I start at eight in the morning and finish at eight at night." aria-label="Sometimes I start at eight in the morning and finish at eight at night."><span class="w" data-i="0">Sometimes</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">start</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">at</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">eight</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">in</span> <span class="w" data-i="6">the</span> <span class="w" data-i="7">morning</span> <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">finish</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="10">at</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="11">eight</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="12">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="13">night</span>.</button><span class="zh" lang="zh-CN">有时我早上八点开始，晚上八点才结束。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>对比早上八点和晚上八点，第二个 eight 与 night 是落点。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="27.768" data-end-f="31.344" data-start-m="25.488" data-end-m="28.344" data-wi="15" data-text="Sometimes my colleagues are late for meetings." aria-label="Sometimes my colleagues are late for meetings."><span class="w" data-i="0">Sometimes</span> <span class="w" data-i="1">my</span> <span class="w" data-i="2">colleagues</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">are</span> <span class="w" data-i="4">la<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span>e</span> <span class="w" data-i="5">for</span> <span class="w" data-i="6">meetings</span>.</button><span class="zh" lang="zh-CN">有时同事开会会迟到。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>问题点是 late，不是同事本身。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="31.344" data-end-f="35.472" data-start-m="28.344" data-end-m="32.808" data-wi="16" data-text="I am tired in the afternoon, and the work does not stop." aria-label="I am tired in the afternoon, and the work does not stop."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">am</span> <span class="w" data-i="2">tired</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">in</span> <span class="chg"><span class="w" data-i="4">the</span><sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">afternoon</span>, <span class="w" data-i="6">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="7">the</span> <span class="w" data-i="8">work</span> <span class="w" data-i="9">does</span> <span class="w" data-i="10">no<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="11">stop</span>.</button><span class="zh" lang="zh-CN">下午我很累，工作却停不下来。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个问题：下午 tired，工作停不下来。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="35.472" data-end-f="40.320" data-start-m="32.808" data-end-m="38.616" data-wi="17" data-text="When I have a problem at work, I talk to my boss, and she helps me." aria-label="When I have a problem at work, I talk to my boss, and she helps me."><span class="w" data-i="0">When</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">have</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">problem</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="6">work</span>, <span class="w" data-i="7">I</span> <span class="w" data-i="8">talk</span> <span class="w" data-i="9">to</span> <span class="w" data-i="10">my</span> <span class="w" data-i="11">boss</span>, <span class="w" data-i="12">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="13">she</span> <span class="w" data-i="14">helps</span> <span class="w" data-i="15">me</span>.</button><span class="zh" lang="zh-CN">工作上遇到问题时，我会和老板谈，她会帮助我。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>条件句是背景，落点是找 boss、她肯帮忙。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="40.320" data-end-f="45.576" data-start-m="38.616" data-end-m="43.392" data-wi="18" data-text="The money is not great, but I like my team, and I like my customers." aria-label="The money is not great, but I like my team, and I like my customers."><span class="w" data-i="0">The</span> <span class="w" data-i="1">money</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="2">is</span> <span class="w" data-i="3">no<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">great</span>, <span class="chg"><span class="w" data-i="5">but</span> <span class="w" data-i="6">I</span><sup class="say" aria-hidden="true">bud I</sup></span> <span class="w" data-i="7">like</span> <span class="w" data-i="8">my</span> <span class="w" data-i="9">team</span>, <span class="w" data-i="10">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="11">I</span> <span class="w" data-i="12">like</span> <span class="w" data-i="13">my</span> <span class="w" data-i="14">customers</span>.</button><span class="zh" lang="zh-CN">工资不算高，但我喜欢我的团队，也喜欢我的客户。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>钱一般只是让步，转折后的 team 和 customers 才是留下工作的原因。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="45.576" data-end-f="47.472" data-start-m="43.392" data-end-m="45.600" data-wi="19" data-text="Every job has problems." aria-label="Every job has problems."><span class="chg"><span class="w" data-i="0">Every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="1">job</span> <span class="w" data-i="2">has</span> <span class="w" data-i="3">problems</span>.</button><span class="zh" lang="zh-CN">每份工作都有问题。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是 problems 普遍存在，Every 强化范围。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="47.472" data-end-f="52.656" data-start-m="45.600" data-end-m="50.616" data-wi="20" data-text="One day, I want a job with more free time, but now I am happy here." aria-label="One day, I want a job with more free time, but now I am happy here."><span class="w" data-i="0">One</span> <span class="w" data-i="1">day</span>, <span class="w" data-i="2">I</span> <span class="w" data-i="3">want</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">a</span> <span class="w" data-i="5">job</span> <span class="w" data-i="6">with</span> <span class="w" data-i="7">more</span> <span class="w" data-i="8">free</span> <span class="w" data-i="9">time</span>, <span class="w" data-i="10">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="11">now</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="12">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="13">am</span> <span class="w" data-i="14">happy</span> <span class="w" data-i="15">here</span>.</button><span class="zh" lang="zh-CN">总有一天，我想要一份有更多空闲时间的工作，但现在我在这里很开心。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>对比将来想要更多 free time 和现在在这里的满足。</span></div></div></div></section>
-<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="52.656" data-end-f="54.312" data-start-m="50.616" data-end-m="52.584" data-text="Is Tina&#x27;s office busy?" aria-label="Is Tina&#x27;s office busy?">Is Tina&#x27;s<span class="lnk" aria-hidden="true">‿</span> office busy?</button><span class="q-zh" lang="zh-CN">蒂娜的办公室忙吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问办公室是否忙，busy 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="54.312" data-end-f="57.168" data-start-m="52.584" data-end-m="55.128" data-text="Do her colleagues come to meetings on time?" aria-label="Do her colleagues come to meetings on time?">Do her colleagues come to meetings<span class="lnk" aria-hidden="true">‿</span> on time?</button><span class="q-zh" lang="zh-CN">她的同事开会都准时吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问同事是否准时，on time 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.168" data-end-f="59.472" data-start-m="55.128" data-end-m="57.192" data-text="How does she feel in the afternoon?" aria-label="How does she feel in the afternoon?">How does she feel<span class="lnk" aria-hidden="true">‿</span> in <span class="chg">the<sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> afternoon?</button><span class="q-zh" lang="zh-CN">她下午感觉怎么样？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问下午的感受，How 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.472" data-end-f="61.776" data-start-m="57.192" data-end-m="59.640" data-text="Who does she talk to about problems?" aria-label="Who does she talk to about problems?">Who does she talk to<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> problems?</button><span class="q-zh" lang="zh-CN">遇到问题她会跟谁说？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问向谁倾诉问题，Who 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="61.776" data-end-f="63.360" data-start-m="59.640" data-end-m="61.128" data-text="Does she like her team?" aria-label="Does she like her team?">Does she like her team?</button><span class="q-zh" lang="zh-CN">她喜欢她的团队吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢她的团队，team 是对象焦点。</span></div></li></ol></section>
-<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="63.360" data-end-f="66.216" data-start-m="61.128" data-end-m="64.056" data-text="Do you have problems at work or at school?" aria-label="Do you have problems at work or at school?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> have problems<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> work or<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> school?</button><span class="q-zh" lang="zh-CN">你在工作或学校遇到过问题吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>选择疑问句，work 升、school 降，核心是 problems。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="66.216" data-end-f="68.184" data-start-m="64.056" data-end-m="66.120" data-text="What problems do you have?" aria-label="What problems do you have?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> problems <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> have?</button><span class="q-zh" lang="zh-CN">你遇到过什么问题？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问有什么问题，problems 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="68.184" data-end-f="69.192" data-start-m="66.120" data-end-m="67.464" data-text="Are you busy?" aria-label="Are you busy?">Are you busy?</button><span class="q-zh" lang="zh-CN">你忙吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否忙，busy 是唯一焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="69.192" data-end-f="71.016" data-start-m="67.464" data-end-m="69.192" data-text="Do you work long hours?" aria-label="Do you work long hours?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> work long<span class="lnk" aria-hidden="true">‿</span> hours?</button><span class="q-zh" lang="zh-CN">你工作时间长吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问工时是否长，long 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.016" data-end-f="73.632" data-start-m="69.192" data-end-m="71.640" data-text="Do you talk to your boss about problems?" aria-label="Do you talk to your boss about problems?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> talk to your boss<span class="lnk" aria-hidden="true">‿</span> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> problems?</button><span class="q-zh" lang="zh-CN">你会跟老板谈问题吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否找老板谈问题，boss 是对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="73.632" data-end-f="76.248" data-start-m="71.640" data-end-m="74.088" data-text="Is money important at work?" aria-label="Is money important at work?">Is money<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> important<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> work?</button><span class="q-zh" lang="zh-CN">在工作中，钱重要吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问钱在工作里重不重要，important 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="76.248" data-end-f="78.552" data-start-m="74.088" data-end-m="76.392" data-text="Are your colleagues sometimes late?" aria-label="Are your colleagues sometimes late?">Are your colleagues sometimes late?</button><span class="q-zh" lang="zh-CN">你的同事有时会迟到吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问同事是否迟到，late 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.552" data-end-f="81.000" data-start-m="76.392" data-end-m="78.360" data-text="Do you feel tired at work?" aria-label="Do you feel tired at work?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> feel tired<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> work?</button><span class="q-zh" lang="zh-CN">你上班时会觉得累吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问上班是否觉得累，tired 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="81.000" data-end-f="83.208" data-start-m="78.360" data-end-m="80.256" data-text="What can make a job better?" aria-label="What can make a job better?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> can make<span class="lnk" aria-hidden="true">‿</span> a job <span class="chg">better<sup class="say" aria-hidden="true">be-der</sup></span>?</button><span class="q-zh" lang="zh-CN">什么能让工作变得更好？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问怎样让工作变好，better 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="83.208" data-end-f="84.936" data-start-m="80.256" data-end-m="81.840" data-text="Do you like your job?" aria-label="Do you like your job?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like your job?</button><span class="q-zh" lang="zh-CN">你喜欢你的工作吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢自己的工作，job 是对象焦点。</span></div></li></ol></section>
+<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">原速 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
+<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle ctl" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
+<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle ctl" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="2.856" data-end-f="4.200" data-start-m="1.896" data-end-m="2.904" data-text="problem" aria-label="朗读 problem">problem</button><span class="vocab-zh" lang="zh-CN">问题</span></li><li><button type="button" class="s vocab-s" data-start-f="4.200" data-end-f="5.208" data-start-m="2.904" data-end-m="3.912" data-text="busy" aria-label="朗读 busy">busy</button><span class="vocab-zh" lang="zh-CN">忙碌</span></li><li><button type="button" class="s vocab-s" data-start-f="5.208" data-end-f="6.312" data-start-m="3.912" data-end-m="4.920" data-text="money" aria-label="朗读 money">money</button><span class="vocab-zh" lang="zh-CN">钱</span></li><li><button type="button" class="s vocab-s" data-start-f="6.312" data-end-f="7.560" data-start-m="4.920" data-end-m="6.024" data-text="hours" aria-label="朗读 hours">hours</button><span class="vocab-zh" lang="zh-CN">工时</span></li><li><button type="button" class="s vocab-s" data-start-f="7.560" data-end-f="8.664" data-start-m="6.024" data-end-m="7.032" data-text="tired" aria-label="朗读 tired">tired</button><span class="vocab-zh" lang="zh-CN">疲倦</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="8.664" data-end-f="9.768" data-start-m="7.032" data-end-m="7.896" data-text="meeting" aria-label="朗读 meeting"><span class="chg">meeting<sup class="say" aria-hidden="true">mee-ding</sup></span></button><span class="vocab-zh" lang="zh-CN">会议</span></li><li><button type="button" class="s vocab-s" data-start-f="9.768" data-end-f="10.872" data-start-m="7.896" data-end-m="9.072" data-text="colleague" aria-label="朗读 colleague">colleague</button><span class="vocab-zh" lang="zh-CN">同事</span></li><li><button type="button" class="s vocab-s" data-start-f="10.872" data-end-f="12.048" data-start-m="9.072" data-end-m="10.080" data-text="late" aria-label="朗读 late">late</button><span class="vocab-zh" lang="zh-CN">迟到</span></li><li><button type="button" class="s vocab-s" data-start-f="12.048" data-end-f="13.152" data-start-m="10.080" data-end-m="10.944" data-text="help" aria-label="朗读 help">help</button><span class="vocab-zh" lang="zh-CN">帮助</span></li><li><button type="button" class="s vocab-s" data-start-f="13.152" data-end-f="14.328" data-start-m="10.944" data-end-m="12.048" data-text="talk" aria-label="朗读 talk">talk</button><span class="vocab-zh" lang="zh-CN">沟通</span></li></ol></div></div></section>
+<div class="sec-head"><h2>The Conversation</h2><div class="sec-actions"><button type="button" class="loop-all ctl" data-loop-all aria-pressed="false" aria-label="循环朗读正文"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg><span data-loop-label>循环朗读</span></button><button type="button" class="zh-toggle ctl" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.328" data-end-f="16.224" data-start-m="12.048" data-end-m="13.872" data-wi="11" data-text="My name is Tina." aria-label="My name is Tina."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">Tina</span>.</button><span class="zh" lang="zh-CN">我叫蒂娜。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍，名字 Tina 是唯一新信息。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="16.224" data-end-f="19.728" data-start-m="13.872" data-end-m="17.208" data-wi="12" data-text="I like my job, but there are some problems." aria-label="I like my job, but there are some problems."><span class="w" data-i="0">I</span> <span class="w" data-i="1">like</span> <span class="w" data-i="2">my</span> <span class="w" data-i="3">job</span>, <span class="w" data-i="4">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="5">there</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">are</span> <span class="w" data-i="7">some</span> <span class="w" data-i="8">problems</span>.</button><span class="zh" lang="zh-CN">我喜欢我的工作，但也有一些问题。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>先承认喜欢工作是让步，转折后的 problems 才是本段重点。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="19.728" data-end-f="23.544" data-start-m="17.208" data-end-m="20.784" data-wi="13" data-text="My office is very busy, and I work long hours." aria-label="My office is very busy, and I work long hours."><span class="w" data-i="0">My</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">office</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">very</span> <span class="w" data-i="4">busy</span>, <span class="w" data-i="5">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="6">I</span> <span class="w" data-i="7">work</span> <span class="w" data-i="8">long</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="9">hours</span>.</button><span class="zh" lang="zh-CN">我的办公室很忙，我工作时间很长。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个问题：办公室忙、工时 long。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="23.544" data-end-f="27.768" data-start-m="20.784" data-end-m="25.488" data-wi="14" data-text="Sometimes I start at eight in the morning and finish at eight at night." aria-label="Sometimes I start at eight in the morning and finish at eight at night."><span class="w" data-i="0">Sometimes</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">start</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">at</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">eight</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">in</span> <span class="w" data-i="6">the</span> <span class="w" data-i="7">morning</span> <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">finish</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="10">at</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="11">eight</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="12">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="13">night</span>.</button><span class="zh" lang="zh-CN">有时我早上八点开始，晚上八点才结束。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>对比早上八点和晚上八点，第二个 eight 与 night 是落点。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="27.768" data-end-f="31.344" data-start-m="25.488" data-end-m="28.344" data-wi="15" data-text="Sometimes my colleagues are late for meetings." aria-label="Sometimes my colleagues are late for meetings."><span class="w" data-i="0">Sometimes</span> <span class="w" data-i="1">my</span> <span class="w" data-i="2">colleagues</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">are</span> <span class="w" data-i="4">la<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span>e</span> <span class="w" data-i="5">for</span> <span class="w" data-i="6">meetings</span>.</button><span class="zh" lang="zh-CN">有时同事开会会迟到。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>问题点是 late，不是同事本身。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="31.344" data-end-f="35.472" data-start-m="28.344" data-end-m="32.808" data-wi="16" data-text="I am tired in the afternoon, and the work does not stop." aria-label="I am tired in the afternoon, and the work does not stop."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">am</span> <span class="w" data-i="2">tired</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">in</span> <span class="chg"><span class="w" data-i="4">the</span><sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">afternoon</span>, <span class="w" data-i="6">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="7">the</span> <span class="w" data-i="8">work</span> <span class="w" data-i="9">does</span> <span class="w" data-i="10">no<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="11">stop</span>.</button><span class="zh" lang="zh-CN">下午我很累，工作却停不下来。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个问题：下午 tired，工作停不下来。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="35.472" data-end-f="40.320" data-start-m="32.808" data-end-m="38.616" data-wi="17" data-text="When I have a problem at work, I talk to my boss, and she helps me." aria-label="When I have a problem at work, I talk to my boss, and she helps me."><span class="w" data-i="0">When</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">have</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a</span> <span class="w" data-i="4">problem</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="6">work</span>, <span class="w" data-i="7">I</span> <span class="w" data-i="8">talk</span> <span class="w" data-i="9">to</span> <span class="w" data-i="10">my</span> <span class="w" data-i="11">boss</span>, <span class="w" data-i="12">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="13">she</span> <span class="w" data-i="14">helps</span> <span class="w" data-i="15">me</span>.</button><span class="zh" lang="zh-CN">工作上遇到问题时，我会和老板谈，她会帮助我。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>条件句是背景，落点是找 boss、她肯帮忙。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="40.320" data-end-f="45.576" data-start-m="38.616" data-end-m="43.392" data-wi="18" data-text="The money is not great, but I like my team, and I like my customers." aria-label="The money is not great, but I like my team, and I like my customers."><span class="w" data-i="0">The</span> <span class="w" data-i="1">money</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="2">is</span> <span class="w" data-i="3">no<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">great</span>, <span class="chg"><span class="w" data-i="5">but</span> <span class="w" data-i="6">I</span><sup class="say" aria-hidden="true">bud I</sup></span> <span class="w" data-i="7">like</span> <span class="w" data-i="8">my</span> <span class="w" data-i="9">team</span>, <span class="w" data-i="10">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="11">I</span> <span class="w" data-i="12">like</span> <span class="w" data-i="13">my</span> <span class="w" data-i="14">customers</span>.</button><span class="zh" lang="zh-CN">工资不算高，但我喜欢我的团队，也喜欢我的客户。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>钱一般只是让步，转折后的 team 和 customers 才是留下工作的原因。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="45.576" data-end-f="47.472" data-start-m="43.392" data-end-m="45.600" data-wi="19" data-text="Every job has problems." aria-label="Every job has problems."><span class="chg"><span class="w" data-i="0">Every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="1">job</span> <span class="w" data-i="2">has</span> <span class="w" data-i="3">problems</span>.</button><span class="zh" lang="zh-CN">每份工作都有问题。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是 problems 普遍存在，Every 强化范围。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="47.472" data-end-f="52.656" data-start-m="45.600" data-end-m="50.616" data-wi="20" data-text="One day, I want a job with more free time, but now I am happy here." aria-label="One day, I want a job with more free time, but now I am happy here."><span class="w" data-i="0">One</span> <span class="w" data-i="1">day</span>, <span class="w" data-i="2">I</span> <span class="w" data-i="3">want</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="4">a</span> <span class="w" data-i="5">job</span> <span class="w" data-i="6">with</span> <span class="w" data-i="7">more</span> <span class="w" data-i="8">free</span> <span class="w" data-i="9">time</span>, <span class="w" data-i="10">bu<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="11">now</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="12">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="13">am</span> <span class="w" data-i="14">happy</span> <span class="w" data-i="15">here</span>.</button><span class="zh" lang="zh-CN">总有一天，我想要一份有更多空闲时间的工作，但现在我在这里很开心。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>对比将来想要更多 free time 和现在在这里的满足。</span></div></div></div></section>
+<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle ctl" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="52.656" data-end-f="54.312" data-start-m="50.616" data-end-m="52.584" data-text="Is Tina&#x27;s office busy?" aria-label="Is Tina&#x27;s office busy?">Is Tina&#x27;s<span class="lnk" aria-hidden="true">‿</span> office busy?</button><span class="q-zh" lang="zh-CN">蒂娜的办公室忙吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问办公室是否忙，busy 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="54.312" data-end-f="57.168" data-start-m="52.584" data-end-m="55.128" data-text="Do her colleagues come to meetings on time?" aria-label="Do her colleagues come to meetings on time?">Do her colleagues come to meetings<span class="lnk" aria-hidden="true">‿</span> on time?</button><span class="q-zh" lang="zh-CN">她的同事开会都准时吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问同事是否准时，on time 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="57.168" data-end-f="59.472" data-start-m="55.128" data-end-m="57.192" data-text="How does she feel in the afternoon?" aria-label="How does she feel in the afternoon?">How does she feel<span class="lnk" aria-hidden="true">‿</span> in <span class="chg">the<sup class="say" aria-hidden="true">thee</sup></span><span class="lnk" aria-hidden="true">‿</span> afternoon?</button><span class="q-zh" lang="zh-CN">她下午感觉怎么样？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问下午的感受，How 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.472" data-end-f="61.776" data-start-m="57.192" data-end-m="59.640" data-text="Who does she talk to about problems?" aria-label="Who does she talk to about problems?">Who does she talk to<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> problems?</button><span class="q-zh" lang="zh-CN">遇到问题她会跟谁说？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问向谁倾诉问题，Who 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="61.776" data-end-f="63.360" data-start-m="59.640" data-end-m="61.128" data-text="Does she like her team?" aria-label="Does she like her team?">Does she like her team?</button><span class="q-zh" lang="zh-CN">她喜欢她的团队吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢她的团队，team 是对象焦点。</span></div></li></ol></section>
+<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle ctl" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="63.360" data-end-f="66.216" data-start-m="61.128" data-end-m="64.056" data-text="Do you have problems at work or at school?" aria-label="Do you have problems at work or at school?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> have problems<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> work or<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> school?</button><span class="q-zh" lang="zh-CN">你在工作或学校遇到过问题吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>选择疑问句，work 升、school 降，核心是 problems。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="66.216" data-end-f="68.184" data-start-m="64.056" data-end-m="66.120" data-text="What problems do you have?" aria-label="What problems do you have?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> problems <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> have?</button><span class="q-zh" lang="zh-CN">你遇到过什么问题？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问有什么问题，problems 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="68.184" data-end-f="69.192" data-start-m="66.120" data-end-m="67.464" data-text="Are you busy?" aria-label="Are you busy?">Are you busy?</button><span class="q-zh" lang="zh-CN">你忙吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否忙，busy 是唯一焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="69.192" data-end-f="71.016" data-start-m="67.464" data-end-m="69.192" data-text="Do you work long hours?" aria-label="Do you work long hours?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> work long<span class="lnk" aria-hidden="true">‿</span> hours?</button><span class="q-zh" lang="zh-CN">你工作时间长吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问工时是否长，long 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="71.016" data-end-f="73.632" data-start-m="69.192" data-end-m="71.640" data-text="Do you talk to your boss about problems?" aria-label="Do you talk to your boss about problems?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> talk to your boss<span class="lnk" aria-hidden="true">‿</span> abou<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> problems?</button><span class="q-zh" lang="zh-CN">你会跟老板谈问题吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否找老板谈问题，boss 是对象焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="73.632" data-end-f="76.248" data-start-m="71.640" data-end-m="74.088" data-text="Is money important at work?" aria-label="Is money important at work?">Is money<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> important<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> work?</button><span class="q-zh" lang="zh-CN">在工作中，钱重要吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问钱在工作里重不重要，important 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="76.248" data-end-f="78.552" data-start-m="74.088" data-end-m="76.392" data-text="Are your colleagues sometimes late?" aria-label="Are your colleagues sometimes late?">Are your colleagues sometimes late?</button><span class="q-zh" lang="zh-CN">你的同事有时会迟到吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问同事是否迟到，late 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="78.552" data-end-f="81.000" data-start-m="76.392" data-end-m="78.360" data-text="Do you feel tired at work?" aria-label="Do you feel tired at work?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> feel tired<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> work?</button><span class="q-zh" lang="zh-CN">你上班时会觉得累吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问上班是否觉得累，tired 是焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="81.000" data-end-f="83.208" data-start-m="78.360" data-end-m="80.256" data-text="What can make a job better?" aria-label="What can make a job better?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> can make<span class="lnk" aria-hidden="true">‿</span> a job <span class="chg">better<sup class="say" aria-hidden="true">be-der</sup></span>?</button><span class="q-zh" lang="zh-CN">什么能让工作变得更好？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问怎样让工作变好，better 是评价焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="83.208" data-end-f="84.936" data-start-m="80.256" data-end-m="81.840" data-text="Do you like your job?" aria-label="Do you like your job?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like your job?</button><span class="q-zh" lang="zh-CN">你喜欢你的工作吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否喜欢自己的工作，job 是对象焦点。</span></div></li></ol></section>
 <nav class="pager" aria-label="篇目翻页"><a class="pager-btn prev" href="05-04-leadership-in-the-workplace" rel="prev"><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="pager-copy"><span class="pager-kicker">上一篇</span><span class="pager-title">Leadership in the workplace</span></span></a><a class="pager-btn next" href="06-01-e-commerce" rel="next"><span class="pager-copy"><span class="pager-kicker">下一篇</span><span class="pager-title">E-commerce</span></span><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
 </main>
 <script id="spriteMap" type="application/json">{"f":"sprites/9ae5a723048f.mp3","m":"sprites/00373a9c6766.mp3"}</script>
@@ -636,16 +713,9 @@ body.has-player .npesl-theme {
   var ktvWords = null;
   var ktvIndex = -1;
   var seeking = false;
-  var playAllBtn = document.querySelector('[data-play-all]');
-  var playAllLabel = document.querySelector('[data-play-label]');
-  var fullItems = (function () {
-    var items = [];
-    var title = document.querySelector('.title-s');
-    if (title) items.push(title);
-    var sents = document.querySelectorAll('.story .s');
-    for (var i = 0; i < sents.length; i++) items.push(sents[i]);
-    return items;
-  })();
+  var loopBtn = document.querySelector('[data-loop-all]');
+  var loopLabel = document.querySelector('[data-loop-label]');
+  var articleItems = [].slice.call(document.querySelectorAll('.story .s'));
   try {
     var saved = localStorage.getItem('npesl-voice');
     if (saved === 'f' || saved === 'm') voice = saved;
@@ -769,15 +839,15 @@ body.has-player .npesl-theme {
     updateDockSpeed();
   }
 
-  function setPlayAll(on) {
-    if (!playAllBtn) return;
-    playAllBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (playAllLabel) playAllLabel.textContent = on ? '停止' : '朗读全文';
+  function setLoopPlay(on) {
+    if (!loopBtn) return;
+    loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (loopLabel) loopLabel.textContent = on ? '停止循环' : '循环朗读';
   }
 
   function stopPlaylist() {
     playlist = null;
-    setPlayAll(false);
+    setLoopPlay(false);
     stopAudio();
   }
 
@@ -1145,7 +1215,11 @@ body.has-player .npesl-theme {
 
   function playItem(index) {
     if (!playlist) return;
-    if (index >= playlist.items.length) { stopPlaylist(); return; }
+    if (index >= playlist.items.length) {
+      if (playlist.loop && playlist.items.length) playItem(0);
+      else stopPlaylist();
+      return;
+    }
     playlist.index = index;
     var btn = playlist.items[index];
     unmark();
@@ -1173,12 +1247,12 @@ body.has-player .npesl-theme {
     });
   }
 
-  function playAll() {
-    if (playlist) { stopPlaylist(); return; }
-    if (!fullItems.length) return;
-    stopAudio();
-    playlist = { items: fullItems, index: -1 };
-    setPlayAll(true);
+  function playLoop() {
+    if (playlist && playlist.loop) { stopPlaylist(); return; }
+    stopPlaylist();
+    if (!articleItems.length) return;
+    playlist = { items: articleItems, index: -1, loop: true };
+    setLoopPlay(true);
     playItem(0);
   }
 
@@ -1413,9 +1487,9 @@ body.has-player .npesl-theme {
     });
   }
   setSpeed(speed, false);
-  if (playAllBtn) {
-    setPlayAll(false);
-    playAllBtn.addEventListener('click', playAll);
+  if (loopBtn) {
+    setLoopPlay(false);
+    loopBtn.addEventListener('click', playLoop);
   }
 
   if (dockToggle) {

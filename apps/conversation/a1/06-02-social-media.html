@@ -149,6 +149,10 @@ html[data-theme="dark"] {
   color:var(--muted); text-transform:uppercase; line-height:1.3;
 }
 .sec-head > .zh-toggle { flex:none; }
+/* 正文标题行里有两个控件：循环朗读只作用于这篇文章，和中文开关放一起。 */
+.sec-actions {
+  display:flex; align-items:center; gap:10px; flex:none;
+}
 /* 篇末翻页：左下上一篇、右下下一篇。颜色、圆角、阴影全部走主题 token，
    glass 是玻璃圆角，不用单独写。 */
 .pager {
@@ -221,57 +225,19 @@ html[data-theme="dark"] {
   gap:14px; flex-wrap:wrap; margin-top:28px;
 }
 .seg {
-  display:inline-flex; padding:3px; border-radius:999px;
-  background:var(--surface);
+  display:inline-flex; gap:2px;
 }
-.seg button {
-  border:0; background:transparent; color:var(--muted); font:inherit;
-  font-size:13.5px; font-weight:600; padding:6px 15px; border-radius:999px;
-  cursor:pointer; transition:background-color .15s ease,color .15s ease;
-}
-.seg button[aria-pressed="true"] { background:var(--bg); color:var(--fg); }
-.seg button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
 .toolbar-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.speed-group { display:flex; align-items:center; gap:6px; }
-.speed-btn {
-  display:inline-flex; align-items:center; gap:5px;
-  height:32px; padding:0 10px;
-  border:1px solid var(--rule); border-radius:10px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:12.5px; font-weight:500; line-height:1;
-  white-space:nowrap; cursor:pointer;
-}
-.speed-btn:hover { background:var(--blue-tint); }
-.speed-btn[aria-pressed="true"] {
-  border-color:var(--primary); background:var(--primary); color:var(--primary-foreground);
-}
-.speed-btn:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.speed-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .speed-ico { width:12px; height:12px; flex:none; fill:currentColor; }
 .speed-ico .stroke {
   fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all {
-  display:inline-flex; align-items:center; gap:7px;
-  border:1px solid transparent; background:var(--blue); color:var(--on-blue);
-  font:inherit; font-size:13.5px; font-weight:650; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-  transition:background-color .15s ease,color .15s ease;
+.loop-all svg {
+  width:14px; height:14px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
-.play-all:hover { background:var(--blue-hover); }
-.play-all:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-.play-all svg { width:15px; height:15px; fill:currentColor; flex:none; }
-.play-all .stop-icon { display:none; }
-.play-all[aria-pressed="true"] { background:var(--surface-strong); color:var(--fg); }
-.play-all[aria-pressed="true"] .play-icon { display:none; }
-.play-all[aria-pressed="true"] .stop-icon { display:inline; }
-.marks-toggle {
-  border:1px solid var(--rule); background:transparent; color:var(--muted);
-  font:inherit; font-size:13px; font-weight:600; padding:7px 14px;
-  border-radius:999px; cursor:pointer;
-}
-.marks-toggle[aria-pressed="true"] { color:var(--fg); border-color:var(--fg); }
-.marks-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .marks-key {
   display:flex; flex-wrap:wrap; gap:7px 16px; margin:12px 0 0;
   color:var(--muted); font-size:12.5px; line-height:1.5;
@@ -347,15 +313,16 @@ html.marks-off .el { color:inherit; font-weight:inherit; }
   display:block; margin-top:2px; color:var(--muted);
   font-size:14.5px; line-height:1.6; letter-spacing:0;
 }
-.story .stress-note, .qs .stress-note {
-  font-size:13.5px; line-height:1.6; color:var(--muted);
-  background:var(--surface); border-left:3px solid var(--blue);
-  border-radius:0 8px 8px 0; padding:6px 10px; margin-top:7px;
+.story .zh.stress-note, .qs .q-zh.stress-note {
+  display:block; margin-top:8px; padding:5px 10px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--muted);
+  font-size:13px; line-height:1.6;
 }
 .stress-note b {
-  display:inline-block; margin-right:6px; padding:0 6px;
-  border-radius:999px; background:var(--blue-tint); color:var(--blue);
-  font-size:11px; font-weight:700; letter-spacing:.02em;
+  display:inline-block; margin-right:6px; padding:1px 7px;
+  border-radius:8px; background:var(--accent-surface); color:var(--primary);
+  font-size:11px; font-weight:700; line-height:1.5;
   vertical-align:1px;
 }
 /* Karaoke: the spoken part of the sentence lights up word by word. */
@@ -388,21 +355,8 @@ html.zh-hide-conv .qs-conv .q-zh { display:none; }
   font-family:var(--font);
 }
 .zh-float[hidden] { display:none; }
-.zh-toggle {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-width:106px; height:35px; padding:0 12px;
-  border:1px solid var(--rule); border-radius:999px;
-  background:var(--surface); color:var(--fg);
-  font:inherit; font-size:13px; font-weight:650;
-  cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.10);
-  transition:background-color .15s ease, color .15s ease;
-}
-.zh-toggle:hover { background:var(--surface-strong); }
-.zh-toggle .zh-icon { color:var(--blue); font-size:12px; font-weight:700; }
-.zh-toggle .zh-state { color:var(--muted); font-weight:600; }
-.zh-toggle.is-off { color:var(--muted); }
-.zh-toggle.is-off .zh-icon { color:var(--muted); }
-.zh-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.zh-toggle .zh-icon { font-size:12px; font-weight:700; }
+.zh-toggle .zh-state { font-weight:600; }
 body.has-player .page { padding-bottom:140px; }
 /* 播放条贴底、在手机上几乎占满宽度，右下角的主题按钮会被它和关闭键压住。
    按钮不隐藏，只抬到播放条上方（播放条高 62px + 底边 14px + 8px 间隙）。 */
@@ -520,13 +474,136 @@ body.has-player .npesl-theme {
   .kp-speed { padding:8px 6px; }
   .kp-close { width:34px; height:34px; }
   /* .zh-float 的 top/right 不覆盖：和返回按钮同一套 12px / 页面边距。 */
-  .sec-head { gap:12px; }
+  /* 两个控件并排放不下时，整组换到标题下一行右对齐。 */
+  .sec-head { gap:12px; flex-wrap:wrap; }
+  .sec-actions { margin-left:auto; }
   body.has-player .page { padding-bottom:132px; }
   /* 手机上的播放条矮一点（56px），主题按钮跟着降 6px。 */
   body.has-player .npesl-theme {
     bottom:calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background:#ffffff;
+  --foreground:#0f172a;
+  --card:#ffffff;
+  --card-foreground:#0f172a;
+  --popover:#ffffff;
+  --popover-foreground:#0f172a;
+  --primary:#0369a1;
+  --primary-foreground:#ffffff;
+  --secondary:rgba(14,165,233,.07);
+  --secondary-foreground:#0f172a;
+  --muted-surface:rgba(14,165,233,.05);
+  --muted-foreground:#5c6b7a;
+  --accent-surface:rgba(14,165,233,.12);
+  --surface-hover:rgba(14,165,233,.14);
+  --surface-press:rgba(14,165,233,.2);
+  --accent-foreground:#0f172a;
+  --border:#d8e4ee;
+  --input:rgba(3,105,161,.26);
+  --ring:#0284c7;
+  --hairline:inset 0 1px 0 rgba(15,23,42,.04);
+  --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
+  --shadow-control:0 1px 3px rgba(15,23,42,.08);
+  --shadow-popover:var(--hairline),0 12px 36px -12px rgba(15,23,42,.22),
+    0 2px 8px -2px rgba(15,23,42,.1);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.24),
+    0 2px 6px rgba(14,165,233,.28);
+  --pron-link:#0369a1;
+  --pron-change:#b8420c;
+  --pron-elide:#7c3aed;
+  --pron-sg:#64748b;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background:#0b1620;
+  --foreground:#e6f3fb;
+  --card:#111f2a;
+  --card-foreground:#e6f3fb;
+  --popover:#162836;
+  --popover-foreground:#e6f3fb;
+  --primary:#38bdf8;
+  --primary-foreground:#082032;
+  --secondary:rgba(56,189,248,.08);
+  --secondary-foreground:#e6f3fb;
+  --muted-surface:rgba(56,189,248,.07);
+  --muted-foreground:#a8bcc9;
+  --accent-surface:rgba(56,189,248,.14);
+  --surface-hover:rgba(56,189,248,.12);
+  --surface-press:rgba(56,189,248,.18);
+  --accent-foreground:#e6f3fb;
+  --border:rgba(120,180,215,.22);
+  --input:rgba(56,189,248,.28);
+  --ring:#7dd3fc;
+  --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
+  --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
+  --shadow-control:0 1px 3px rgba(2,8,14,.35);
+  --shadow-popover:var(--hairline),0 14px 42px -12px rgba(2,8,14,.65),
+    0 2px 8px -2px rgba(2,8,14,.4);
+  --shadow-primary:inset 0 1px 0 rgba(255,255,255,.2),
+    0 2px 8px rgba(2,8,14,.4);
+  --pron-link:#7dd3fc;
+  --pron-change:#fca5a5;
+  --pron-elide:#c4b5fd;
+  --pron-sg:#93a8b6;
+}
+
+/* 五类控件共用一套外观；语义只留在图标和文字上。 */
+html[data-theme] button.ctl {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; min-width:40px; padding:0 12px;
+  border:1px solid var(--border); border-radius:var(--radius-control,10px);
+  background:var(--muted-surface); color:var(--foreground);
+  font-family:var(--font); font-size:13px; font-weight:600; line-height:1;
+  box-shadow:none; white-space:nowrap; cursor:pointer;
+  transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover); color:var(--foreground);
+}
+html[data-theme] button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] button.ctl:focus-visible {
+  outline:2px solid var(--ring); outline-offset:1px;
+}
+/* 分段组的内层按钮嵌在同一层里，只有尺寸小一档。 */
+html[data-theme] .seg { padding:2px; }
+html[data-theme] .seg button.ctl {
+  height:30px; padding:0 12px; border-color:transparent;
+  border-radius:8px; background:transparent; font-weight:600;
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):hover {
+  background:var(--surface-hover);
+}
+html[data-theme] .seg button.ctl:not([aria-pressed="true"]):active {
+  background:var(--surface-press);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"] {
+  border-color:var(--primary); background:var(--primary);
+  color:var(--primary-foreground); box-shadow:var(--shadow-primary);
+}
+html[data-theme] .seg button.ctl[aria-pressed="true"]:hover {
+  background:var(--primary); color:var(--primary-foreground);
+}
+html[data-theme] .voice-ico {
+  display:inline-flex; align-items:center; padding-left:8px; opacity:.6;
+}
+html[data-theme] button.zh-toggle.ctl { min-width:106px; }
+html[data-theme] button.zh-toggle.ctl .zh-icon { color:inherit; }
+html[data-theme] button.zh-toggle.ctl .zh-state { color:inherit; }
+html[data-theme] button.ctl.is-off { color:var(--muted); }
+html[data-theme] button.ctl.is-off .zh-icon { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -535,15 +612,15 @@ body.has-player .npesl-theme {
 <p class="unit-label">UNIT 6: SOCIAL MEDIA AND THE INTERNET</p>
 <h1><button type="button" class="s title-s" data-start-f="0.000" data-end-f="1.824" data-start-m="0.000" data-end-m="1.416" data-text="Social media" aria-label="朗读标题 Social media">Social media<svg class="spk" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button></h1>
 <p class="zh-title" lang="zh-CN">社交媒体</p>
-<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true" style="display:inline-flex;align-items:center;padding-left:10px;opacity:.55"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" data-voice="f" aria-pressed="true">女声</button><button type="button" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn" data-speed-set="1" aria-pressed="true" aria-label="恢复常速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>恢复</span></button><button type="button" class="speed-btn" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="play-all" data-play-all aria-pressed="false"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span data-play-label>朗读全文</span></button><button type="button" class="marks-toggle" data-marks-toggle aria-pressed="true">标记</button></div></div>
+<div class="toolbar"><div class="seg" role="group" aria-label="读音"><span class="voice-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></span><button type="button" class="ctl" data-voice="f" aria-pressed="true">女声</button><button type="button" class="ctl" data-voice="m" aria-pressed="false">男声</button></div><div class="speed-group" role="group" aria-label="语速"><button type="button" class="speed-btn ctl" data-speed-set="0.75" aria-pressed="false" aria-label="慢速 0.75×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.5" y="4" width="3" height="8" rx="1"/></svg><span>慢速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1" aria-pressed="true" aria-label="原速 1×"><svg class="speed-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stroke" d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path class="stroke" d="M3.5 4.5v5h5"/></svg><span>原速</span></button><button type="button" class="speed-btn ctl" data-speed-set="1.25" aria-pressed="false" aria-label="快速 1.25×"><svg class="speed-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4" width="3" height="8" rx="1"/><rect x="8" y="1" width="3" height="11" rx="1"/></svg><span>快速</span></button></div><div class="toolbar-right"><button type="button" class="marks-toggle ctl" data-marks-toggle aria-pressed="true">标记</button></div></div>
 <div class="marks-key" aria-label="发音标记说明"><span><b class="lnk">‿</b> 连读 <span class="glide-note">j/w</span></span><span><b class="el">(t)</b> 省略</span><span><b class="chg">变音</b> <sup class="say">didja</sup></span></div>
 <div class="audio-status" data-audio-status role="status" aria-live="polite"></div>
-<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">恢复 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
-<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
-<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="1.824" data-end-f="3.480" data-start-m="1.416" data-end-m="2.832" data-text="social media" aria-label="朗读 social media">social media</button><span class="vocab-zh" lang="zh-CN">社交媒体</span></li><li><button type="button" class="s vocab-s" data-start-f="3.480" data-end-f="4.896" data-start-m="2.832" data-end-m="4.080" data-text="photo" aria-label="朗读 photo">photo</button><span class="vocab-zh" lang="zh-CN">照片</span></li><li><button type="button" class="s vocab-s" data-start-f="4.896" data-end-f="5.760" data-start-m="4.080" data-end-m="5.088" data-text="post" aria-label="朗读 post">post</button><span class="vocab-zh" lang="zh-CN">发布</span></li><li><button type="button" class="s vocab-s" data-start-f="5.760" data-end-f="6.936" data-start-m="5.088" data-end-m="6.192" data-text="like" aria-label="朗读 like">like</button><span class="vocab-zh" lang="zh-CN">点赞</span></li><li><button type="button" class="s vocab-s" data-start-f="6.936" data-end-f="8.280" data-start-m="6.192" data-end-m="7.296" data-text="message" aria-label="朗读 message">message</button><span class="vocab-zh" lang="zh-CN">消息</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="8.280" data-end-f="9.456" data-start-m="7.296" data-end-m="8.160" data-text="phone" aria-label="朗读 phone">phone</button><span class="vocab-zh" lang="zh-CN">手机</span></li><li><button type="button" class="s vocab-s" data-start-f="9.456" data-end-f="10.632" data-start-m="8.160" data-end-m="9.264" data-text="share" aria-label="朗读 share">share</button><span class="vocab-zh" lang="zh-CN">分享</span></li><li><button type="button" class="s vocab-s" data-start-f="10.632" data-end-f="11.808" data-start-m="9.264" data-end-m="10.200" data-text="comment" aria-label="朗读 comment">comment</button><span class="vocab-zh" lang="zh-CN">评论</span></li><li><button type="button" class="s vocab-s" data-start-f="11.808" data-end-f="12.912" data-start-m="10.200" data-end-m="11.136" data-text="time" aria-label="朗读 time">time</button><span class="vocab-zh" lang="zh-CN">时间</span></li><li><button type="button" class="s vocab-s" data-start-f="12.912" data-end-f="14.400" data-start-m="11.136" data-end-m="12.552" data-text="face to face" aria-label="朗读 face to face">face to face</button><span class="vocab-zh" lang="zh-CN">面对面</span></li></ol></div></div></section>
-<div class="sec-head"><h2>The Conversation</h2><button type="button" class="zh-toggle" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.400" data-end-f="15.984" data-start-m="12.552" data-end-m="14.376" data-wi="11" data-text="My name is Alex." aria-label="My name is Alex."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">Alex</span>.</button><span class="zh" lang="zh-CN">我叫亚历克斯。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍的新信息落在名字 Alex 上。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="15.984" data-end-f="18.528" data-start-m="14.376" data-end-m="16.992" data-wi="12" data-text="I use social media every day." aria-label="I use social media every day."><span class="w" data-i="0">I</span> <span class="w" data-i="1">use</span> <span class="w" data-i="2">social</span> <span class="w" data-i="3">media</span> <span class="chg"><span class="w" data-i="4">every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="5">day</span>.</button><span class="zh" lang="zh-CN">我每天都用社交媒体。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是使用频率，every day 的重音落在 day 上。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="18.528" data-end-f="23.232" data-start-m="16.992" data-end-m="21.528" data-wi="13" data-text="In the morning, I look at my phone and read messages from my friends." aria-label="In the morning, I look at my phone and read messages from my friends."><span class="w" data-i="0">In</span> <span class="w" data-i="1">the</span> <span class="w" data-i="2">morning</span>, <span class="w" data-i="3">I</span> <span class="w" data-i="4">look</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="6">my</span> <span class="w" data-i="7">phone</span> <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">rea<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="10">messages</span> <span class="w" data-i="11">from</span> <span class="w" data-i="12">my</span> <span class="w" data-i="13">friends</span>.</button><span class="zh" lang="zh-CN">早上，我看手机，读朋友们发来的消息。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个动作中核心是读朋友的消息，phone 和 morning 只是背景。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="23.232" data-end-f="25.848" data-start-m="21.528" data-end-m="23.976" data-wi="14" data-text="I answer two or three before breakfast." aria-label="I answer two or three before breakfast."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">answer</span> <span class="w" data-i="2">two</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="3">or</span> <span class="w" data-i="4">three</span> <span class="w" data-i="5">before</span> <span class="w" data-i="6">breakfast</span>.</button><span class="zh" lang="zh-CN">早饭前我会回复两三条。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是数量「两三条」，three 收尾，before breakfast 交代时间。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="25.848" data-end-f="30.072" data-start-m="23.976" data-end-m="28.680" data-wi="15" data-text="I post photos of my food, my dog, and my trips." aria-label="I post photos of my food, my dog, and my trips."><span class="w" data-i="0">I</span> <span class="w" data-i="1">pos<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="2">photos</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">of</span> <span class="w" data-i="4">my</span> <span class="w" data-i="5">food</span>, <span class="w" data-i="6">my</span> <span class="w" data-i="7">dog</span>, <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">my</span> <span class="w" data-i="10">trips</span>.</button><span class="zh" lang="zh-CN">我会发自己做的食物、我的狗和旅行时的照片。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是发照片，列举的 food/dog 升调，末项 trips 降调。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="30.072" data-end-f="33.096" data-start-m="28.680" data-end-m="31.464" data-wi="16" data-text="My friends like and comment on my photos." aria-label="My friends like and comment on my photos."><span class="w" data-i="0">My</span> <span class="w" data-i="1">friends</span> <span class="w" data-i="2">like</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">comment</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">on</span> <span class="w" data-i="6">my</span> <span class="w" data-i="7">photos</span>.</button><span class="zh" lang="zh-CN">朋友们会点赞、评论。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>朋友的两个反应中，核心在评论，like 是伴随动作。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="33.096" data-end-f="35.880" data-start-m="31.464" data-end-m="34.248" data-wi="17" data-text="I also share funny stories and songs." aria-label="I also share funny stories and songs."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">also</span> <span class="w" data-i="2">share</span> <span class="w" data-i="3">funny</span> <span class="w" data-i="4">stories</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">songs</span>.</button><span class="zh" lang="zh-CN">我也会分享有趣的故事和歌曲。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>照片之外补充分享的内容；share 是承接动作，新信息是 funny stories 和 songs，两项走列举升降调。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="35.880" data-end-f="39.528" data-start-m="34.248" data-end-m="37.752" data-wi="18" data-text="Social media is fun, but it takes a lot of time." aria-label="Social media is fun, but it takes a lot of time."><span class="w" data-i="0">Social</span> <span class="w" data-i="1">media</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">fun</span>, <span class="chg"><span class="w" data-i="4">but</span> <span class="w" data-i="5">it</span><sup class="say" aria-hidden="true">budit</sup></span> <span class="w" data-i="6">takes</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="7">a</span> <span class="w" data-i="8">lot</span> <span class="w" data-i="9">of</span><sup class="say" aria-hidden="true">a lotta</sup></span> <span class="w" data-i="10">time</span>.</button><span class="zh" lang="zh-CN">社交媒体很有趣，但很花时间。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>先承认有趣（让步），转折后的落点才是耗时；fun 作让步衬托，time 主重音，lot 作程度。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="39.528" data-end-f="42.456" data-start-m="37.752" data-end-m="40.680" data-wi="19" data-text="Sometimes I look at my phone for two hours!" aria-label="Sometimes I look at my phone for two hours!"><span class="w" data-i="0">Sometimes</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">look</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">my</span> <span class="w" data-i="5">phone</span> <span class="w" data-i="6">for</span> <span class="w" data-i="7">two</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="8">hours</span>!</button><span class="zh" lang="zh-CN">有时我会看两个小时手机！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是时长，two hours 的重音落在 hours 上。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="42.456" data-end-f="46.752" data-start-m="40.680" data-end-m="44.496" data-wi="20" data-text="Now I try to use it less, and I call my friends." aria-label="Now I try to use it less, and I call my friends."><span class="w" data-i="0">Now</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="1">I</span> <span class="w" data-i="2">try</span> <span class="w" data-i="3">to</span> <span class="w" data-i="4">use</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">i<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="6">less</span>, <span class="w" data-i="7">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">I</span> <span class="w" data-i="9">call</span> <span class="w" data-i="10">my</span> <span class="w" data-i="11">friends</span>.</button><span class="zh" lang="zh-CN">现在我尽量少用，多给朋友打电话。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>现在两方面改变：少刷手机、改用电话联系朋友。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="46.752" data-end-f="49.296" data-start-m="44.496" data-end-m="47.112" data-wi="21" data-text="I want to talk to people face to face." aria-label="I want to talk to people face to face."><span class="w" data-i="0">I</span> <span class="chg"><span class="w" data-i="1">want</span> <span class="w" data-i="2">to</span><sup class="say" aria-hidden="true">wanna</sup></span> <span class="w" data-i="3">talk</span> <span class="w" data-i="4">to</span> <span class="w" data-i="5">people</span> <span class="w" data-i="6">face</span> <span class="w" data-i="7">to</span> <span class="w" data-i="8">face</span>.</button><span class="zh" lang="zh-CN">我想和人面对面聊天。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>核心是面对面交流，重音落在短语收尾的 face 上。</span></div></div></div></section>
-<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="49.296" data-end-f="52.320" data-start-m="47.112" data-end-m="49.248" data-text="When does Alex use social media?" aria-label="When does Alex use social media?">When does<span class="lnk" aria-hidden="true">‿</span> Alex use social media?</button><span class="q-zh" lang="zh-CN">Alex什么时候使用社交媒体？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问时间，When 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="52.320" data-end-f="54.216" data-start-m="49.248" data-end-m="50.664" data-text="What does he post?" aria-label="What does he post?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does he post?</button><span class="q-zh" lang="zh-CN">他会发布什么内容？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问发什么内容，What 是信息焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="54.216" data-end-f="56.904" data-start-m="50.664" data-end-m="53.448" data-text="What do his friends do with his photos?" aria-label="What do his friends do with his photos?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> do his friends do with his photos?</button><span class="q-zh" lang="zh-CN">他的朋友们会拿他的照片做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问朋友拿照片做什么，What 是信息焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="56.904" data-end-f="59.760" data-start-m="53.448" data-end-m="56.136" data-text="How long does he sometimes look at his phone?" aria-label="How long does he sometimes look at his phone?">How long does he sometimes look<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> his phone?</button><span class="q-zh" lang="zh-CN">他有时候会看手机看多长时间？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问时长，long 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.760" data-end-f="61.896" data-start-m="56.136" data-end-m="58.032" data-text="What does Alex want to do?" aria-label="What does Alex want to do?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does<span class="lnk" aria-hidden="true">‿</span> Alex <span class="chg">want to<sup class="say" aria-hidden="true">wanna</sup></span> do?</button><span class="q-zh" lang="zh-CN">Alex想做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想做什么，What 是信息焦点。</span></div></li></ol></section>
-<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="61.896" data-end-f="63.960" data-start-m="58.032" data-end-m="59.856" data-text="Do you use social media?" aria-label="Do you use social media?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> use social media?</button><span class="q-zh" lang="zh-CN">你用社交媒体吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否使用社交媒体，焦点在 media。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="63.960" data-end-f="65.784" data-start-m="59.856" data-end-m="61.512" data-text="Which app do you like?" aria-label="Which app do you like?">Which<span class="lnk" aria-hidden="true">‿</span> app <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like?</button><span class="q-zh" lang="zh-CN">你喜欢哪个App？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问喜欢哪个应用，app 是被问的核心。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="65.784" data-end-f="69.192" data-start-m="61.512" data-end-m="63.960" data-text="How many hours a day do you use it?" aria-label="How many hours a day do you use it?">How many<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> hours<span class="lnk" aria-hidden="true">‿</span> a day <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> use<span class="lnk" aria-hidden="true">‿</span> it?</button><span class="q-zh" lang="zh-CN">你每天用它几个小时？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问每天用几小时，hours 是数量焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="69.192" data-end-f="70.848" data-start-m="63.960" data-end-m="65.688" data-text="Do you post photos?" aria-label="Do you post photos?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> pos<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> photos?</button><span class="q-zh" lang="zh-CN">你会发照片吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否发照片，photos 是核心对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="70.848" data-end-f="73.776" data-start-m="65.688" data-end-m="68.304" data-text="Do you like and comment on photos?" aria-label="Do you like and comment on photos?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like<span class="lnk" aria-hidden="true">‿</span> an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> comment<span class="lnk" aria-hidden="true">‿</span> on photos?</button><span class="q-zh" lang="zh-CN">你会给照片点赞和评论吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>两个动作中核心是评论，like 是伴随动作。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="73.776" data-end-f="75.744" data-start-m="68.304" data-end-m="71.232" data-text="Is social media good or bad?" aria-label="Is social media good or bad?">Is social media good<span class="lnk" aria-hidden="true">‿</span> or bad?</button><span class="q-zh" lang="zh-CN">社交媒体是好还是坏？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>选择疑问，good 升、bad 降，话题核心是 media。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="75.744" data-end-f="77.808" data-start-m="71.232" data-end-m="73.296" data-text="Do you take a lot of photos?" aria-label="Do you take a lot of photos?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> take<span class="lnk" aria-hidden="true">‿</span> <span class="chg">a lot of<sup class="say" aria-hidden="true">a lotta</sup></span> photos?</button><span class="q-zh" lang="zh-CN">你拍很多照片吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否拍很多照片，photos 是核心，lot 表数量。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="77.808" data-end-f="80.256" data-start-m="73.296" data-end-m="75.984" data-text="Do you send messages or call?" aria-label="Do you send messages or call?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> sen<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> messages or call?</button><span class="q-zh" lang="zh-CN">你是发消息还是打电话？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>选择疑问：发消息还是打电话，messages 升、call 降。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.256" data-end-f="82.944" data-start-m="75.984" data-end-m="78.768" data-text="Does social media take a lot of your time?" aria-label="Does social media take a lot of your time?">Does social media take<span class="lnk" aria-hidden="true">‿</span> <span class="chg">a lot of<sup class="say" aria-hidden="true">a lotta</sup></span> your time?</button><span class="q-zh" lang="zh-CN">社交媒体会占用你很多时间吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否占用大量时间，time 是核心。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="82.944" data-end-f="85.320" data-start-m="78.768" data-end-m="81.144" data-text="Do you talk to friends face to face?" aria-label="Do you talk to friends face to face?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> talk to friends face to face?</button><span class="q-zh" lang="zh-CN">你会和朋友面对面聊天吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>核心是面对面交流，重音落在短语收尾的 face 上。</span></div></li></ol></section>
+<div class="kplayer" data-kplayer role="region" aria-label="句子播放器" hidden><button type="button" class="kp-toggle" data-kp-toggle aria-pressed="false" aria-label="播放"><svg class="kp-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="kp-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button><div class="kp-body"><input type="range" class="kp-range" min="0" max="1" step="0.01" value="0" data-kp-range aria-label="句子进度"><span class="kp-time" data-kp-time>0:00 / 0:00</span></div><div class="kp-speed-wrap"><button type="button" class="kp-speed" data-kp-speed aria-haspopup="menu" aria-expanded="false" aria-label="语速"><span data-kp-speed-label>1×</span><svg class="kp-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="kp-speed-menu" data-kp-speed-menu role="menu" aria-label="选择本句语速" hidden><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="0.75">慢速 0.75×</button><button type="button" role="menuitemradio" aria-checked="true" data-kp-rate="1">原速 1×</button><button type="button" role="menuitemradio" aria-checked="false" data-kp-rate="1.25">快速 1.25×</button></div></div><button type="button" class="kp-close" data-kp-close aria-label="关闭播放器">✕</button></div>
+<div class="zh-float" data-zh-float hidden><button type="button" class="zh-toggle ctl" data-zh-toggle aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div>
+<div class="sec-head"><h2>Key Vocabulary &amp; Expressions</h2><button type="button" class="zh-toggle ctl" data-zh-for="vocab" aria-pressed="true" aria-label="词汇中文开"><span class="zh-icon">中</span><span data-zh-label>词汇</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card vocab-card"><div class="vocab"><div class="col-l"><ol><li><button type="button" class="s vocab-s" data-start-f="1.824" data-end-f="3.480" data-start-m="1.416" data-end-m="2.832" data-text="social media" aria-label="朗读 social media">social media</button><span class="vocab-zh" lang="zh-CN">社交媒体</span></li><li><button type="button" class="s vocab-s" data-start-f="3.480" data-end-f="4.896" data-start-m="2.832" data-end-m="4.080" data-text="photo" aria-label="朗读 photo">photo</button><span class="vocab-zh" lang="zh-CN">照片</span></li><li><button type="button" class="s vocab-s" data-start-f="4.896" data-end-f="5.760" data-start-m="4.080" data-end-m="5.088" data-text="post" aria-label="朗读 post">post</button><span class="vocab-zh" lang="zh-CN">发布</span></li><li><button type="button" class="s vocab-s" data-start-f="5.760" data-end-f="6.936" data-start-m="5.088" data-end-m="6.192" data-text="like" aria-label="朗读 like">like</button><span class="vocab-zh" lang="zh-CN">点赞</span></li><li><button type="button" class="s vocab-s" data-start-f="6.936" data-end-f="8.280" data-start-m="6.192" data-end-m="7.296" data-text="message" aria-label="朗读 message">message</button><span class="vocab-zh" lang="zh-CN">消息</span></li></ol></div><div class="col-r"><ol start="6"><li><button type="button" class="s vocab-s" data-start-f="8.280" data-end-f="9.456" data-start-m="7.296" data-end-m="8.160" data-text="phone" aria-label="朗读 phone">phone</button><span class="vocab-zh" lang="zh-CN">手机</span></li><li><button type="button" class="s vocab-s" data-start-f="9.456" data-end-f="10.632" data-start-m="8.160" data-end-m="9.264" data-text="share" aria-label="朗读 share">share</button><span class="vocab-zh" lang="zh-CN">分享</span></li><li><button type="button" class="s vocab-s" data-start-f="10.632" data-end-f="11.808" data-start-m="9.264" data-end-m="10.200" data-text="comment" aria-label="朗读 comment">comment</button><span class="vocab-zh" lang="zh-CN">评论</span></li><li><button type="button" class="s vocab-s" data-start-f="11.808" data-end-f="12.912" data-start-m="10.200" data-end-m="11.136" data-text="time" aria-label="朗读 time">time</button><span class="vocab-zh" lang="zh-CN">时间</span></li><li><button type="button" class="s vocab-s" data-start-f="12.912" data-end-f="14.400" data-start-m="11.136" data-end-m="12.552" data-text="face to face" aria-label="朗读 face to face">face to face</button><span class="vocab-zh" lang="zh-CN">面对面</span></li></ol></div></div></section>
+<div class="sec-head"><h2>The Conversation</h2><div class="sec-actions"><button type="button" class="loop-all ctl" data-loop-all aria-pressed="false" aria-label="循环朗读正文"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/></svg><span data-loop-label>循环朗读</span></button><button type="button" class="zh-toggle ctl" data-zh-for="body" aria-pressed="true" aria-label="正文中文开"><span class="zh-icon">中</span><span data-zh-label>正文</span><span class="zh-state" data-zh-state>开</span></button></div></div><section class="content-card"><div class="story"><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="14.400" data-end-f="15.984" data-start-m="12.552" data-end-m="14.376" data-wi="11" data-text="My name is Alex." aria-label="My name is Alex."><span class="w" data-i="0">My</span> <span class="w" data-i="1">name</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="2">is</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">Alex</span>.</button><span class="zh" lang="zh-CN">我叫亚历克斯。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>自我介绍的新信息落在名字 Alex 上。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="15.984" data-end-f="18.528" data-start-m="14.376" data-end-m="16.992" data-wi="12" data-text="I use social media every day." aria-label="I use social media every day."><span class="w" data-i="0">I</span> <span class="w" data-i="1">use</span> <span class="w" data-i="2">social</span> <span class="w" data-i="3">media</span> <span class="chg"><span class="w" data-i="4">every</span><sup class="say" aria-hidden="true">ev&#x27;ry</sup></span> <span class="w" data-i="5">day</span>.</button><span class="zh" lang="zh-CN">我每天都用社交媒体。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是使用频率，every day 的重音落在 day 上。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="18.528" data-end-f="23.232" data-start-m="16.992" data-end-m="21.528" data-wi="13" data-text="In the morning, I look at my phone and read messages from my friends." aria-label="In the morning, I look at my phone and read messages from my friends."><span class="w" data-i="0">In</span> <span class="w" data-i="1">the</span> <span class="w" data-i="2">morning</span>, <span class="w" data-i="3">I</span> <span class="w" data-i="4">look</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="6">my</span> <span class="w" data-i="7">phone</span> <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">rea<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="10">messages</span> <span class="w" data-i="11">from</span> <span class="w" data-i="12">my</span> <span class="w" data-i="13">friends</span>.</button><span class="zh" lang="zh-CN">早上，我看手机，读朋友们发来的消息。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>两个动作中核心是读朋友的消息，phone 和 morning 只是背景。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="23.232" data-end-f="25.848" data-start-m="21.528" data-end-m="23.976" data-wi="14" data-text="I answer two or three before breakfast." aria-label="I answer two or three before breakfast."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">answer</span> <span class="w" data-i="2">two</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="3">or</span> <span class="w" data-i="4">three</span> <span class="w" data-i="5">before</span> <span class="w" data-i="6">breakfast</span>.</button><span class="zh" lang="zh-CN">早饭前我会回复两三条。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是数量「两三条」，three 收尾，before breakfast 交代时间。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="25.848" data-end-f="30.072" data-start-m="23.976" data-end-m="28.680" data-wi="15" data-text="I post photos of my food, my dog, and my trips." aria-label="I post photos of my food, my dog, and my trips."><span class="w" data-i="0">I</span> <span class="w" data-i="1">pos<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="2">photos</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">of</span> <span class="w" data-i="4">my</span> <span class="w" data-i="5">food</span>, <span class="w" data-i="6">my</span> <span class="w" data-i="7">dog</span>, <span class="w" data-i="8">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="9">my</span> <span class="w" data-i="10">trips</span>.</button><span class="zh" lang="zh-CN">我会发自己做的食物、我的狗和旅行时的照片。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是发照片，列举的 food/dog 升调，末项 trips 降调。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="30.072" data-end-f="33.096" data-start-m="28.680" data-end-m="31.464" data-wi="16" data-text="My friends like and comment on my photos." aria-label="My friends like and comment on my photos."><span class="w" data-i="0">My</span> <span class="w" data-i="1">friends</span> <span class="w" data-i="2">like</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="4">comment</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">on</span> <span class="w" data-i="6">my</span> <span class="w" data-i="7">photos</span>.</button><span class="zh" lang="zh-CN">朋友们会点赞、评论。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>朋友的两个反应中，核心在评论，like 是伴随动作。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="33.096" data-end-f="35.880" data-start-m="31.464" data-end-m="34.248" data-wi="17" data-text="I also share funny stories and songs." aria-label="I also share funny stories and songs."><span class="w" data-i="0">I</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> <span class="w" data-i="1">also</span> <span class="w" data-i="2">share</span> <span class="w" data-i="3">funny</span> <span class="w" data-i="4">stories</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span></span> <span class="w" data-i="6">songs</span>.</button><span class="zh" lang="zh-CN">我也会分享有趣的故事和歌曲。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>照片之外补充分享的内容；share 是承接动作，新信息是 funny stories 和 songs，两项走列举升降调。</span></div></div><div class="para"><div class="sent"><button type="button" class="s ktv" data-start-f="35.880" data-end-f="39.528" data-start-m="34.248" data-end-m="37.752" data-wi="18" data-text="Social media is fun, but it takes a lot of time." aria-label="Social media is fun, but it takes a lot of time."><span class="w" data-i="0">Social</span> <span class="w" data-i="1">media</span> <span class="w" data-i="2">is</span> <span class="w" data-i="3">fun</span>, <span class="chg"><span class="w" data-i="4">but</span> <span class="w" data-i="5">it</span><sup class="say" aria-hidden="true">budit</sup></span> <span class="w" data-i="6">takes</span><span class="lnk" aria-hidden="true">‿</span> <span class="chg"><span class="w" data-i="7">a</span> <span class="w" data-i="8">lot</span> <span class="w" data-i="9">of</span><sup class="say" aria-hidden="true">a lotta</sup></span> <span class="w" data-i="10">time</span>.</button><span class="zh" lang="zh-CN">社交媒体很有趣，但很花时间。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>先承认有趣（让步），转折后的落点才是耗时；fun 作让步衬托，time 主重音，lot 作程度。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="39.528" data-end-f="42.456" data-start-m="37.752" data-end-m="40.680" data-wi="19" data-text="Sometimes I look at my phone for two hours!" aria-label="Sometimes I look at my phone for two hours!"><span class="w" data-i="0">Sometimes</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="1">I</span> <span class="w" data-i="2">look</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="3">a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="4">my</span> <span class="w" data-i="5">phone</span> <span class="w" data-i="6">for</span> <span class="w" data-i="7">two</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="8">hours</span>!</button><span class="zh" lang="zh-CN">有时我会看两个小时手机！</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>焦点是时长，two hours 的重音落在 hours 上。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="42.456" data-end-f="46.752" data-start-m="40.680" data-end-m="44.496" data-wi="20" data-text="Now I try to use it less, and I call my friends." aria-label="Now I try to use it less, and I call my friends."><span class="w" data-i="0">Now</span><span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">w</sup> <span class="w" data-i="1">I</span> <span class="w" data-i="2">try</span> <span class="w" data-i="3">to</span> <span class="w" data-i="4">use</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="5">i<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span></span> <span class="w" data-i="6">less</span>, <span class="w" data-i="7">and</span><span class="lnk" aria-hidden="true">‿</span> <span class="w" data-i="8">I</span> <span class="w" data-i="9">call</span> <span class="w" data-i="10">my</span> <span class="w" data-i="11">friends</span>.</button><span class="zh" lang="zh-CN">现在我尽量少用，多给朋友打电话。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>现在两方面改变：少刷手机、改用电话联系朋友。</span></div><div class="sent"><button type="button" class="s ktv" data-start-f="46.752" data-end-f="49.296" data-start-m="44.496" data-end-m="47.112" data-wi="21" data-text="I want to talk to people face to face." aria-label="I want to talk to people face to face."><span class="w" data-i="0">I</span> <span class="chg"><span class="w" data-i="1">want</span> <span class="w" data-i="2">to</span><sup class="say" aria-hidden="true">wanna</sup></span> <span class="w" data-i="3">talk</span> <span class="w" data-i="4">to</span> <span class="w" data-i="5">people</span> <span class="w" data-i="6">face</span> <span class="w" data-i="7">to</span> <span class="w" data-i="8">face</span>.</button><span class="zh" lang="zh-CN">我想和人面对面聊天。</span><span class="zh stress-note" lang="zh-CN"><b>重音</b>核心是面对面交流，重音落在短语收尾的 face 上。</span></div></div></div></section>
+<div class="sec-head"><h2>Comprehension Questions</h2><button type="button" class="zh-toggle ctl" data-zh-for="comp" aria-pressed="true" aria-label="阅读题中文开"><span class="zh-icon">中</span><span data-zh-label>阅读题</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-comp"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="49.296" data-end-f="52.320" data-start-m="47.112" data-end-m="49.248" data-text="When does Alex use social media?" aria-label="When does Alex use social media?">When does<span class="lnk" aria-hidden="true">‿</span> Alex use social media?</button><span class="q-zh" lang="zh-CN">Alex什么时候使用社交媒体？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问时间，When 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="52.320" data-end-f="54.216" data-start-m="49.248" data-end-m="50.664" data-text="What does he post?" aria-label="What does he post?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does he post?</button><span class="q-zh" lang="zh-CN">他会发布什么内容？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问发什么内容，What 是信息焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="54.216" data-end-f="56.904" data-start-m="50.664" data-end-m="53.448" data-text="What do his friends do with his photos?" aria-label="What do his friends do with his photos?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> do his friends do with his photos?</button><span class="q-zh" lang="zh-CN">他的朋友们会拿他的照片做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问朋友拿照片做什么，What 是信息焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="56.904" data-end-f="59.760" data-start-m="53.448" data-end-m="56.136" data-text="How long does he sometimes look at his phone?" aria-label="How long does he sometimes look at his phone?">How long does he sometimes look<span class="lnk" aria-hidden="true">‿</span> a<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> his phone?</button><span class="q-zh" lang="zh-CN">他有时候会看手机看多长时间？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问时长，long 是疑问焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="59.760" data-end-f="61.896" data-start-m="56.136" data-end-m="58.032" data-text="What does Alex want to do?" aria-label="What does Alex want to do?">Wha<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> does<span class="lnk" aria-hidden="true">‿</span> Alex <span class="chg">want to<sup class="say" aria-hidden="true">wanna</sup></span> do?</button><span class="q-zh" lang="zh-CN">Alex想做什么？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问想做什么，What 是信息焦点。</span></div></li></ol></section>
+<div class="sec-head"><h2>Conversation Starters</h2><button type="button" class="zh-toggle ctl" data-zh-for="conv" aria-pressed="true" aria-label="对话中文开"><span class="zh-icon">中</span><span data-zh-label>对话</span><span class="zh-state" data-zh-state>开</span></button></div><section class="content-card qs qs-conv"><ol class="qlist"><li><div class="q-body"><button type="button" class="s" data-start-f="61.896" data-end-f="63.960" data-start-m="58.032" data-end-m="59.856" data-text="Do you use social media?" aria-label="Do you use social media?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> use social media?</button><span class="q-zh" lang="zh-CN">你用社交媒体吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否使用社交媒体，焦点在 media。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="63.960" data-end-f="65.784" data-start-m="59.856" data-end-m="61.512" data-text="Which app do you like?" aria-label="Which app do you like?">Which<span class="lnk" aria-hidden="true">‿</span> app <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like?</button><span class="q-zh" lang="zh-CN">你喜欢哪个App？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问喜欢哪个应用，app 是被问的核心。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="65.784" data-end-f="69.192" data-start-m="61.512" data-end-m="63.960" data-text="How many hours a day do you use it?" aria-label="How many hours a day do you use it?">How many<span class="lnk" aria-hidden="true">‿</span><sup class="glide" aria-hidden="true">j</sup> hours<span class="lnk" aria-hidden="true">‿</span> a day <span class="chg">do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> use<span class="lnk" aria-hidden="true">‿</span> it?</button><span class="q-zh" lang="zh-CN">你每天用它几个小时？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问每天用几小时，hours 是数量焦点。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="69.192" data-end-f="70.848" data-start-m="63.960" data-end-m="65.688" data-text="Do you post photos?" aria-label="Do you post photos?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> pos<span class="el"><span class="paren">(</span>t<span class="paren">)</span></span> photos?</button><span class="q-zh" lang="zh-CN">你会发照片吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否发照片，photos 是核心对象。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="70.848" data-end-f="73.776" data-start-m="65.688" data-end-m="68.304" data-text="Do you like and comment on photos?" aria-label="Do you like and comment on photos?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> like<span class="lnk" aria-hidden="true">‿</span> an<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> comment<span class="lnk" aria-hidden="true">‿</span> on photos?</button><span class="q-zh" lang="zh-CN">你会给照片点赞和评论吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>两个动作中核心是评论，like 是伴随动作。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="73.776" data-end-f="75.744" data-start-m="68.304" data-end-m="71.232" data-text="Is social media good or bad?" aria-label="Is social media good or bad?">Is social media good<span class="lnk" aria-hidden="true">‿</span> or bad?</button><span class="q-zh" lang="zh-CN">社交媒体是好还是坏？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>选择疑问，good 升、bad 降，话题核心是 media。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="75.744" data-end-f="77.808" data-start-m="71.232" data-end-m="73.296" data-text="Do you take a lot of photos?" aria-label="Do you take a lot of photos?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> take<span class="lnk" aria-hidden="true">‿</span> <span class="chg">a lot of<sup class="say" aria-hidden="true">a lotta</sup></span> photos?</button><span class="q-zh" lang="zh-CN">你拍很多照片吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否拍很多照片，photos 是核心，lot 表数量。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="77.808" data-end-f="80.256" data-start-m="73.296" data-end-m="75.984" data-text="Do you send messages or call?" aria-label="Do you send messages or call?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> sen<span class="el"><span class="paren">(</span>d<span class="paren">)</span></span> messages or call?</button><span class="q-zh" lang="zh-CN">你是发消息还是打电话？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>选择疑问：发消息还是打电话，messages 升、call 降。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="80.256" data-end-f="82.944" data-start-m="75.984" data-end-m="78.768" data-text="Does social media take a lot of your time?" aria-label="Does social media take a lot of your time?">Does social media take<span class="lnk" aria-hidden="true">‿</span> <span class="chg">a lot of<sup class="say" aria-hidden="true">a lotta</sup></span> your time?</button><span class="q-zh" lang="zh-CN">社交媒体会占用你很多时间吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>问是否占用大量时间，time 是核心。</span></div></li><li><div class="q-body"><button type="button" class="s" data-start-f="82.944" data-end-f="85.320" data-start-m="78.768" data-end-m="81.144" data-text="Do you talk to friends face to face?" aria-label="Do you talk to friends face to face?"><span class="chg">Do you<sup class="say" aria-hidden="true">d&#x27;ya</sup></span> talk to friends face to face?</button><span class="q-zh" lang="zh-CN">你会和朋友面对面聊天吗？</span><span class="q-zh stress-note" lang="zh-CN"><b>重音</b>核心是面对面交流，重音落在短语收尾的 face 上。</span></div></li></ol></section>
 <nav class="pager" aria-label="篇目翻页"><a class="pager-btn prev" href="06-01-e-commerce" rel="prev"><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="pager-copy"><span class="pager-kicker">上一篇</span><span class="pager-title">E-commerce</span></span></a><a class="pager-btn next" href="06-03-cyberbullying" rel="next"><span class="pager-copy"><span class="pager-kicker">下一篇</span><span class="pager-title">Cyberbullying</span></span><svg class="pager-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
 </main>
 <script id="spriteMap" type="application/json">{"f":"sprites/9a8cd59012c4.mp3","m":"sprites/d76fa2535af4.mp3"}</script>
@@ -636,16 +713,9 @@ body.has-player .npesl-theme {
   var ktvWords = null;
   var ktvIndex = -1;
   var seeking = false;
-  var playAllBtn = document.querySelector('[data-play-all]');
-  var playAllLabel = document.querySelector('[data-play-label]');
-  var fullItems = (function () {
-    var items = [];
-    var title = document.querySelector('.title-s');
-    if (title) items.push(title);
-    var sents = document.querySelectorAll('.story .s');
-    for (var i = 0; i < sents.length; i++) items.push(sents[i]);
-    return items;
-  })();
+  var loopBtn = document.querySelector('[data-loop-all]');
+  var loopLabel = document.querySelector('[data-loop-label]');
+  var articleItems = [].slice.call(document.querySelectorAll('.story .s'));
   try {
     var saved = localStorage.getItem('npesl-voice');
     if (saved === 'f' || saved === 'm') voice = saved;
@@ -769,15 +839,15 @@ body.has-player .npesl-theme {
     updateDockSpeed();
   }
 
-  function setPlayAll(on) {
-    if (!playAllBtn) return;
-    playAllBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (playAllLabel) playAllLabel.textContent = on ? '停止' : '朗读全文';
+  function setLoopPlay(on) {
+    if (!loopBtn) return;
+    loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (loopLabel) loopLabel.textContent = on ? '停止循环' : '循环朗读';
   }
 
   function stopPlaylist() {
     playlist = null;
-    setPlayAll(false);
+    setLoopPlay(false);
     stopAudio();
   }
 
@@ -1145,7 +1215,11 @@ body.has-player .npesl-theme {
 
   function playItem(index) {
     if (!playlist) return;
-    if (index >= playlist.items.length) { stopPlaylist(); return; }
+    if (index >= playlist.items.length) {
+      if (playlist.loop && playlist.items.length) playItem(0);
+      else stopPlaylist();
+      return;
+    }
     playlist.index = index;
     var btn = playlist.items[index];
     unmark();
@@ -1173,12 +1247,12 @@ body.has-player .npesl-theme {
     });
   }
 
-  function playAll() {
-    if (playlist) { stopPlaylist(); return; }
-    if (!fullItems.length) return;
-    stopAudio();
-    playlist = { items: fullItems, index: -1 };
-    setPlayAll(true);
+  function playLoop() {
+    if (playlist && playlist.loop) { stopPlaylist(); return; }
+    stopPlaylist();
+    if (!articleItems.length) return;
+    playlist = { items: articleItems, index: -1, loop: true };
+    setLoopPlay(true);
     playItem(0);
   }
 
@@ -1413,9 +1487,9 @@ body.has-player .npesl-theme {
     });
   }
   setSpeed(speed, false);
-  if (playAllBtn) {
-    setPlayAll(false);
-    playAllBtn.addEventListener('click', playAll);
+  if (loopBtn) {
+    setLoopPlay(false);
+    loopBtn.addEventListener('click', playLoop);
   }
 
   if (dockToggle) {

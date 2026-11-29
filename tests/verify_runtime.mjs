@@ -456,18 +456,18 @@ async function probeConversationAt(path) {
 const probeConversation = () => probeConversationAt('/conversation/a1/01-01-family.html');
 const probeEslse = () => probeConversationAt('/conversation/eslse/01-01-family.html');
 
-async function probePlayAll() {
+async function probeConversationLoop() {
   await goto('/conversation/a1/01-01-family.html');
-  if (!await click('[data-play-all]')) return { ok: false, detail: '没有朗读全文' };
+  if (!await click('[data-loop-all]')) return { ok: false, detail: '没有循环朗读' };
   const playing = await waitFor("!!document.querySelector('.story .s.playing')", 15000);
   const first = await evaluate("(document.querySelector('.story .s.playing') || {}).dataset?.text || ''");
   const advanced = await waitFor(`(() => {
     const b = document.querySelector('.story .s.playing');
     return !!(b && b.dataset.text !== ${JSON.stringify(first)});
   })()`, 15000);
-  await click('[data-play-all]');
+  await click('[data-loop-all]');
   const stopped = await waitFor(`(() => {
-    const b = document.querySelector('[data-play-all]');
+    const b = document.querySelector('[data-loop-all]');
     return b && b.getAttribute('aria-pressed') === 'false'
       && window.__lastAudio && window.__lastAudio.paused;
   })()`, 3000);
@@ -1203,7 +1203,7 @@ if (!SKIP_PLAYBACK) {
   await probe('conversation', probeConversation);
   await probe('eslse', probeEslse);
   await probe('ktv', probeKaraoke);
-  await probe('play-all', probePlayAll);
+  await probe('conversation-loop', probeConversationLoop);
   await probe('levels', probeLevels);
   await probe('back', probeBack);
   await probe('mobile', probeMobile);
