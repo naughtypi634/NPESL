@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 
 import { loadIndex } from './loader';
 import { useAsync } from './use-async';
+import { parseHash, type Route } from './state';
 import { Home } from './pages/Home';
 import { Charts } from './pages/Charts';
 import { Expressions } from './pages/Expressions';
@@ -13,31 +14,10 @@ const ChartPage = lazy(() => import('./pages/ChartPage').then((module) => ({ def
 const ContextPage = lazy(() => import('./pages/ContextPage').then((module) => ({ default: module.ContextPage })));
 import { A } from './components/chrome';
 
-type Route =
-  | { view: 'home' }
-  | { view: 'charts' }
-  | { view: 'chart'; id: string }
-  | { view: 'expressions' }
-  | { view: 'group'; id: string }
-  | { view: 'contexts' }
-  | { view: 'context'; id: string }
-  | { view: 'missing' };
-
-function parseRoute(): Route {
-  const hash = window.location.hash.replace(/^#\/?/, '');
-  const [section, rawId] = hash.split('/');
-  const id = rawId ? decodeURIComponent(rawId) : '';
-  if (section === 'charts') return id ? { view: 'chart', id } : { view: 'charts' };
-  if (section === 'expressions') return id ? { view: 'group', id } : { view: 'expressions' };
-  if (section === 'contexts') return id ? { view: 'context', id } : { view: 'contexts' };
-  if (!section) return { view: 'home' };
-  return { view: 'missing' };
-}
-
 function useRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parseRoute());
+  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   useEffect(() => {
-    const onChange = () => setRoute(parseRoute());
+    const onChange = () => setRoute(parseHash(window.location.hash));
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
@@ -57,6 +37,17 @@ export default function App() {
   const route = useRoute();
   const active = sectionOf(route);
   const mainRef = useRef<HTMLElement>(null);
+  const missingView = (
+    <div className="state">
+      <p>这个地址没有对应的页面。</p>
+      <a
+        href="#/charts"
+        style={{ display: 'inline-block', marginTop: 18, fontSize: 24, fontWeight: 600 }}
+      >
+        去看图表目录
+      </a>
+    </div>
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -89,27 +80,22 @@ export default function App() {
   } else if (route.view === 'charts') {
     main = <Charts index={index} />;
   } else if (route.view === 'chart') {
-    main = <ChartPage index={index} id={route.id} />;
+    // 地址栏里的 id 是这一页状态的主人：换图、换分组时整页重建，不留下上一页的输入框和筛选。
+    main = <ChartPage key={route.id} index={index} id={route.id} />;
   } else if (route.view === 'expressions') {
     main = <Expressions index={index} />;
   } else if (route.view === 'group') {
-    main = <GroupPage index={index} id={route.id} />;
+    main = <GroupPage key={route.id} index={index} id={route.id} />;
   } else if (route.view === 'missing') {
-    main = (
-      <div className="state">
-        <p>这个地址没有对应的页面。</p>
-        <a
-          href="#/charts"
-          style={{ display: 'inline-block', marginTop: 18, fontSize: 24, fontWeight: 600 }}
-        >
-          去看图表目录
-        </a>
-      </div>
-    );
+    main = missingView;
   } else if (route.view === 'contexts') {
     main = <Contexts index={index} />;
+  } else if (route.view === 'context') {
+    main = <ContextPage key={route.id} index={index} id={route.id} />;
   } else {
-    main = <ContextPage index={index} id={route.id} />;
+    const unreachable: never = route;
+    void unreachable;
+    main = missingView;
   }
 
   return (

@@ -29,9 +29,16 @@ execFileSync(process.execPath, [
 const {
   asyncReducer,
   chartSessionReducer,
+  figureIntentReducer,
+  filterExpressions,
   initialChartSession,
+  initialFigureIntent,
   initialPointDraft,
+  initialSceneFilter,
+  lessonViewPhase,
+  parseHash,
   pointDraftReducer,
+  sceneFilterReducer,
   sessionEdited,
   sessionRows,
 } = await import(pathToFileURL(OUT).href);
@@ -82,6 +89,38 @@ check('改数会话按原样、编辑中、已改三步推进', () => {
   assert.equal(state.mode, 'edited');
 });
 
+check('输入和当前数字相同时不算一次改动', () => {
+  let state = initialChartSession;
+  state = chartSessionReducer(state, { type: 'open', target: target(10) });
+  const same = chartSessionReducer(state, { type: 'commit', value: 10, originalRows: rows });
+  assert.equal(same, state, '没有产生新状态，也没有记撤销点');
+  state = chartSessionReducer(same, { type: 'commit', value: 12, originalRows: rows });
+  assert.equal(state.history.length, 1);
+  assert.equal(sessionRows(state, rows)[0].sales, 12);
+});
+
+check('图上点击一次只开一个输入框，移出画布不复用旧标记', () => {
+  const mark = { id: 'click' };
+  const first = figureIntentReducer(initialFigureIntent, { type: 'chartClick', event: mark });
+  assert.equal(first.open, mark);
+  assert.equal(first.state.phase, 'handled');
+
+  const second = figureIntentReducer(
+    { ...first.state, hover: mark },
+    { type: 'containerClick' },
+  );
+  assert.equal(second.open, null, '同一次点击不再打开第二个输入框');
+
+  const afterLeave = figureIntentReducer(second.state, { type: 'hover', event: null });
+  assert.equal(afterLeave.state.hover, null);
+  assert.equal(figureIntentReducer(afterLeave.state, { type: 'containerClick' }).open, null);
+
+  const next = figureIntentReducer(afterLeave.state, { type: 'pointerdown' });
+  assert.equal(next.state.phase, 'idle');
+  assert.equal(figureIntentReducer(next.state, { type: 'chartClick', event: mark }).open, mark);
+  assert.equal(figureIntentReducer(next.state, { type: 'reset' }).state, initialFigureIntent);
+});
+
 check('撤销逐次回退，恢复与切换图表清空会话', () => {
   let state = initialChartSession;
   state = chartSessionReducer(state, { type: 'open', target: target(10) });
@@ -121,6 +160,39 @@ check('输入框区分聚焦、填错和外部同步', () => {
   draft = pointDraftReducer(draft, { type: 'blur' });
   draft = pointDraftReducer(draft, { type: 'sync', value: 20 });
   assert.deepEqual(draft, { text: '20', invalid: false, focused: false });
+});
+
+check('地址只有固定几种页面，坏转义落到找不到页面', () => {
+  assert.deepEqual(parseHash(''), { view: 'home' });
+  assert.deepEqual(parseHash('#/charts'), { view: 'charts' });
+  assert.deepEqual(parseHash('#/charts/line'), { view: 'chart', id: 'line' });
+  assert.deepEqual(parseHash('#/expressions/trend-up'), { view: 'group', id: 'trend-up' });
+  assert.deepEqual(parseHash('#/contexts/ielts'), { view: 'context', id: 'ielts' });
+  assert.deepEqual(parseHash('#/unknown'), { view: 'missing' });
+  assert.deepEqual(parseHash('#/charts/%'), { view: 'missing' });
+  assert.deepEqual(parseHash('#/charts/line/extra'), { view: 'chart', id: 'line' });
+});
+
+check('表达筛选只有四种值，空结果和重置都有明确来源', () => {
+  const expressions = [
+    { id: 'a', scenes: ['business'] },
+    { id: 'b', scenes: ['everyday'] },
+  ];
+  let filter = sceneFilterReducer(initialSceneFilter, { type: 'select', value: 'business' });
+  const view = filterExpressions(filter, expressions);
+  assert.equal(view.items.length, 1);
+  assert.equal(view.empty, false);
+  filter = sceneFilterReducer(filter, { type: 'select', value: 'academic' });
+  const none = filterExpressions(filter, expressions);
+  assert.equal(none.items.length, 0);
+  assert.equal(none.empty, true);
+  assert.equal(sceneFilterReducer(filter, { type: 'reset' }), initialSceneFilter);
+});
+
+check('详情页正文只有原课程、实时分析和回退三种显示态', () => {
+  assert.equal(lessonViewPhase(false, true), 'original');
+  assert.equal(lessonViewPhase(true, true), 'live');
+  assert.equal(lessonViewPhase(true, false), 'fallback');
 });
 
 console.log(`\nPASSED  ${checks.length}/${checks.length} state checks`);

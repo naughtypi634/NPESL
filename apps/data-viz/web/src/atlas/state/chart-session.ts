@@ -70,6 +70,9 @@ export function chartSessionReducer(
     case 'commit': {
       if (state.mode !== 'editing') return state;
       const previous = state.rows ?? action.originalRows;
+      // 输入了和当前单元格相同的数字时不算一次改动，也不占撤销步数。
+      const current = previous[state.target.rowIndex];
+      if (current?.[state.target.field] === action.value) return state;
       const rows = previous.map((row, index) => (
         index === state.target.rowIndex
           ? { ...row, [state.target.field]: action.value }

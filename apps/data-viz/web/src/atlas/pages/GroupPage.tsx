@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useReducer } from 'react';
 
 import type { AtlasIndex, Scene } from '../types';
 import { loadGroup } from '../loader';
 import { useAsync } from '../use-async';
+import { filterExpressions, initialSceneFilter, sceneFilterReducer } from '../state';
 import { A, Breadcrumb, Eyebrow, Section } from '../components/chrome';
 
 const SCENE_LABEL: Record<Scene, string> = {
@@ -30,7 +31,7 @@ function registerZh(value: string): string {
 
 export function GroupPage({ index, id }: { index: AtlasIndex; id: string }) {
   const groupState = useAsync(() => loadGroup(id), id);
-  const [scene, setScene] = useState<Scene | 'all'>('all');
+  const [scene, dispatchScene] = useReducer(sceneFilterReducer, initialSceneFilter);
 
   if (groupState.status === 'error') {
     return (
@@ -55,10 +56,7 @@ export function GroupPage({ index, id }: { index: AtlasIndex; id: string }) {
 
   const group = groupState.data;
 
-  const visible =
-    scene === 'all'
-      ? group.expressions
-      : group.expressions.filter((expression) => expression.scenes.includes(scene));
+  const view = filterExpressions(scene, group.expressions);
   const chartName = (chartId: string) =>
     index.charts.find((chart) => chart.id === chartId)?.name_en ?? chartId;
 
@@ -72,14 +70,14 @@ export function GroupPage({ index, id }: { index: AtlasIndex; id: string }) {
         <p className="group-head-intro">{group.intro_zh}</p>
       </header>
 
-      <div className="scene-filter" role="group" aria-label="Filter by context">
+      <div className="scene-filter" role="group" aria-label="Filter by context" data-scene={scene}>
         {FILTERS.map((filter) => (
           <button
             key={filter.id}
             type="button"
             className={`filter${scene === filter.id ? ' is-on' : ''}`}
             aria-pressed={scene === filter.id}
-            onClick={() => setScene(filter.id)}
+            onClick={() => dispatchScene({ type: 'select', value: filter.id })}
           >
             {filter.label}
           </button>
@@ -87,7 +85,15 @@ export function GroupPage({ index, id }: { index: AtlasIndex; id: string }) {
       </div>
 
       <div className="expression-list">
-        {visible.map((expression) => (
+        {view.empty ? (
+          <div className="state">
+            <p>这个分类下暂时没有这个场景的表达。</p>
+            <button type="button" className="filter" onClick={() => dispatchScene({ type: 'reset' })}>
+              看全部
+            </button>
+          </div>
+        ) : null}
+        {view.items.map((expression) => (
           <article className="expression" key={expression.id}>
             <header className="expression-head">
               <h2>{expression.head}</h2>

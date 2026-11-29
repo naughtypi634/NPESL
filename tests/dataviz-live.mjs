@@ -139,7 +139,7 @@ for (const chartId of ids) {
     `location.hash === '#/charts/${chartId}' && document.querySelectorAll('.live-english .live-stat').length >= 2`,
     8000,
   );
-  const fallback = await evaluate("document.body.innerText.includes('暂时无法生成实时分析')");
+  const fallback = await evaluate("document.body.innerText.includes('算不出新说法')");
   const liveText = await evaluate("document.querySelector('.live-english')?.innerText || ''");
   if (!ready || fallback || liveText.length < 40) {
     liveFailures.push(`${chartId}: ${fallback ? 'fallback' : 'no live stats'}`);
@@ -210,6 +210,12 @@ await clickChartPoint();
 await send('Input.insertText', { text: '777' });
 await sleep(180);
 const editedValue = await evaluate("document.querySelector('.point-editor input')?.value || ''");
+const undoEnabled = await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.chart-edit-tools button')]
+    .find((item) => item.textContent.includes('撤销刚才那一步'));
+  return !!button && !button.disabled;
+})()`);
+record('undo enabled after edit', undoEnabled, `disabled=${!undoEnabled}`);
 await evaluate(`(() => {
   const undo = [...document.querySelectorAll('.chart-edit-tools button')]
     .find((button) => button.textContent.includes('撤销刚才那一步'));
@@ -218,6 +224,19 @@ await evaluate(`(() => {
 await sleep(260);
 const liveAfterUndo = await evaluate("!!document.querySelector('.chart-live-read')");
 record('undo restores data', editedValue === '777' && !liveAfterUndo, `${editedValue} → restored`);
+
+// 输入原数字不算一次改动：气泡关闭后仍应停留在原样，没有撤销工具。
+await clickChartPoint();
+const unchanged = await evaluate("Number(document.querySelector('.point-editor input')?.value)");
+if (Number.isFinite(unchanged)) await send('Input.insertText', { text: String(unchanged) });
+await sleep(180);
+await evaluate("document.querySelector('.point-editor input')?.blur()");
+await sleep(240);
+const afterNoOp = await evaluate(`(() => ({
+  tools: !!document.querySelector('.chart-edit-tools'),
+  live: !!document.querySelector('.chart-live-read'),
+}))()`);
+record('same number is a no-op', !afterNoOp.tools && !afterNoOp.live, `${unchanged} → ${afterNoOp.tools ? 'edited' : 'original'}`);
 
 await clickChartPoint();
 await send('Input.insertText', { text: 'abc' });
@@ -239,6 +258,87 @@ await evaluate("document.documentElement.setAttribute('data-theme', 'light')");
 await sleep(300);
 const lightSrc = await evaluate("document.querySelector('.chart-card-preview img')?.getAttribute('src') || ''");
 record('theme-aware previews', darkSrc.includes('-dark.svg') && lightSrc.includes('-light.svg'), `${darkSrc.split('/').pop()} / ${lightSrc.split('/').pop()}`);
+
+// ---- 点击意图、切图与筛选的隐藏状态 -----------------------------------------
+
+await evaluate("location.hash = '#/charts/line'");
+await waitFor("document.querySelector('.chart-head h1')?.textContent.trim() === 'Line chart'", 5000);
+await waitFor("!!document.querySelector('.figure-canvas svg')", 5000);
+await evaluate("document.querySelector('.figure-canvas')?.scrollIntoView({ block: 'center' })");
+await sleep(200);
+
+const markPoints = await evaluate(`(() => [...document.querySelectorAll('.figure-canvas svg *')]
+  .map((el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; })
+  .filter((it) => it.w > 3 && it.h > 3 && it.x > 0 && it.y > 0 && it.y < window.innerHeight)
+  .slice(0, 70))()`);
+await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: markPoints[0].x, y: markPoints[0].y });
+await sleep(120);
+await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
+await sleep(80);
+const blank = await evaluate(`(() => {
+  const canvas = document.querySelector('.figure-canvas');
+  const rect = canvas.getBoundingClientRect();
+  const marks = [...canvas.querySelectorAll('svg *')]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width < rect.width * 0.8 && r.height < rect.height * 0.8);
+  for (let y = rect.top + 12; y < rect.bottom - 12; y += 12) {
+    for (let x = rect.left + 12; x < rect.right - 12; x += 12) {
+      if (!marks.some((r) => x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4)) return { x, y };
+    }
+  }
+  return null;
+})()`);
+if (blank) {
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: blank.x, y: blank.y, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: blank.x, y: blank.y, button: 'left', clickCount: 1 });
+}
+await sleep(180);
+record('hover out then blank click', !await evaluate("!!document.querySelector('.point-editor')"), `marks=${markPoints.length}`);
+
+for (const point of markPoints.slice(0, 2)) {
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', clickCount: 1 });
+}
+await sleep(180);
+const editorCount = await evaluate("document.querySelectorAll('.point-editor').length");
+record('rapid clicks open one editor', editorCount === 1, `${editorCount} editors`);
+
+const otherId = ids.find((item) => item !== 'line');
+await evaluate(`location.hash = '#/charts/${otherId}'`);
+await waitFor(`location.hash === '#/charts/${otherId}' && !!document.querySelector('.figure-canvas')`, 6000);
+await sleep(320);
+const residual = await evaluate(`(() => ({
+  editor: !!document.querySelector('.point-editor'),
+  tools: !!document.querySelector('.chart-edit-tools'),
+  live: !!document.querySelector('.chart-live-read'),
+}))()`);
+record('chart switch clears state', !residual.editor && !residual.tools && !residual.live, JSON.stringify(residual));
+
+await evaluate("location.hash = '#/expressions/presenting'");
+await waitFor("document.querySelectorAll('.scene-filter button').length === 4", 6000);
+await evaluate(`(() => [...document.querySelectorAll('.scene-filter button')]
+  .find((button) => button.textContent.includes('学术写作'))?.click())()`);
+await sleep(180);
+const emptyFilter = await evaluate(`(() => ({
+  scene: document.querySelector('.scene-filter')?.getAttribute('data-scene'),
+  count: document.querySelectorAll('.expression').length,
+  hint: document.querySelector('.expression-list .state')?.innerText || '',
+}))()`);
+record('empty filter explained', emptyFilter.scene === 'academic' && emptyFilter.count === 0 && emptyFilter.hint.includes('看全部'), JSON.stringify(emptyFilter));
+await evaluate(`(() => [...document.querySelectorAll('.expression-list button')]
+  .find((button) => button.textContent.includes('看全部'))?.click())()`);
+await sleep(160);
+const restoredFilter = await evaluate(`(() => ({
+  scene: document.querySelector('.scene-filter')?.getAttribute('data-scene'),
+  count: document.querySelectorAll('.expression').length,
+}))()`);
+record('filter returns to all', restoredFilter.scene === 'all' && restoredFilter.count > 0, JSON.stringify(restoredFilter));
+await evaluate("location.hash = '#/expressions/trend-up'");
+await waitFor("!!document.querySelector('.group-head h1')", 6000);
+await sleep(160);
+const newGroupScene = await evaluate("document.querySelector('.scene-filter')?.getAttribute('data-scene')");
+record('switching group resets filter', newGroupScene === 'all', `scene=${newGroupScene}`);
 
 // ---- 布局与导航 ------------------------------------------------------------
 

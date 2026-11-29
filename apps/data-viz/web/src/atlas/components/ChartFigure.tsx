@@ -4,6 +4,7 @@ import type { ChartEvent, ChartSpec, ChartTheme } from 'ztd-charts';
 import { world } from 'ztd-charts/geo/world';
 import { usStates } from 'ztd-charts/geo/us-states';
 
+import { figureIntentReducer, initialFigureIntent, type FigureIntentAction } from '../state';
 import type { ChartLesson, DatasetMeta } from '../types';
 import { useTheme } from '../use-theme';
 
@@ -83,42 +84,54 @@ export function SpecFigure({
   editor?: ReactNode;
 }) {
   const figureRef = useRef<HTMLElement>(null);
-  // 一次点击的状态由三件事组成：鼠标落点、最近悬停的标记、这次点击是否已处理。
-  // 图库自己的点击和外层容器的点击会在同一次鼠标点击里各触发一次，
-  // handled 用同步标记保证只打开一次输入框；微任务后复位，准备下一次点击。
-  const point = useRef({ x: 160, y: 150 });
-  const hovered = useRef<ChartEvent<Record<string, unknown>> | null>(null);
-  const handled = useRef(false);
+  // 一次点击的意图写在同一份明确规则里：图库点击与容器点击只能打开一次输入框，
+  // 指针离开画布后不再使用上次悬停的标记。
+  const intent = useRef(initialFigureIntent);
+  const apply = (action: FigureIntentAction) => {
+    const result = figureIntentReducer(intent.current, action);
+    intent.current = result.state;
+    return result.open;
+  };
 
   useEffect(() => {
-    hovered.current = null;
+    intent.current = figureIntentReducer(intent.current, { type: 'reset' }).state;
   }, [spec]);
 
   const rememberPoint = (event: ReactMouseEvent<HTMLDivElement>) => {
     const rect = figureRef.current?.getBoundingClientRect();
     if (!rect) return;
-    point.current = {
-      x: Math.min(Math.max(event.clientX - rect.left, 130), Math.max(130, rect.width - 130)),
-      y: Math.max(event.clientY - rect.top, 150),
-    };
+    apply({
+      type: 'point',
+      point: {
+        x: Math.min(Math.max(event.clientX - rect.left, 130), Math.max(130, rect.width - 130)),
+        y: Math.max(event.clientY - rect.top, 150),
+      },
+    });
+  };
+
+  const openFrom = (action: FigureIntentAction) => {
+    const event = apply(action);
+    if (!event) return;
+    queueMicrotask(() => {
+      intent.current = figureIntentReducer(intent.current, { type: 'tick' }).state;
+    });
+    onPointClick?.(event, intent.current.point);
   };
 
   const openPoint = (event: ChartEvent<Record<string, unknown>>) => {
-    if (handled.current) return;
-    handled.current = true;
-    queueMicrotask(() => { handled.current = false; });
-    onPointClick?.(event, point.current);
+    openFrom({ type: 'chartClick', event });
   };
 
   const openHoveredPoint = () => {
-    if (hovered.current) openPoint(hovered.current);
+    openFrom({ type: 'containerClick' });
   };
 
   return (
     <figure className={`figure${editor ? ' is-point-editing' : ''}`} ref={figureRef}>
       <div
         className="figure-canvas"
-        onPointerDownCapture={() => { handled.current = false; }}
+        onPointerDownCapture={() => apply({ type: 'pointerdown' })}
+        onPointerLeave={() => apply({ type: 'hover', event: null })}
         onClickCapture={rememberPoint}
         onClick={openHoveredPoint}
       >
@@ -126,7 +139,7 @@ export function SpecFigure({
           spec={spec}
           height={height}
           onClick={onPointClick ? openPoint : undefined}
-          onHover={(event) => { if (event) hovered.current = event; }}
+          onHover={(event) => { apply({ type: 'hover', event }); }}
         />
       </div>
       <figcaption className="figure-caption">

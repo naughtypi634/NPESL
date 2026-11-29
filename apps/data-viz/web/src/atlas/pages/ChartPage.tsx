@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer } from 'react';
+import { useCallback, useMemo, useReducer } from 'react';
 import type { ChartEvent, ChartSpec } from 'ztd-charts';
 import type { AtlasIndex, ChartLesson } from '../types';
 import { loadChart } from '../loader';
@@ -8,6 +8,7 @@ import { PointEditor, editTargetFor } from '../components/DataEditor';
 import {
   chartSessionReducer,
   initialChartSession,
+  lessonViewPhase,
   sessionEdited,
   sessionRows,
 } from '../state';
@@ -66,10 +67,6 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
 
   const [session, dispatch] = useReducer(chartSessionReducer, initialChartSession);
 
-  useEffect(() => {
-    dispatch({ type: 'reset' });
-  }, [id]);
-
   const originalRows = useMemo(() => (lesson ? getChartRows(lesson.spec) : []), [lesson]);
   const currentRows = sessionRows(session, originalRows);
   const metricOptions = useMemo(
@@ -102,6 +99,8 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
     [lesson, currentRows, analysis],
   );
   const isEdited = sessionEdited(session);
+  const viewPhase = lessonViewPhase(isEdited, Boolean(analysis));
+  const liveAnalysis = viewPhase === 'live' ? analysis : null;
   const pointEdit = session.mode === 'editing' ? session.target : null;
 
   const undo = useCallback(() => {
@@ -222,7 +221,7 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
                 )}
               </div>
               <div className="chart-edit-tools">
-                <button type="button" onClick={undo} disabled={!history.length}>
+                <button type="button" onClick={undo} disabled={!session.history.length}>
                   撤销刚才那一步
                 </button>
                 <button type="button" onClick={reset}>
@@ -293,8 +292,8 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
               </Section>
 
               <Section kicker="03" title="三段完整范文" titleEn="Complete descriptions" id="versions">
-                {isEdited && analysis ? (
-                  <LiveEnglishVersions analysis={analysis} />
+                {liveAnalysis ? (
+                  <LiveEnglishVersions analysis={liveAnalysis} />
                 ) : (
                   <>
                     <p className="live-version-note">
@@ -318,7 +317,7 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
               </Section>
 
               <Section kicker="05" title="最值得注意的数字" titleEn="Key observations" id="observations">
-                {isEdited && analysis ? (
+                {liveAnalysis ? (
                   <>
                     <div className="original-copy-notice">
                       <strong>下面是改完数字后的结论。</strong>
@@ -329,7 +328,7 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
                       </details>
                     </div>
                     <ul className="observation-list">
-                      {analysis.observations.map((item) => (
+                      {liveAnalysis.observations.map((item) => (
                         <li key={item.en}>
                           <p className="obs-en">{item.en}</p>
                           <p className="obs-zh">{item.zh}</p>
