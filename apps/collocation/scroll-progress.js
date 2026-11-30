@@ -11,6 +11,7 @@
       'background:var(--bg)}',
       '.sp-context-row{display:flex;align-items:center;gap:12px;min-height:36px;padding:4px 0}',
       '.sp-context-row .npesl-back{position:static;top:auto;margin:0;padding:5px 11px;',
+      'display:inline-flex;align-items:center;min-height:40px;',
       'font-size:13px;line-height:1.2;flex:none}',
       '.sp-context-chips{display:none;min-width:0;flex:1;margin:0}',
       '.sp-context-second{display:flex;align-items:center;gap:8px;padding:0 0 4px}',
@@ -36,11 +37,12 @@
       '.sp-context-root:hover,.sp-context-leaf:hover{background:var(--surface);',
       'color:var(--accent);border-color:var(--accent)}',
       '.sp-context-sep{color:var(--muted);font-size:12px;flex:none}',
-      '.sp-context-root:focus-visible,.sp-context-leaf:focus-visible{outline:2px solid var(--accent);',
+      '.sp-context-path[hidden]{display:none!important}',
+      '.sp-context-root:focus-visible,.sp-context-leaf:focus-visible{outline:2px solid var(--ring, var(--accent));',
       'outline-offset:2px}',
       '.sp-context-mode{flex:none}',
       '.sp-context-mode .level1{margin:0;gap:3px}',
-      '.sp-context-mode .level1 button{padding:6px 10px;font-size:12px}',
+      '.sp-context-mode .level1 button{padding:6px 10px;min-height:40px;font-size:13px}',
       '.sp-inline{display:inline-flex;align-items:center;gap:6px;margin-left:auto;max-width:100%;',
       'padding:3px 4px;border:0;background:transparent;color:var(--muted);font:inherit;',
       'font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -55,7 +57,7 @@
       '.sp-icon-btn:active{background:var(--press)}',
       '.sp-context-chips{position:relative}',
       '@media(max-width:560px){.sp-context-row{flex-wrap:nowrap;gap:6px}',
-      '.sp-context-row .npesl-back{padding:5px 8px;font-size:12px}',
+      '.sp-context-row .npesl-back{padding:5px 8px;font-size:13px}',
       '.sp-voice-right .seg button{padding:6px 7px;font-size:13px}',
       '.sp-context-path{flex:1 1 auto;font-size:13px}',
       '.sp-context-chips .chips{flex:1;min-width:0;flex-wrap:nowrap;max-height:none;',
@@ -68,7 +70,7 @@
       'background:var(--bg);border-left:1px solid var(--rule);',
       'color:var(--muted);font-size:20px;pointer-events:none}',
       '.sp-scrolled .sp-icon-btn{display:inline-flex}',
-      '.sp-context-root{max-width:140px;padding:5px 7px;font-size:12px}',
+      '.sp-context-root{max-width:140px;padding:5px 7px;font-size:13px}',
       '.sp-context-sep,.sp-context-leaf{display:none}',
       '.sp-context-row.sp-has-back .sp-context-path{flex:1 1 130px}}',
       // 章节页没有横幅，返回胶囊不 sticky，免得压住粘性工具栏。
@@ -363,7 +365,7 @@
 
     function setContext(root, leaf, pct) {
       var rootText = root || '';
-      if (rootText && mode() === 'scene' && rootText !== '场景话题') {
+      if (rootText && rootText !== '场景话题' && rootText !== '介词') {
         rootText = '返回 ' + rootText;
       }
       contextRoot.textContent = rootText;
@@ -388,15 +390,28 @@
         context.classList.toggle('sp-scrolled', window.scrollY > 72);
         document.documentElement.style.setProperty('--sp-sticky-h',
           Math.round(context.getBoundingClientRect().height) + 'px');
+        var searching = document.documentElement.getAttribute('data-collocation-view') === 'search';
+        var path = context.querySelector('.sp-context-path');
+        if (path) path.hidden = searching;
+        if (searching) {
+          markThemeChip(null);
+          return;
+        }
       }
       if (isIndex) {
         var current = currentIndex();
         if (!current) {
           setContext('场景话题', '全部', 0);
+          markThemeChip(null);
           return;
         }
         var refY = window.scrollY + context.getBoundingClientRect().height + 8;
         var span = Math.max(1, current.end - current.start);
+        if (mode() === 'particle') {
+          setContext(current.leaf || current.root, '', (refY - current.start) / span);
+          markThemeChip(null);
+          return;
+        }
         setContext(current.root, current.leaf, (refY - current.start) / span);
         markThemeChip(current.theme);
         return;
@@ -422,6 +437,7 @@
         update();
       });
     }, { passive: true });
+    document.addEventListener('npesl:view-change', update);
 
     window.addEventListener('resize', layout);
 

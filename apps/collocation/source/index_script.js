@@ -427,11 +427,11 @@
   }
 
   function groupHead(key, label, en) {
-    return '<div class="group-head"><button type="button" class="group-toggle" ' +
+    return '<h2 class="group-head"><button type="button" class="group-toggle" ' +
       'data-group="' + esc(key) + '" aria-expanded="true">' +
       '<span class="group-name">' + esc(label) + '</span>' +
       (en ? '<span class="stage-en">' + esc(en) + '</span>' : '') +
-      '<span class="group-arw" aria-hidden="true">›</span></button></div><div class="group-body">';
+      '<span class="group-arw" aria-hidden="true">›</span></button></h2><div class="group-body">';
   }
 
   function sceneHtml() {
@@ -582,14 +582,16 @@
   function renderChips() {
     var m = state.browse.mode;
     var l3 = showThemeLevel();
-    rowScene.hidden = m !== 'scene' || l3;
-    rowPart.hidden = m !== 'particle';
-    rowTheme.hidden = !l3;
-    if (l3) renderThemeRow();
+    var searching = currentView() === 'search';
+    rowScene.hidden = searching || m !== 'scene' || l3;
+    rowPart.hidden = searching || m !== 'particle';
+    rowTheme.hidden = searching || !l3;
+    if (l3 && !searching) renderThemeRow();
 
     for (var i = 0; i < modeBtns.length; i++) {
       var btn = modeBtns[i];
       var active = btn.getAttribute('data-mode') === m;
+      btn.disabled = searching;
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.setAttribute('aria-expanded', active && state.browse.chipsExpanded ? 'true' : 'false');
     }
@@ -627,6 +629,7 @@
     renderChips();
     histbar.hidden = !state.opposite;
     renderDebugState();
+    document.dispatchEvent(new CustomEvent('npesl:view-change'));
     if (playback.status !== 'idle' && state.card.i != null) {
       var row = findRow(state.card.i, containerByName(state.card.container));
       if (!isVisible(row)) cancelPlayback(false);
@@ -709,10 +712,10 @@
   function paintButton(el, status) {
     if (!el) return;
     var label = labelOf(el);
-    el.classList.remove('on', 'paused', 'err');
+    el.classList.remove('on', 'paused', 'err', 'loading');
     el.removeAttribute('aria-busy');
     if (status === 'loading') {
-      el.classList.add('on');
+      el.classList.add('on', 'loading');
       el.setAttribute('aria-busy', 'true');
       el.setAttribute('aria-label', '正在加载：' + label);
     } else if (status === 'playing') {
@@ -796,6 +799,7 @@
     playback.stopAt = 0;
     playback.playFrom = 0;
     logEvent('audio:finish');
+    live.textContent = '播放完毕';
     renderDebugState();
   }
 
@@ -1159,6 +1163,7 @@
 
   function setMode(m, value) {
     if (m !== 'scene' && m !== 'particle') return;
+    if (state.search.q) return;
     resetPlayback(false);
     if (m !== state.browse.mode) {
       state.scroll.positions[state.browse.mode] = window.scrollY;
@@ -1266,6 +1271,7 @@
       if (row) {
         state.card.container = name;
         row.setAttribute('aria-expanded', 'true');
+        row.setAttribute('aria-label', '收起：' + D.entries[state.card.i].h);
         row.insertAdjacentHTML('afterend', card(state.card.i));
         var c = view.querySelector('.card[data-card="' + state.card.i + '"]');
         if (c) c.classList.add('opp-focus');
@@ -1433,9 +1439,13 @@
       search.focus();
       search.select();
     } else if (e.key === 'Escape') {
+      var hadQuery = !!state.search.q;
       search.value = '';
       commitSearch(true);
-      if (state.search.q) return;
+      if (hadQuery) {
+        search.focus();
+        return;
+      }
       if (state.card.i != null) {
         var row = findRow(state.card.i, containerByName(state.card.container));
         closeCard(true);

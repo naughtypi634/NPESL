@@ -36,7 +36,7 @@ button { cursor: pointer; }
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ring, var(--accent)); outline-offset: 2px; }
 
 .page {
   max-width: 760px;
@@ -67,13 +67,19 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 10px; }
 .level1, .seg { display: flex; gap: 6px; }
 .level1 button, .seg button, .chips button {
-  min-height: 38px; padding: 7px 14px; color: var(--fg);
+  min-height: 40px; padding: 7px 14px; color: var(--fg);
   background: var(--surface); border: 1px solid var(--rule);
   border-radius: var(--radius-control, 10px);
 }
 .chips button { border-radius: var(--radius-chip, 6px); font-size: 14px; }
 .level1 button:hover, .seg button:hover, .chips button:hover { background: var(--hover); }
 .level1 button:active, .seg button:active, .chips button:active { background: var(--press); }
+.level1 button:disabled, .seg button:disabled, .chips button:disabled {
+  opacity: 0.5; cursor: default;
+}
+.level1 button:disabled:hover, .seg button:disabled:hover, .chips button:disabled:hover {
+  background: var(--surface);
+}
 .level1 button[aria-pressed="true"], .seg button[aria-pressed="true"],
 .chips button[aria-pressed="true"] {
   color: var(--on-accent); background: var(--accent); border-color: var(--accent);
@@ -85,14 +91,14 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .histbar { margin: 14px 0 0; }
 .histbar button {
-  min-height: 38px; padding: 7px 14px; color: var(--accent);
+  min-height: 40px; padding: 7px 14px; color: var(--accent);
   background: var(--surface); border: 1px solid var(--rule);
   border-radius: var(--radius-control, 10px);
 }
 
 #view { margin-top: 20px; }
 .group { margin: 0 0 28px; }
-.group-head { margin: 0 0 8px; }
+.group-head { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
 .group-toggle {
   display: flex; align-items: center; gap: 8px;
   width: 100%; min-height: 40px; padding: 6px 2px;
@@ -166,6 +172,9 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
   color: var(--on-accent); background: var(--accent); border-color: var(--accent);
 }
 .playbtn.err .play { color: var(--danger); border-color: var(--danger); }
+.playbtn.on.loading .play { background: var(--soft); border-color: var(--accent); }
+.playbtn.on.loading svg.play-ico { opacity: 0.35; }
+.playbtn.on.loading .bars { display: none; }
 .playbtn .play { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--play-ring, var(--rule)); border-radius: 50%; }
 .playbtn .play svg { display: block; width: 12px; height: 12px; fill: currentColor; }
 .playbtn .bars { display: none; align-items: flex-end; gap: 2px; height: 10px; }
@@ -299,6 +308,7 @@ html[data-theme="light"] {
   --play-ring:rgba(15,23,42,.45);
   --input:rgba(3,105,161,.26);
   --ring:#0284c7;
+  --destructive-foreground:#b91c1c;
   --hairline:inset 0 1px 0 rgba(15,23,42,.04);
   --shadow-card:var(--hairline),0 1px 3px rgba(15,23,42,.08);
   --shadow-control:0 1px 3px rgba(15,23,42,.08);
@@ -329,6 +339,7 @@ html[data-theme="dark"] {
   --play-ring:rgba(230,243,251,.45);
   --input:rgba(56,189,248,.28);
   --ring:#7dd3fc;
+  --destructive-foreground:#fca5a5;
   --hairline:inset 0 -1px 0 rgba(180,220,245,.08);
   --shadow-card:var(--hairline),0 1px 3px rgba(2,8,14,.35);
   --shadow-control:0 1px 3px rgba(2,8,14,.35);
@@ -782,11 +793,11 @@ html[data-theme="dark"] {
   }
 
   function groupHead(key, label, en) {
-    return '<div class="group-head"><button type="button" class="group-toggle" ' +
+    return '<h2 class="group-head"><button type="button" class="group-toggle" ' +
       'data-group="' + esc(key) + '" aria-expanded="true">' +
       '<span class="group-name">' + esc(label) + '</span>' +
       (en ? '<span class="stage-en">' + esc(en) + '</span>' : '') +
-      '<span class="group-arw" aria-hidden="true">›</span></button></div><div class="group-body">';
+      '<span class="group-arw" aria-hidden="true">›</span></button></h2><div class="group-body">';
   }
 
   function sceneHtml() {
@@ -937,14 +948,16 @@ html[data-theme="dark"] {
   function renderChips() {
     var m = state.browse.mode;
     var l3 = showThemeLevel();
-    rowScene.hidden = m !== 'scene' || l3;
-    rowPart.hidden = m !== 'particle';
-    rowTheme.hidden = !l3;
-    if (l3) renderThemeRow();
+    var searching = currentView() === 'search';
+    rowScene.hidden = searching || m !== 'scene' || l3;
+    rowPart.hidden = searching || m !== 'particle';
+    rowTheme.hidden = searching || !l3;
+    if (l3 && !searching) renderThemeRow();
 
     for (var i = 0; i < modeBtns.length; i++) {
       var btn = modeBtns[i];
       var active = btn.getAttribute('data-mode') === m;
+      btn.disabled = searching;
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.setAttribute('aria-expanded', active && state.browse.chipsExpanded ? 'true' : 'false');
     }
@@ -982,6 +995,7 @@ html[data-theme="dark"] {
     renderChips();
     histbar.hidden = !state.opposite;
     renderDebugState();
+    document.dispatchEvent(new CustomEvent('npesl:view-change'));
     if (playback.status !== 'idle' && state.card.i != null) {
       var row = findRow(state.card.i, containerByName(state.card.container));
       if (!isVisible(row)) cancelPlayback(false);
@@ -1064,10 +1078,10 @@ html[data-theme="dark"] {
   function paintButton(el, status) {
     if (!el) return;
     var label = labelOf(el);
-    el.classList.remove('on', 'paused', 'err');
+    el.classList.remove('on', 'paused', 'err', 'loading');
     el.removeAttribute('aria-busy');
     if (status === 'loading') {
-      el.classList.add('on');
+      el.classList.add('on', 'loading');
       el.setAttribute('aria-busy', 'true');
       el.setAttribute('aria-label', '正在加载：' + label);
     } else if (status === 'playing') {
@@ -1151,6 +1165,7 @@ html[data-theme="dark"] {
     playback.stopAt = 0;
     playback.playFrom = 0;
     logEvent('audio:finish');
+    live.textContent = '播放完毕';
     renderDebugState();
   }
 
@@ -1514,6 +1529,7 @@ html[data-theme="dark"] {
 
   function setMode(m, value) {
     if (m !== 'scene' && m !== 'particle') return;
+    if (state.search.q) return;
     resetPlayback(false);
     if (m !== state.browse.mode) {
       state.scroll.positions[state.browse.mode] = window.scrollY;
@@ -1621,6 +1637,7 @@ html[data-theme="dark"] {
       if (row) {
         state.card.container = name;
         row.setAttribute('aria-expanded', 'true');
+        row.setAttribute('aria-label', '收起：' + D.entries[state.card.i].h);
         row.insertAdjacentHTML('afterend', card(state.card.i));
         var c = view.querySelector('.card[data-card="' + state.card.i + '"]');
         if (c) c.classList.add('opp-focus');
@@ -1788,9 +1805,13 @@ html[data-theme="dark"] {
       search.focus();
       search.select();
     } else if (e.key === 'Escape') {
+      var hadQuery = !!state.search.q;
       search.value = '';
       commitSearch(true);
-      if (state.search.q) return;
+      if (hadQuery) {
+        search.focus();
+        return;
+      }
       if (state.card.i != null) {
         var row = findRow(state.card.i, containerByName(state.card.container));
         closeCard(true);
