@@ -111,6 +111,14 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
     dispatch({ type: 'restore' });
   }, []);
 
+  // 取消一次气泡内的改动：如果这次已经确认过数字，先撤掉这一个撤销点。
+  const cancelPoint = useCallback(() => {
+    if (session.mode === 'editing' && session.rows !== null) {
+      dispatch({ type: 'undo', originalRows });
+    }
+    dispatch({ type: 'close' });
+  }, [session, originalRows]);
+
   const handlePointClick = useCallback((
     event: ChartEvent<Record<string, unknown>>,
     point: { x: number; y: number },
@@ -125,7 +133,7 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
       target: {
         rowIndex: target.rowIndex,
         field: target.field,
-        label: `${event.series ? `${event.series} · ` : ''}${event.label || fieldZh(target.field)}`,
+        label: `${fieldZh(target.field)}${event.series ? ` · ${event.series}` : ''}${event.label ? ` · ${event.label}` : ''}`,
         value,
         x: point.x,
         y: point.y,
@@ -195,7 +203,7 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
           <ChartFigure
             lesson={lesson}
             spec={currentSpec}
-            height={380}
+            height={340}
             onPointClick={handlePointClick}
             editor={pointEdit ? (
               <PointEditor
@@ -203,36 +211,55 @@ export function ChartPage({ index, id }: { index: AtlasIndex; id: string }) {
                 edit={pointEdit}
                 onChange={changePoint}
                 onClose={closePoint}
+                onCancel={cancelPoint}
               />
             ) : null}
           />
           <p className="chart-edit-hint">点图上的点、柱子或色块，直接输入新数字；图和下面的英文会一起变。</p>
+          <div className={`chart-readout${isEdited ? ' chart-live-read' : ''}`} aria-live="polite">
+            <span className="readout-label">{isEdited ? '按当前数字生成' : '原来的例子'}</span>
+            {isEdited && analysis?.observations[0] ? (
+              <>
+                <p className="readout-en chart-live-en">{analysis.observations[0].en}</p>
+                <p className="readout-zh chart-live-zh">{analysis.observations[0].zh}</p>
+              </>
+            ) : (
+              <>
+                <p className="readout-en chart-live-en">{lesson.observations[0].en}</p>
+                <p className="readout-zh chart-live-zh">{lesson.observations[0].zh}</p>
+              </>
+            )}
+          </div>
           {isEdited ? (
-            <>
-              <div className="chart-live-read" aria-live="polite">
-                <span>现在图里的数据</span>
-                {analysis?.observations[0] ? (
-                  <>
-                    <p className="chart-live-en">{analysis.observations[0].en}</p>
-                    <p className="chart-live-zh">{analysis.observations[0].zh}</p>
-                  </>
-                ) : (
-                  <p className="chart-live-zh">这组数字暂时算不出新说法，图表仍然可用。</p>
-                )}
-              </div>
-              <div className="chart-edit-tools">
-                <button type="button" onClick={undo} disabled={!session.history.length}>
-                  撤销刚才那一步
-                </button>
-                <button type="button" onClick={reset}>
-                  恢复原来的数字
-                </button>
-              </div>
-            </>
+            <div className="chart-edit-tools">
+              <button type="button" onClick={undo} disabled={!session.history.length}>
+                撤销刚才那一步
+              </button>
+              <button type="button" onClick={reset}>
+                恢复原来的数字
+              </button>
+            </div>
           ) : null}
         </aside>
 
         <div className="chart-learning-content">
+          <nav className="chart-local-nav chart-task-nav" aria-label="这一页的任务">
+            <span className="chart-task-label">这一页做什么</span>
+            {([
+              ['read', '先看懂这张图'],
+              ['expressions', '英语怎么说'],
+              ['versions', '改数看变化'],
+              ['notes', '用词小提示'],
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => document.getElementById(id)?.scrollIntoView({ block: 'start' })}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
               <Section kicker="01" title="先看懂这张图" titleEn="How to read it" id="read">
                 <div className="read-grid">
                   <div className="read-main">

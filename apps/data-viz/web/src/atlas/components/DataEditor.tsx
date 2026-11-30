@@ -29,10 +29,12 @@ export function PointEditor({
   edit,
   onChange,
   onClose,
+  onCancel,
 }: {
   edit: PointEdit;
   onChange: (value: number) => void;
   onClose: () => void;
+  onCancel: () => void;
 }) {
   const [draftState, dispatch] = useReducer(pointDraftReducer, edit.value, initialPointDraft);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -91,7 +93,18 @@ export function PointEditor({
         }}
         onKeyDown={handleKeyDown}
       />
-      <span className="point-editor-hint">{bad ? '这里要填数字' : '直接输入数字，图和英文会跟着变'}</span>
+      <span className="point-editor-hint">
+        {bad
+          ? '这里要填数字'
+          : `原值 ${edit.value}；输入时图表立即更新，取消可恢复。`}
+      </span>
+      <div
+        className="point-editor-actions"
+        onMouseDown={(event) => event.preventDefault()}
+      >
+        <button type="button" onClick={onCancel}>取消</button>
+        <button type="button" className="is-primary" onClick={onClose}>完成</button>
+      </div>
     </div>
   );
 }

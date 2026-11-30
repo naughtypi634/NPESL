@@ -48,21 +48,9 @@ export function Charts({ index }: { index: AtlasIndex }) {
       {charts.length ? (
         <button
           type="button"
+          className="chart-first-link"
           onClick={() => {
             window.location.hash = `#/charts/${charts[0].id}`;
-          }}
-          style={{
-            display: 'block',
-            width: '100%',
-            maxWidth: 320,
-            padding: '16px 24px',
-            border: '1px solid var(--pane-edge)',
-            borderRadius: 12,
-            background: 'var(--pane)',
-            color: 'var(--fg)',
-            fontSize: 20,
-            fontWeight: 600,
-            cursor: 'pointer',
           }}
         >
           看一张图

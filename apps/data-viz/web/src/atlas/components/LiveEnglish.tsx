@@ -41,9 +41,10 @@ export function LiveEnglishInsights({
         ) : null}
       </div>
 
-      <div className="live-stats">
+      <div className="live-fact-list" aria-label="当前数字的事实">
         {analysis.stats.slice(0, 4).map((stat) => (
           <article className="live-stat" key={`${stat.labelEn}-${stat.value}`}>
+            <span>{stat.labelZh}</span>
             <span>{stat.labelEn}</span>
             <strong>{stat.value}</strong>
             <small>{stat.noteEn || stat.labelZh}</small>
@@ -86,7 +87,7 @@ export function LiveEnglishVersions({ analysis }: { analysis: Analysis | null })
   return (
     <div className="live-version-wrap">
       <p className="live-version-note">
-        下面三段文字根据当前数据实时生成；改动表格后，英文与中文会一起更新。
+        下面三段文字根据当前数据实时生成；改动数字后，英文与中文会一起更新。这些句子是用当前数字套句型写出来的，不是真实语料里的例句。
       </p>
       <div className="versions">
         {versions.map((version) => (
