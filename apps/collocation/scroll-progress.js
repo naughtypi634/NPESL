@@ -12,7 +12,9 @@
       '.sp-context-row{display:flex;align-items:center;gap:12px;min-height:36px;padding:4px 0}',
       '.sp-context-row .npesl-back{position:static;top:auto;margin:0;padding:5px 11px;',
       'font-size:13px;line-height:1.2;flex:none}',
-      '.sp-context-chips{display:none;margin:5px 0 7px;padding-top:5px}',
+      '.sp-context-chips{display:none;min-width:0;flex:1;margin:0}',
+      '.sp-context-second{display:flex;align-items:center;gap:8px;padding:0 0 4px}',
+      '.sp-context-second .sp-action-right{margin-left:auto;flex:none}',
       'html.sp-chips-open .sp-context-chips{display:block}',
       '.sp-context-chips .chips{margin:0;padding:5px 0;gap:6px;',
       'max-height:min(40vh,240px);overflow-y:auto;overscroll-behavior:contain;',
@@ -52,10 +54,11 @@
       '.sp-icon-btn:hover{background:var(--hover)}',
       '.sp-icon-btn:active{background:var(--press)}',
       '.sp-context-chips{position:relative}',
-      '@media(max-width:560px){.sp-context-row{flex-wrap:wrap;gap:5px 10px}',
-      '.sp-context-path{flex-basis:100%;font-size:13px}',
-      '.sp-context-mode{order:2}.sp-right{order:3}',
-      '.sp-context-chips .chips{flex-wrap:nowrap;max-height:none;',
+      '@media(max-width:560px){.sp-context-row{flex-wrap:nowrap;gap:6px}',
+      '.sp-context-row .npesl-back{padding:5px 8px;font-size:12px}',
+      '.sp-voice-right .seg button{padding:6px 7px;font-size:13px}',
+      '.sp-context-path{flex:1 1 auto;font-size:13px}',
+      '.sp-context-chips .chips{flex:1;min-width:0;flex-wrap:nowrap;max-height:none;',
       'overflow-x:auto;overflow-y:hidden;padding-bottom:2px;',
       'scrollbar-width:none}',
       '.sp-context-chips .chips::-webkit-scrollbar{display:none}',
@@ -64,7 +67,9 @@
       'right:0;top:6px;display:grid;place-items:center;width:26px;height:40px;',
       'background:var(--bg);border-left:1px solid var(--rule);',
       'color:var(--muted);font-size:20px;pointer-events:none}',
-      '.sp-icon-btn{display:inline-flex}',
+      '.sp-scrolled .sp-icon-btn{display:inline-flex}',
+      '.sp-context-root{max-width:140px;padding:5px 7px;font-size:12px}',
+      '.sp-context-sep,.sp-context-leaf{display:none}',
       '.sp-context-row.sp-has-back .sp-context-path{flex:1 1 130px}}',
       // 章节页没有横幅，返回胶囊不 sticky，免得压住粘性工具栏。
       '.sp-detail-back .npesl-back{position:static;top:auto;z-index:auto}',
@@ -105,7 +110,7 @@
         '<button type="button" class="sp-context-root"></button>' +
         '<span class="sp-context-sep" aria-hidden="true">›</span>' +
         '<button type="button" class="sp-context-leaf"></button></div><div class="sp-context-mode"></div>' +
-        '</div>' +
+        '</div><div class="sp-context-second"></div>' +
         '<div class="sp-context-chips" id="sp-context-chips"></div>';
       var heading = page.querySelector('.searchbar') || page.querySelector('h1');
       if (heading) heading.insertAdjacentElement('afterend', context);
@@ -127,6 +132,11 @@
         }
       }
       chipHost = context.querySelector('.sp-context-chips');
+      var secondRow = context.querySelector('.sp-context-second');
+      if (secondRow) {
+        if (modeHost) secondRow.appendChild(modeHost);
+        if (chipHost) secondRow.appendChild(chipHost);
+      }
       var sceneChips = document.querySelector('[data-chips="scene"]');
       var particleChips = document.querySelector('[data-chips="particle"]');
       var themeChips = document.querySelector('[data-chips="theme"]');
@@ -140,13 +150,16 @@
         }
       }
       var topbar = document.querySelector('.topbar');
-      var right = document.createElement('div');
-      right.className = 'sp-right';
+      var voiceRight = document.createElement('div');
+      voiceRight.className = 'sp-right sp-voice-right';
       var voice = topbar && topbar.querySelector('.seg');
-      if (voice) right.appendChild(voice);
+      if (voice) voiceRight.appendChild(voice);
+      contextRow.appendChild(voiceRight);
 
-      // 手机端把主题切换和回到顶部放进吸顶条，右下角不再压正文。
+      // 手机端把主题切换和回到顶部放进吸顶条第二行，右下角不再压正文。
       // 沿用全站 theme.js 的 data-theme 与 localStorage 约定，不另造一套主题值。
+      var actionRight = document.createElement('div');
+      actionRight.className = 'sp-right sp-action-right';
       var themeBtn = document.createElement('button');
       themeBtn.type = 'button';
       themeBtn.className = 'sp-icon-btn sp-theme-btn';
@@ -176,9 +189,10 @@
         window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
       });
 
-      right.appendChild(themeBtn);
-      right.appendChild(topBtn);
-      contextRow.appendChild(right);
+      actionRight.appendChild(themeBtn);
+      actionRight.appendChild(topBtn);
+      if (secondRow) secondRow.appendChild(actionRight);
+      else contextRow.appendChild(actionRight);
       if (topbar) topbar.remove();
       contextRoot = context.querySelector('.sp-context-root');
       contextSep = context.querySelector('.sp-context-sep');
@@ -348,7 +362,11 @@
     }
 
     function setContext(root, leaf, pct) {
-      contextRoot.textContent = root || '';
+      var rootText = root || '';
+      if (rootText && mode() === 'scene' && rootText !== '场景话题') {
+        rootText = '返回 ' + rootText;
+      }
+      contextRoot.textContent = rootText;
       contextLeaf.textContent = leaf || '';
       contextSep.hidden = !leaf;
       contextLeaf.hidden = !leaf;
@@ -366,6 +384,11 @@
     }
 
     function update() {
+      if (context) {
+        context.classList.toggle('sp-scrolled', window.scrollY > 72);
+        document.documentElement.style.setProperty('--sp-sticky-h',
+          Math.round(context.getBoundingClientRect().height) + 'px');
+      }
       if (isIndex) {
         var current = currentIndex();
         if (!current) {

@@ -23,10 +23,12 @@ FONT_PRELOAD = (
 )
 
 
-def theme_boot(css_href: str | None = None, extra_js: str = "") -> str:
+def theme_boot(css_href: str | None = None, extra_js: str = "",
+               font_preload: bool = True) -> str:
     """首屏前的 data-theme 脚本，可选带 theme.css 的 <link>。
 
     ``extra_js`` 插在同一个 try 里，给需要顺手恢复别的显隐状态的页面用。
+    ``font_preload=False`` 供正文不显示 Inter 的页面关掉多余的字体预载。
     """
     return (
         "<script>try{var t=localStorage.getItem('npesl-theme');"
@@ -35,6 +37,6 @@ def theme_boot(css_href: str | None = None, extra_js: str = "") -> str:
         + extra_js
         + "}catch(e){document.documentElement.setAttribute('data-theme','light');}"
         "</script>\n"
-        + FONT_PRELOAD
+        + (FONT_PRELOAD if font_preload else "")
         + (f'\n<link rel="stylesheet" href="{css_href}">' if css_href else "")
     )

@@ -55,7 +55,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 }
 .searchbar input::placeholder { color: var(--muted); }
 .searchbar kbd {
-  flex: none; padding: 3px 8px; color: var(--muted); font-size: 12px;
+  flex: none; padding: 3px 8px; color: var(--muted); font-size: 13px;
   border: 1px solid var(--rule); border-radius: var(--radius-chip, 6px);
 }
 .searchbar .clear {
@@ -145,7 +145,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 .card .ipa { color: var(--muted); font-size: 13px; }
 .badges { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .badge {
-  padding: 3px 8px; color: var(--muted); font-size: 12px;
+  padding: 3px 8px; color: var(--muted); font-size: 13px;
   background: var(--soft); border-radius: var(--radius-chip, 6px);
 }
 .colloc {
@@ -153,9 +153,9 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
   border-bottom: 1px solid var(--rule);
   overflow-wrap: anywhere;
 }
-.colloc-title { margin: 0 0 6px; color: var(--fg); font-size: 13px; font-weight: 600; }
+.colloc-title { margin: 0 0 6px; color: var(--fg); font-size: 16px; font-weight: 600; }
 .colloc-list { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
-.colloc-item { font-size: 15px; line-height: 1.55; }
+.colloc-item { font-size: 16px; line-height: 1.55; }
 .colloc-item .zh { margin-left: 4px; color: var(--muted); font-size: 13px; }
 .playbtn {
   display: inline-grid; place-items: center; flex: none;
@@ -187,13 +187,19 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 
 .sense { margin-top: 14px; }
 .sense .sense-zh {
+  display: flex; align-items: baseline; gap: 7px;
   margin: 0 0 6px; color: var(--fg); font-size: 16px;
   font-weight: 600; line-height: 1.5;
 }
+.sense-num { flex: none; color: var(--muted); font-size: 13px; font-weight: 600; }
 .ex-unit { display: flex; align-items: flex-start; gap: 4px; }
 .ex-unit .ex-text { flex: 1; min-width: 0; padding-top: 10px; }
 .ex-unit .txt { display: block; font-size: 16px; line-height: 1.55; }
-.ex-unit .txt .target { color: var(--fg); font-weight: 600; }
+.ex-unit .txt .target {
+  color: var(--fg); font-weight: 600;
+  padding: 0; background: transparent; border: 0;
+  border-radius: 0; box-shadow: none;
+}
 .ex-unit .zh { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .playbtn.on ~ .ex-text .txt { color: var(--fg); }
 
@@ -205,6 +211,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 .notes { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .hint-line { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .hint-line b { margin-right: 6px; color: var(--fg); font-weight: 600; }
+.hint-line .conf-item { display: inline-block; white-space: nowrap; }
 .opp-btn {
   padding: 0; color: var(--fg); text-decoration: underline;
   text-underline-offset: 3px; background: transparent; border: 0;
@@ -216,15 +223,25 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 @media (max-width: 560px) {
   .topbar { gap: 8px; }
   .level1 button, .seg button, .chips button { min-height: 40px; }
-  .prow { flex-wrap: wrap; gap: 2px 10px; }
-  .prow[aria-expanded="true"] { flex-wrap: nowrap; }
-  .prow .zh { flex-basis: 100%; }
+  .prow {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto; align-items: center;
+    column-gap: 10px; row-gap: 2px;
+  }
+  .prow .en { grid-column: 1; grid-row: 1; }
+  .prow .arw { grid-column: 2; grid-row: 1; }
+  .prow .zh { grid-column: 1 / -1; grid-row: 2; }
+  .prow[aria-expanded="true"] { grid-template-rows: auto; }
+  .prow[aria-expanded="true"] .fold { grid-column: 1; grid-row: 1; }
+  .prow[aria-expanded="true"] .arw { grid-column: 2; grid-row: 1; }
   .card { padding: 14px; }
   .colloc { padding: 0 0 10px; }
   .colloc-item { flex-basis: 100%; }
   .searchbar kbd { display: none; }
   html[data-theme] .npesl-theme { display: none; }
 }
+
+.group, .theme, .prow { scroll-margin-top: calc(var(--sp-sticky-h, 96px) + 12px); }
 
 /* 样板模式（?sample=1）：只重排「跟人聊天」前 24 条，其余页面照旧。 */
 .sample-list { gap: 0; }
@@ -298,9 +315,9 @@ html[data-theme="dark"] {
   --card-foreground:#e6f3fb;
   --popover:#162836;
   --popover-foreground:#e6f3fb;
-  --primary:#38bdf8;
-  --primary-foreground:#082032;
-  --secondary:rgba(56,189,248,.08);
+  --primary:#6aa9c9;
+  --primary-foreground:#06202f;
+  --secondary:rgba(106,169,201,.08);
   --secondary-foreground:#e6f3fb;
   --muted-surface:rgba(56,189,248,.07);
   --muted-foreground:#a8bcc9;
@@ -446,35 +463,166 @@ html[data-theme="dark"] {
     return d.innerHTML;
   }
 
-  // 只加粗例句里的目标表达，先按原文切段再逐段转义，避免把例句当 HTML 解析。
-  // 可分短语动词夹了代词时（pick me up），也把完整表达认成目标。
+  // 只加粗例句里的目标表达：先按词形变化、插入成分和占位词扩展匹配，
+  // 再按匹配范围切段转义，避免把例句当 HTML 解析。
+  var TARGET_IRREGULAR = {
+    be: 'am is are was were been being', have: 'has had having',
+    do: 'does did done doing', go: 'goes went gone going',
+    get: 'gets got gotten getting', take: 'takes took taken taking',
+    make: 'makes made making', come: 'comes came coming',
+    see: 'sees saw seen seeing', know: 'knows knew known knowing',
+    think: 'thinks thought thinking', give: 'gives gave given giving',
+    find: 'finds found finding', tell: 'tells told telling',
+    become: 'becomes became becoming', leave: 'leaves left leaving',
+    feel: 'feels felt feeling', bring: 'brings brought bringing',
+    begin: 'begins began begun beginning', keep: 'keeps kept keeping',
+    hold: 'holds held holding', write: 'writes wrote written writing',
+    stand: 'stands stood standing', hear: 'hears heard hearing',
+    let: 'lets letting', mean: 'means meant meaning', set: 'sets setting',
+    meet: 'meets met meeting', run: 'runs ran run running',
+    pay: 'pays paid paying', sit: 'sits sat sitting',
+    speak: 'speaks spoke spoken speaking', lie: 'lies lay lain lying',
+    lead: 'leads led leading', read: 'reads reading',
+    grow: 'grows grew grown growing', lose: 'loses lost losing',
+    fall: 'falls fell fallen falling', send: 'sends sent sending',
+    build: 'builds built building', understand: 'understands understood understanding',
+    draw: 'draws drew drawn drawing', break: 'breaks broke broken breaking',
+    spend: 'spends spent spending', cut: 'cuts cutting',
+    rise: 'rises rose risen rising', drive: 'drives drove driven driving',
+    buy: 'buys bought buying', wear: 'wears wore worn wearing',
+    choose: 'chooses chose chosen choosing', seek: 'seeks sought seeking',
+    throw: 'throws threw thrown throwing', catch: 'catches caught catching',
+    deal: 'deals dealt dealing', teach: 'teaches taught teaching',
+    sell: 'sells sold selling', win: 'wins won winning',
+    forget: 'forgets forgot forgotten forgetting',
+    freeze: 'freezes froze frozen freezing', sing: 'sings sang sung singing',
+    swim: 'swims swam swum swimming', drink: 'drinks drank drunk drinking',
+    eat: 'eats ate eaten eating', sleep: 'sleeps slept sleeping',
+    wake: 'wakes woke woken waking', ride: 'rides rode ridden riding',
+    hide: 'hides hid hidden hiding', hit: 'hits hitting',
+    hurt: 'hurts hurting', cost: 'costs costing', put: 'puts putting',
+    shut: 'shuts shutting', blow: 'blows blew blown blowing',
+    burn: 'burns burnt burned burning', learn: 'learns learnt learned learning',
+    spill: 'spills spilled spilt spilling', stick: 'sticks stuck sticking',
+    strike: 'strikes struck striking', wipe: 'wipes wiped wiping',
+    wish: 'wishes wished wishing', lay: 'lays laid laying',
+    wind: 'winds wound winding', fly: 'flies flew flown flying',
+    shoot: 'shoots shot shooting', hang: 'hangs hung hanging',
+    sweep: 'sweeps swept sweeping', light: 'lights lit lighting',
+    leap: 'leaps leapt leaped leaping', live: 'lives lived living',
+    withdraw: 'withdraws withdrew withdrawn withdrawing',
+    bite: 'bites bit bitten biting', dream: 'dreams dreamt dreamed dreaming',
+    fight: 'fights fought fighting', flee: 'flees fled fleeing',
+    grind: 'grinds ground grinding', kneel: 'kneels knelt kneeling',
+    lend: 'lends lent lending', ring: 'rings rang rung ringing',
+    say: 'says said saying', shake: 'shakes shook shaken shaking',
+    shine: 'shines shone shining', shrink: 'shrinks shrank shrunk shrinking',
+    sink: 'sinks sank sunk sinking', slide: 'slides slid sliding',
+    speed: 'speeds sped speeding', spin: 'spins spun spinning',
+    spread: 'spreads spread spreading', spring: 'springs sprang sprung springing',
+    steal: 'steals stole stolen stealing', sting: 'stings stung stinging',
+    swear: 'swears swore sworn swearing', swing: 'swings swung swinging',
+    tear: 'tears tore torn tearing', thrust: 'thrusts thrust thrusting',
+    weave: 'weaves wove woven weaving', dig: 'digs dug digging'
+  };
+  var TARGET_CONTRACTIONS = {
+    'i am': "i'm", 'it is': "it's", 'that is': "that's", 'there is': "there's",
+    'what is': "what's", 'i would': "i'd", 'i will': "i'll", 'i have': "i've",
+    cannot: "can't", 'do not': "don't", 'does not': "doesn't",
+    'did not': "didn't", 'is not': "isn't", 'would not': "wouldn't",
+    'will not': "won't", 'could not': "couldn't", 'should not': "shouldn't"
+  };
+  var TARGET_PLACEHOLDERS = {
+    "one's": 1, someone: 1, something: 1, somewhere: 1, anyone: 1, anything: 1
+  };
+  var TARGET_DETERMINERS = {
+    the: 1, a: 1, an: 1, my: 1, your: 1, his: 1, her: 1, our: 1, their: 1,
+    this: 1, that: 1, these: 1, those: 1, some: 1, any: 1, several: 1,
+    many: 1, few: 1, another: 1, every: 1, each: 1
+  };
+  var TARGET_PARTICLES = {
+    up: 1, down: 1, out: 1, off: 1, on: 1, in: 1, over: 1, under: 1,
+    away: 1, back: 1, around: 1, through: 1, into: 1, onto: 1, across: 1,
+    along: 1, apart: 1, aside: 1, ahead: 1, forward: 1, together: 1,
+    by: 1, for: 1, with: 1, at: 1, of: 1, from: 1, to: 1, past: 1,
+    behind: 1, about: 1
+  };
+  var TARGET_DET = '(?:the|a|an|my|your|his|her|our|their|this|that|these|those|some|any|several|many|few|\\d+|another|every|each)';
+  var TARGET_WILD = "(?:\\w+['’]\\w+|\\w+)(?:\\s+" + TARGET_DET + ")?(?:\\s+\\w+)?";
+
+  function targetVariants(word, index) {
+    var low = word.toLowerCase();
+    var out = [word];
+    if (TARGET_IRREGULAR[low]) out = out.concat(TARGET_IRREGULAR[low].split(' '));
+    out.push(word + 's', word + 'es', word + 'd', word + 'ed', word + 'ing');
+    var last = word.charAt(word.length - 1);
+    if (word.length > 2 && !/[aeiouwxy]/.test(last) &&
+        /[aeiou]/.test(word.charAt(word.length - 2)) &&
+        !/[aeiou]/.test(word.charAt(word.length - 3))) {
+      out.push(word + last + 'ed', word + last + 'ing');
+    }
+    if (/y$/i.test(word) && word.length > 2 &&
+        !/[aeiou]/.test(word.charAt(word.length - 2))) {
+      out.push(word.slice(0, -1) + 'ied', word.slice(0, -1) + 'ies');
+    }
+    if (/e$/i.test(word) && word.length > 2) {
+      out.push(word.slice(0, -1) + 'ing', word + 'd');
+    }
+    if (index > 0) out.push(word + 's', word + 'es');
+    var seen = {}, unique = [];
+    out.forEach(function (v) { if (!seen[v]) { seen[v] = 1; unique.push(v); } });
+    return unique.sort(function (a, b) { return b.length - a.length; });
+  }
+
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function targetPatterns(words, separable) {
+    var parts = words.map(function (w, i) {
+      var low = w.toLowerCase();
+      if (TARGET_PLACEHOLDERS[low]) return TARGET_WILD;
+      if (TARGET_DETERMINERS[low]) return TARGET_DET;
+      return '(?:' + targetVariants(w, i).map(escapeRe).join('|') + ')';
+    });
+    function joined(list) { return '\\b' + list.filter(Boolean).join('\\s+') + '\\b'; }
+    var patterns = [joined(parts)];
+    var detPositions = [];
+    parts.forEach(function (p, i) { if (p === TARGET_DET) detPositions.push(i); });
+    detPositions.slice(0, 2).forEach(function (pos) {
+      var alt = parts.slice(); alt[pos] = ''; patterns.push(joined(alt));
+    });
+    var second = words[1] ? words[1].toLowerCase() : '';
+    if (separable || TARGET_PARTICLES[second]) {
+      patterns.push('\\b' + parts[0] + '\\s+(?:\\w+\\s+){0,3}' +
+        parts.slice(1).filter(Boolean).join('\\s+') + '\\b');
+    }
+    return patterns;
+  }
+
   function markTarget(text, target, separable) {
     var raw = text == null ? '' : String(text);
     var needle = target == null ? '' : String(target).trim();
     if (!needle) return esc(raw);
+    var patterns = targetPatterns(needle.split(/\s+/), !!separable);
+    var lowered = ' ' + needle.toLowerCase() + ' ';
+    Object.keys(TARGET_CONTRACTIONS).forEach(function (full) {
+      lowered = lowered.split(' ' + full + ' ').join(' ' + TARGET_CONTRACTIONS[full] + ' ');
+    });
+    var contracted = lowered.replace(/^\s+|\s+$/g, '');
+    if (contracted !== needle.toLowerCase()) {
+      patterns = patterns.concat(targetPatterns(contracted.split(/\s+/), !!separable));
+    }
     var ranges = [];
-    var lowerRaw = raw.toLowerCase();
-    var lowerNeedle = needle.toLowerCase();
-    var from = 0;
-    var at;
-    while ((at = lowerRaw.indexOf(lowerNeedle, from)) >= 0) {
-      var end = at + needle.length;
-      var before = at === 0 || !/\w/.test(raw.charAt(at - 1));
-      var after = end === raw.length || !/\w/.test(raw.charAt(end));
-      // 只认完整词或短语，避免把 deposited 里的 deposit 加粗。
-      if (before && after) ranges.push([at, end]);
-      from = at + needle.length;
-    }
-    if (separable) {
-      var words = needle.split(/\s+/);
-      if (words.length === 2) {
-        var escapeRe = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-        var re = new RegExp('\\b' + escapeRe(words[0]) +
-          '\\s+(?:me|you|him|her|us|them|it)\\s+' + escapeRe(words[1]) + '\\b', 'ig');
-        var m;
-        while ((m = re.exec(raw))) ranges.push([m.index, m.index + m[0].length]);
+    patterns.forEach(function (pattern) {
+      var re = new RegExp(pattern, 'ig');
+      var m;
+      while ((m = re.exec(raw))) {
+        var end = m.index + m[0].length;
+        if ((m.index === 0 || !/\w/.test(raw.charAt(m.index - 1))) &&
+            (end === raw.length || !/\w/.test(raw.charAt(end)))) {
+          ranges.push([m.index, end]);
+        }
       }
-    }
+    });
     if (!ranges.length) return esc(raw);
     ranges.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     var merged = [ranges[0].slice()];
@@ -560,7 +708,8 @@ html[data-theme="dark"] {
     out += collocationsBlock(e);
     e.sen.forEach(function (it, s) {
       out += '<div class="sense">';
-      if (it[0]) out += '<p class="sense-zh">' + esc(it[0]) + '</p>';
+      if (it[0]) out += '<p class="sense-zh"><span class="sense-num" aria-hidden="true">' +
+        (s + 1) + '</span><span>' + esc(it[0]) + '</span></p>';
       out += '<div class="ex-unit say-unit">' + sayBtn(i, s + 1, it[1]) +
         '<div class="ex-text"><span class="txt">' + markTarget(it[1], e.h, e.sep) + '</span>' +
         '<span class="zh">' + esc(it[2]) + '</span></div></div>';
@@ -599,8 +748,9 @@ html[data-theme="dark"] {
     if (e.l1) notes += '<p class="hint-line"><b>易错</b>' + esc(e.l1) + '</p>';
     if (e.conf.length) {
       notes += '<p class="hint-line"><b>易混</b>' + e.conf.map(function (c) {
-        return esc(c[0]) + (c[1] ? '：' + esc(c[1]) : '');
-      }).join(' · ') + '</p>';
+        return '<span class="conf-item">' + esc(c[0]) +
+          (c[1] ? '：' + esc(c[1]) : '') + '</span>';
+      }).join('<span class="opp-sep">·</span>') + '</p>';
     }
     if (e.opp.length) {
       notes += '<p class="hint-line"><b>反义</b>' + e.opp.map(function (o) {

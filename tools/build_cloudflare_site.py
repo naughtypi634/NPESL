@@ -146,7 +146,6 @@ REDIRECTS = """/charts  /charts/  301
 /visual-vocabulary/fit  /visual-vocabulary/clothing/  301
 """
 
-THEME_HEAD = theme_boot("/theme.css")
 THEME_TAIL = '<script src="/theme.js" defer></script>'
 
 
@@ -169,6 +168,8 @@ class PageGroup:
     # 自带样式与主题的应用（目前的 React 试点）不进 Solid Glass 主题层，
     # 否则 html[data-theme] 的材质规则会盖掉它自己的 coss 样式。
     theme: bool = True
+    # 正文不显示 Inter 的应用可以关掉预载，避免多下一份用不到的字体。
+    font_preload: bool = True
 
 
 def write_page(path: Path, text: str) -> None:
@@ -194,17 +195,18 @@ def inject_back(path: Path, href: str, label: str) -> None:
             return
 
 
-def inject_theme(path: Path) -> None:
+def inject_theme(path: Path, font_preload: bool = True) -> None:
     text = path.read_text(encoding="utf-8")
     if "theme.css" in text or "npesl-theme-inline" in text:
         return
+    head = theme_boot("/theme.css", font_preload=font_preload)
     match = re.search(r"</title>", text)
     if match:
-        text = text[: match.end()] + "\n" + THEME_HEAD + text[match.end():]
+        text = text[: match.end()] + "\n" + head + text[match.end():]
     elif "</head>" in text:
-        text = text.replace("</head>", THEME_HEAD + "\n</head>", 1)
+        text = text.replace("</head>", head + "\n</head>", 1)
     else:
-        text = THEME_HEAD + "\n" + text
+        text = head + "\n" + text
     if "</body>" in text:
         text = text.replace("</body>", THEME_TAIL + "\n</body>", 1)
     else:
@@ -262,7 +264,7 @@ def finish_group(group: PageGroup) -> None:
             continue
         inject_head(page, group.url(page.name))
         if group.theme:
-            inject_theme(page)
+            inject_theme(page, group.font_preload)
         if group.back.replace:
             replace_back(page, group.back.href, group.back.label)
         else:
@@ -388,11 +390,12 @@ def main() -> int:
         collocation_out = OUT / "collocation"
         shutil.copytree(COLLOCATION, collocation_out, ignore=collocation_ignore)
         finish_group(PageGroup(
-            collocation_out, "index.html", lambda _: "collocation/", site_back))
+            collocation_out, "index.html", lambda _: "collocation/", site_back,
+            font_preload=False))
         finish_group(PageGroup(
             collocation_out, "*.html", lambda name: f"collocation/{name}",
             BackLink("/collocation/", "短语搭配", replace=True),
-            frozenset({"index.html"})))
+            frozenset({"index.html"}), font_preload=False))
         print("  短语搭配：已包含")
     else:
         print("警告：短语搭配目录不存在，未包含")

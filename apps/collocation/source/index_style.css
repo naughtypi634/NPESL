@@ -49,7 +49,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 }
 .searchbar input::placeholder { color: var(--muted); }
 .searchbar kbd {
-  flex: none; padding: 3px 8px; color: var(--muted); font-size: 12px;
+  flex: none; padding: 3px 8px; color: var(--muted); font-size: 13px;
   border: 1px solid var(--rule); border-radius: var(--radius-chip, 6px);
 }
 .searchbar .clear {
@@ -139,7 +139,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 .card .ipa { color: var(--muted); font-size: 13px; }
 .badges { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .badge {
-  padding: 3px 8px; color: var(--muted); font-size: 12px;
+  padding: 3px 8px; color: var(--muted); font-size: 13px;
   background: var(--soft); border-radius: var(--radius-chip, 6px);
 }
 .colloc {
@@ -147,9 +147,9 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
   border-bottom: 1px solid var(--rule);
   overflow-wrap: anywhere;
 }
-.colloc-title { margin: 0 0 6px; color: var(--fg); font-size: 13px; font-weight: 600; }
+.colloc-title { margin: 0 0 6px; color: var(--fg); font-size: 16px; font-weight: 600; }
 .colloc-list { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
-.colloc-item { font-size: 15px; line-height: 1.55; }
+.colloc-item { font-size: 16px; line-height: 1.55; }
 .colloc-item .zh { margin-left: 4px; color: var(--muted); font-size: 13px; }
 .playbtn {
   display: inline-grid; place-items: center; flex: none;
@@ -181,13 +181,19 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 
 .sense { margin-top: 14px; }
 .sense .sense-zh {
+  display: flex; align-items: baseline; gap: 7px;
   margin: 0 0 6px; color: var(--fg); font-size: 16px;
   font-weight: 600; line-height: 1.5;
 }
+.sense-num { flex: none; color: var(--muted); font-size: 13px; font-weight: 600; }
 .ex-unit { display: flex; align-items: flex-start; gap: 4px; }
 .ex-unit .ex-text { flex: 1; min-width: 0; padding-top: 10px; }
 .ex-unit .txt { display: block; font-size: 16px; line-height: 1.55; }
-.ex-unit .txt .target { color: var(--fg); font-weight: 600; }
+.ex-unit .txt .target {
+  color: var(--fg); font-weight: 600;
+  padding: 0; background: transparent; border: 0;
+  border-radius: 0; box-shadow: none;
+}
 .ex-unit .zh { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .playbtn.on ~ .ex-text .txt { color: var(--fg); }
 
@@ -199,6 +205,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 .notes { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .hint-line { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .hint-line b { margin-right: 6px; color: var(--fg); font-weight: 600; }
+.hint-line .conf-item { display: inline-block; white-space: nowrap; }
 .opp-btn {
   padding: 0; color: var(--fg); text-decoration: underline;
   text-underline-offset: 3px; background: transparent; border: 0;
@@ -210,15 +217,25 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 @media (max-width: 560px) {
   .topbar { gap: 8px; }
   .level1 button, .seg button, .chips button { min-height: 40px; }
-  .prow { flex-wrap: wrap; gap: 2px 10px; }
-  .prow[aria-expanded="true"] { flex-wrap: nowrap; }
-  .prow .zh { flex-basis: 100%; }
+  .prow {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto; align-items: center;
+    column-gap: 10px; row-gap: 2px;
+  }
+  .prow .en { grid-column: 1; grid-row: 1; }
+  .prow .arw { grid-column: 2; grid-row: 1; }
+  .prow .zh { grid-column: 1 / -1; grid-row: 2; }
+  .prow[aria-expanded="true"] { grid-template-rows: auto; }
+  .prow[aria-expanded="true"] .fold { grid-column: 1; grid-row: 1; }
+  .prow[aria-expanded="true"] .arw { grid-column: 2; grid-row: 1; }
   .card { padding: 14px; }
   .colloc { padding: 0 0 10px; }
   .colloc-item { flex-basis: 100%; }
   .searchbar kbd { display: none; }
   html[data-theme] .npesl-theme { display: none; }
 }
+
+.group, .theme, .prow { scroll-margin-top: calc(var(--sp-sticky-h, 96px) + 12px); }
 
 /* 样板模式（?sample=1）：只重排「跟人聊天」前 24 条，其余页面照旧。 */
 .sample-list { gap: 0; }
@@ -292,9 +309,9 @@ html[data-theme="dark"] {
   --card-foreground:#e6f3fb;
   --popover:#162836;
   --popover-foreground:#e6f3fb;
-  --primary:#38bdf8;
-  --primary-foreground:#082032;
-  --secondary:rgba(56,189,248,.08);
+  --primary:#6aa9c9;
+  --primary-foreground:#06202f;
+  --secondary:rgba(106,169,201,.08);
   --secondary-foreground:#e6f3fb;
   --muted-surface:rgba(56,189,248,.07);
   --muted-foreground:#a8bcc9;
