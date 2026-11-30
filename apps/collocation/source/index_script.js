@@ -146,6 +146,21 @@
       '<span class="arw" aria-hidden="true">›</span></button>';
   }
 
+  function collocationsBlock(e) {
+    var items = e.coll.filter(function (c) { return c && c[0]; });
+    if (!items.length && e.use.length) {
+      items = e.use.filter(function (u) { return u && u[0]; }).map(function (u) {
+        return [u[0], u[1]];
+      });
+    }
+    if (!items.length) return '';
+    return '<div class="colloc"><h4 class="colloc-title">常跟什么</h4><ul class="colloc-list">' +
+      items.map(function (c) {
+        return '<li class="colloc-item"><span class="en">' + esc(c[0]) + '</span>' +
+          (c[1] ? '<span class="zh">：' + esc(c[1]) + '</span>' : '') + '</li>';
+      }).join('') + '</ul></div>';
+  }
+
   function card(i) {
     var e = D.entries[i];
     var out = '<div class="card" data-card="' + i + '">';
@@ -155,6 +170,7 @@
       (e.reg === 'spoken' ? '<span class="badge">口语</span>' : '') +
       (e.kind === 'phrasal' && e.sep ? '<span class="badge">可分</span>' : '') +
       '</span></div>';
+    out += collocationsBlock(e);
     e.sen.forEach(function (it, s) {
       out += '<div class="sense">';
       if (e.sen.length > 1) out += '<p class="sense-zh">' + esc(it[0]) + '</p>';
@@ -194,11 +210,6 @@
     }
     var notes = '';
     if (e.l1) notes += '<p class="hint-line"><b>易错</b>' + esc(e.l1) + '</p>';
-    if (e.coll.length) {
-      notes += '<p class="hint-line"><b>搭配</b>' + e.coll.map(function (c) {
-        return esc(c[0]) + (c[1] ? '：' + esc(c[1]) : '');
-      }).join(' · ') + '</p>';
-    }
     if (e.conf.length) {
       notes += '<p class="hint-line"><b>易混</b>' + e.conf.map(function (c) {
         return esc(c[0]) + (c[1] ? '：' + esc(c[1]) : '');
