@@ -64,7 +64,7 @@ NPESL 是面向当代中国成年英语学习者的本地优先学习产品，�
 | 改常见发音现象 | [apps/phenomena/source/AUTHORING.md](apps/phenomena/source/AUTHORING.md) → 内容源 | 朗读文本来自内容源，不手改生成数据 |
 | 改短语搭配 | [apps/collocation/source/AUTHORING.md](apps/collocation/source/AUTHORING.md) → [content/collocation/README.md](content/collocation/README.md) | 词条、反义关系和页面徽章按模块契约维护 |
 | 改 Visual Vocabulary | [tools/vv/README.md](tools/vv/README.md) → `content/visual-vocabulary/` | 改源后先校验；坐标、命中框与页面行为一致 |
-| 改数据图表英语 | [apps/data-viz/source/AUTHORING.md](apps/data-viz/source/AUTHORING.md) → [apps/data-viz/web/README.md](apps/data-viz/web/README.md) | 内容源、模拟数据探索和前端产物分开 |
+| 改数据图表英语 | [apps/data-viz/source/AUTHORING.md](apps/data-viz/source/AUTHORING.md) → [apps/data-viz/web/README.md](apps/data-viz/web/README.md) → [apps/data-viz/web/DESIGN.md](apps/data-viz/web/DESIGN.md)（视觉改动时） | 内容源、模拟数据探索和前端产物分开 |
 | 改微信小程序 | [miniprogram/README.md](miniprogram/README.md) → `tools/miniprogram/build_data.py` 顶部说明 | 先构建网页，再提取数据，最后处理音频 |
 | 改构建、校验脚本或新增应用 | [README.md](README.md) 构建节 → [tools/README.md](tools/README.md) → `tools/build_all.py` 的 `ORDER` → `tools/paths.py` | 先确认依赖顺序、生成边界和产物影响 |
 | 部署 | [README.md](README.md) 部署节 → [docs/status.md](docs/status.md) | 确认当前授权、待发布产物和主站/音频站边界 |
@@ -152,6 +152,7 @@ NPESL 是面向当代中国成年英语学习者的本地优先学习产品，�
 | 当前数量、后端、门禁结果、部署授权、活跃 WIP | [docs/status.md](docs/status.md)，并标注 `last_verified` |
 | 历史决策、迁移、验收和旧测试记录 | [docs/status-history.md](docs/status-history.md) |
 | 模块内容格式与写作规则 | 对应 `AUTHORING.md` 或内容模块 `README.md` |
+| 数据图表页的视觉参考与设计约定 | [apps/data-viz/web/DESIGN.md](apps/data-viz/web/DESIGN.md) |
 | 模块目录、构建流程和生成边界 | 对应模块 `README.md` |
 | 依赖版本 | `package.json` 与 lockfile 等版本清单 |
 | 实际行为 | 代码与测试；文档只解释，不替代验证 |
