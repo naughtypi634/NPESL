@@ -23,9 +23,10 @@
       'color:var(--accent)}',
       '.sp-context-path{display:flex;align-items:center;gap:7px;flex:1;min-width:0;',
       'font-size:14px;line-height:1.3}',
-      '.sp-context-root,.sp-context-leaf{appearance:none;display:inline-block;',
-      'border:1px solid var(--rule);border-radius:var(--radius-pill, 999px);',
-      'background:transparent;padding:2px 9px;font:inherit;font-size:13px;line-height:1.45;',
+      '.sp-context-root,.sp-context-leaf{appearance:none;display:inline-flex;align-items:center;',
+      'min-height:40px;padding:6px 10px;border:1px solid var(--rule);',
+      'border-radius:var(--radius-pill, 999px);',
+      'background:transparent;font:inherit;font-size:13px;line-height:1.45;',
       'cursor:pointer;text-align:left;flex:0 1 auto;min-width:0;max-width:100%;',
       'white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.sp-context-root{color:var(--muted)}',
@@ -42,8 +43,15 @@
       'padding:3px 4px;border:0;background:transparent;color:var(--muted);font:inherit;',
       'font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.sp-inline span{overflow:hidden;text-overflow:ellipsis}',
-      '.sp-right{display:flex;align-items:center;gap:8px;margin-left:auto}',
+      '.sp-right{display:flex;align-items:center;gap:6px;margin-left:auto}',
       '.sp-right .sp-inline{margin-left:0;padding:3px 4px}',
+      '.sp-icon-btn{display:none;align-items:center;justify-content:center;',
+      'min-width:40px;min-height:40px;padding:0 9px;border:1px solid var(--rule);',
+      'border-radius:var(--radius-control, 10px);background:var(--surface);',
+      'color:var(--fg);font-size:13px;line-height:1;white-space:nowrap}',
+      '.sp-icon-btn:hover{background:var(--hover)}',
+      '.sp-icon-btn:active{background:var(--press)}',
+      '.sp-context-chips{position:relative}',
       '@media(max-width:560px){.sp-context-row{flex-wrap:wrap;gap:5px 10px}',
       '.sp-context-path{flex-basis:100%;font-size:13px}',
       '.sp-context-mode{order:2}.sp-right{order:3}',
@@ -52,6 +60,11 @@
       'scrollbar-width:none}',
       '.sp-context-chips .chips::-webkit-scrollbar{display:none}',
       '.sp-context-chips .chips button{flex:none}',
+      '.sp-context-chips.sp-chips-hint::after{content:"›";position:absolute;',
+      'right:0;top:6px;display:grid;place-items:center;width:26px;height:40px;',
+      'background:var(--bg);border-left:1px solid var(--rule);',
+      'color:var(--muted);font-size:20px;pointer-events:none}',
+      '.sp-icon-btn{display:inline-flex}',
       '.sp-context-row.sp-has-back .sp-context-path{flex:1 1 130px}}',
       // 章节页没有横幅，返回胶囊不 sticky，免得压住粘性工具栏。
       '.sp-detail-back .npesl-back{position:static;top:auto;z-index:auto}',
@@ -120,14 +133,52 @@
       if (chipHost && sceneChips) chipHost.appendChild(sceneChips);
       if (chipHost && particleChips) chipHost.appendChild(particleChips);
       if (chipHost && themeChips) chipHost.appendChild(themeChips);
-      var topbar = document.querySelector('.topbar');
-      var voice = topbar && topbar.querySelector('.seg');
-      if (voice) {
-        var right = document.createElement('div');
-        right.className = 'sp-right';
-        right.appendChild(voice);
-        contextRow.appendChild(right);
+      if (chipHost) {
+        var chipRows = chipHost.querySelectorAll('.chips');
+        for (var c = 0; c < chipRows.length; c++) {
+          chipRows[c].addEventListener('scroll', updateChipHint, { passive: true });
+        }
       }
+      var topbar = document.querySelector('.topbar');
+      var right = document.createElement('div');
+      right.className = 'sp-right';
+      var voice = topbar && topbar.querySelector('.seg');
+      if (voice) right.appendChild(voice);
+
+      // 手机端把主题切换和回到顶部放进吸顶条，右下角不再压正文。
+      // 沿用全站 theme.js 的 data-theme 与 localStorage 约定，不另造一套主题值。
+      var themeBtn = document.createElement('button');
+      themeBtn.type = 'button';
+      themeBtn.className = 'sp-icon-btn sp-theme-btn';
+      themeBtn.textContent = '主题';
+      function paintThemeBtn() {
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeBtn.setAttribute('aria-label', dark ? '切换到浅色主题' : '切换到深色主题');
+        themeBtn.title = dark ? '切换到浅色主题' : '切换到深色主题';
+      }
+      themeBtn.addEventListener('click', function () {
+        var root = document.documentElement;
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('npesl-theme', next); } catch (e) {}
+        paintThemeBtn();
+      });
+      paintThemeBtn();
+
+      var topBtn = document.createElement('button');
+      topBtn.type = 'button';
+      topBtn.className = 'sp-icon-btn sp-top-btn';
+      topBtn.textContent = '↑ 顶部';
+      topBtn.setAttribute('aria-label', '回到页面顶部');
+      topBtn.addEventListener('click', function () {
+        var reduce = window.matchMedia
+          && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      });
+
+      right.appendChild(themeBtn);
+      right.appendChild(topBtn);
+      contextRow.appendChild(right);
       if (topbar) topbar.remove();
       contextRoot = context.querySelector('.sp-context-root');
       contextSep = context.querySelector('.sp-context-sep');
@@ -179,6 +230,16 @@
 
     function visible(el) {
       return !!el && el.offsetParent !== null && el.style.display !== 'none';
+    }
+
+    function updateChipHint() {
+      if (!chipHost) return;
+      var rows = chipHost.querySelectorAll('.chips');
+      var hint = false;
+      for (var i = 0; i < rows.length; i++) {
+        if (!rows[i].hidden && rows[i].scrollWidth > rows[i].clientWidth + 2) hint = true;
+      }
+      chipHost.classList.toggle('sp-chips-hint', hint);
     }
 
     function themeName(el) {
@@ -325,6 +386,7 @@
 
     function layout() {
       cacheRows();
+      updateChipHint();
       update();
     }
 

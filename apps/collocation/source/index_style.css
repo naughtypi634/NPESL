@@ -86,6 +86,23 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 
 #view { margin-top: 20px; }
 .group { margin: 0 0 28px; }
+.group-head { margin: 0 0 8px; }
+.group-toggle {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; min-height: 40px; padding: 6px 2px;
+  color: var(--fg); text-align: left;
+  background: transparent; border: 0; border-bottom: 1px solid var(--rule);
+}
+.group-toggle .group-name { font-size: 15px; font-weight: 600; }
+.group-toggle .stage-en { margin-left: 0; }
+.group-toggle .group-arw {
+  margin-left: auto; color: var(--muted); font-size: 18px;
+  transition: transform 0.15s ease;
+}
+.group-toggle[aria-expanded="true"] .group-arw { transform: rotate(90deg); }
+.group-toggle[aria-expanded="false"] .group-arw { transform: none; }
+.group-body { padding-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .group-toggle .group-arw { transition: none; } }
 .group .theme { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
 .group .stage-en { margin-left: 6px; color: var(--muted); font-size: 13px; font-weight: 400; }
 .list { display: flex; flex-direction: column; gap: 8px; }
@@ -105,6 +122,11 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 }
 .prow .arw { flex: none; color: var(--muted); transition: transform 0.15s ease; }
 .prow[aria-expanded="true"] .arw { transform: rotate(90deg); }
+.prow .fold { display: none; flex: 1; min-width: 0; color: var(--muted); font-size: 14px; }
+.prow[aria-expanded="true"] { padding: 8px 14px; gap: 10px; }
+.prow[aria-expanded="true"] .en,
+.prow[aria-expanded="true"] .zh { display: none; }
+.prow[aria-expanded="true"] .fold { display: inline; }
 @media (prefers-reduced-motion: reduce) { .prow .arw { transition: none; } }
 
 .card {
@@ -113,7 +135,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
   border-radius: var(--radius-control, 10px);
 }
 .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.card-head .w, .variant-head .w, .use-head .w { font-size: 16px; font-weight: 600; }
+.card-head .w, .variant-head .w, .use-head .w { font-size: 17px; font-weight: 600; }
 .card .ipa { color: var(--muted); font-size: 13px; }
 .badges { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .badge {
@@ -121,14 +143,13 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
   background: var(--soft); border-radius: var(--radius-chip, 6px);
 }
 .colloc {
-  margin-top: 14px; padding: 12px 14px;
-  background: var(--soft); border-left: 2px solid var(--accent);
-  border-radius: 0 var(--radius-control, 10px) var(--radius-control, 10px) 0;
+  margin-top: 14px; padding: 0 0 12px;
+  border-bottom: 1px solid var(--rule);
   overflow-wrap: anywhere;
 }
-.colloc-title { margin: 0 0 8px; color: var(--fg); font-size: 13px; font-weight: 600; }
+.colloc-title { margin: 0 0 6px; color: var(--fg); font-size: 13px; font-weight: 600; }
 .colloc-list { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
-.colloc-item { font-size: 16px; line-height: 1.55; }
+.colloc-item { font-size: 15px; line-height: 1.55; }
 .colloc-item .zh { margin-left: 4px; color: var(--muted); font-size: 13px; }
 .playbtn {
   display: inline-grid; place-items: center; flex: none;
@@ -139,8 +160,8 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
   color: var(--on-accent); background: var(--accent); border-color: var(--accent);
 }
 .playbtn.err .play { color: var(--danger); border-color: var(--danger); }
-.playbtn .play { position: relative; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--rule); border-radius: 50%; }
-.playbtn .play svg { display: block; width: 9px; height: 9px; fill: currentColor; }
+.playbtn .play { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--play-ring, var(--rule)); border-radius: 50%; }
+.playbtn .play svg { display: block; width: 12px; height: 12px; fill: currentColor; }
 .playbtn .bars { display: none; align-items: flex-end; gap: 2px; height: 10px; }
 .playbtn .bars i { display: block; width: 2px; height: 4px; background: currentColor; border-radius: 1px; }
 .playbtn .bars i:nth-child(2) { height: 8px; }
@@ -159,10 +180,14 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
 }
 
 .sense { margin-top: 14px; }
-.sense .sense-zh { margin: 0 0 3px; color: var(--muted); font-size: 13px; }
+.sense .sense-zh {
+  margin: 0 0 6px; color: var(--fg); font-size: 16px;
+  font-weight: 600; line-height: 1.5;
+}
 .ex-unit { display: flex; align-items: flex-start; gap: 4px; }
 .ex-unit .ex-text { flex: 1; min-width: 0; padding-top: 10px; }
 .ex-unit .txt { display: block; font-size: 16px; line-height: 1.55; }
+.ex-unit .txt .target { color: var(--fg); font-weight: 600; }
 .ex-unit .zh { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .playbtn.on ~ .ex-text .txt { color: var(--fg); }
 
@@ -186,11 +211,13 @@ h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 700; lette
   .topbar { gap: 8px; }
   .level1 button, .seg button, .chips button { min-height: 40px; }
   .prow { flex-wrap: wrap; gap: 2px 10px; }
+  .prow[aria-expanded="true"] { flex-wrap: nowrap; }
   .prow .zh { flex-basis: 100%; }
   .card { padding: 14px; }
-  .colloc { padding: 10px 12px; }
+  .colloc { padding: 0 0 10px; }
   .colloc-item { flex-basis: 100%; }
   .searchbar kbd { display: none; }
+  html[data-theme] .npesl-theme { display: none; }
 }
 
 /* 样板模式（?sample=1）：只重排「跟人聊天」前 24 条，其余页面照旧。 */
@@ -246,6 +273,7 @@ html[data-theme="light"] {
   --surface-press:rgba(14,165,233,.2);
   --accent-foreground:#0f172a;
   --border:#d8e4ee;
+  --play-ring:rgba(15,23,42,.45);
   --input:rgba(3,105,161,.26);
   --ring:#0284c7;
   --hairline:inset 0 1px 0 rgba(15,23,42,.04);
@@ -275,6 +303,7 @@ html[data-theme="dark"] {
   --surface-press:rgba(56,189,248,.18);
   --accent-foreground:#e6f3fb;
   --border:rgba(120,180,215,.22);
+  --play-ring:rgba(230,243,251,.45);
   --input:rgba(56,189,248,.28);
   --ring:#7dd3fc;
   --hairline:inset 0 -1px 0 rgba(180,220,245,.08);

@@ -52,6 +52,7 @@
       search: { q: '', originY: 0, hasOriginY: false },
       card: { i: null, container: null },
       opposite: null,
+      groups: {},
       scroll: { positions: { scene: 0, particle: 0 } },
       voice: 'f'
     };
@@ -107,6 +108,53 @@
     return d.innerHTML;
   }
 
+  // 只加粗例句里的目标表达，先按原文切段再逐段转义，避免把例句当 HTML 解析。
+  // 可分短语动词夹了代词时（pick me up），也把完整表达认成目标。
+  function markTarget(text, target, separable) {
+    var raw = text == null ? '' : String(text);
+    var needle = target == null ? '' : String(target).trim();
+    if (!needle) return esc(raw);
+    var ranges = [];
+    var lowerRaw = raw.toLowerCase();
+    var lowerNeedle = needle.toLowerCase();
+    var from = 0;
+    var at;
+    while ((at = lowerRaw.indexOf(lowerNeedle, from)) >= 0) {
+      var end = at + needle.length;
+      var before = at === 0 || !/\w/.test(raw.charAt(at - 1));
+      var after = end === raw.length || !/\w/.test(raw.charAt(end));
+      // 只认完整词或短语，避免把 deposited 里的 deposit 加粗。
+      if (before && after) ranges.push([at, end]);
+      from = at + needle.length;
+    }
+    if (separable) {
+      var words = needle.split(/\s+/);
+      if (words.length === 2) {
+        var escapeRe = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+        var re = new RegExp('\\b' + escapeRe(words[0]) +
+          '\\s+(?:me|you|him|her|us|them|it)\\s+' + escapeRe(words[1]) + '\\b', 'ig');
+        var m;
+        while ((m = re.exec(raw))) ranges.push([m.index, m.index + m[0].length]);
+      }
+    }
+    if (!ranges.length) return esc(raw);
+    ranges.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var merged = [ranges[0].slice()];
+    for (var r = 1; r < ranges.length; r++) {
+      var last = merged[merged.length - 1];
+      if (ranges[r][0] <= last[1]) last[1] = Math.max(last[1], ranges[r][1]);
+      else merged.push(ranges[r].slice());
+    }
+    var out = '';
+    var cursor = 0;
+    merged.forEach(function (range) {
+      out += esc(raw.slice(cursor, range[0])) +
+        '<b class="target">' + esc(raw.slice(range[0], range[1])) + '</b>';
+      cursor = range[1];
+    });
+    return out + esc(raw.slice(cursor));
+  }
+
   function say() {
     return '<span class="play" aria-hidden="true"><svg class="play-ico" viewBox="0 0 24 24" width="9" height="9" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>' +
       '<span class="bars"><i></i><i></i><i></i></span></span>';
@@ -143,6 +191,7 @@
     var e = D.entries[i];
     return '<button class="prow" type="button" data-i="' + i + '" aria-expanded="false">' +
       '<span class="en">' + esc(e.h) + '</span><span class="zh">' + esc(e.zh) + '</span>' +
+      '<span class="fold" aria-hidden="true">收起词条</span>' +
       '<span class="arw" aria-hidden="true">›</span></button>';
   }
 
@@ -173,9 +222,9 @@
     out += collocationsBlock(e);
     e.sen.forEach(function (it, s) {
       out += '<div class="sense">';
-      if (e.sen.length > 1) out += '<p class="sense-zh">' + esc(it[0]) + '</p>';
+      if (it[0]) out += '<p class="sense-zh">' + esc(it[0]) + '</p>';
       out += '<div class="ex-unit say-unit">' + sayBtn(i, s + 1, it[1]) +
-        '<div class="ex-text"><span class="txt">' + esc(it[1]) + '</span>' +
+        '<div class="ex-text"><span class="txt">' + markTarget(it[1], e.h, e.sep) + '</span>' +
         '<span class="zh">' + esc(it[2]) + '</span></div></div>';
       if (e.wo && e.wo.length) {
         e.wo.filter(function (w) { return w[0] === s + 1; }).forEach(function (w) {
@@ -192,7 +241,7 @@
           '<p class="variant-zh">' + esc(v[2]) + '</p>' +
           (v[6] ? '<p class="variant-note">' + esc(v[6]) + '</p>' : '') +
           '<div class="ex-unit say-unit">' + sayBtn(i, v[8], v[4]) +
-          '<div class="ex-text"><span class="txt">' + esc(v[4]) + '</span>' +
+          '<div class="ex-text"><span class="txt">' + markTarget(v[4], v[0], e.sep) + '</span>' +
           '<span class="zh">' + esc(v[5]) + '</span></div></div></div>';
       });
       out += '</div>';
@@ -203,7 +252,7 @@
         out += '<div class="use"><div class="use-head"><span class="w">' + esc(u[0]) + '</span>' +
           '<span class="use-zh">' + esc(u[1]) + '</span>' + sayBtn(i, u[4], u[0]) + '</div>' +
           '<div class="ex-unit say-unit">' + sayBtn(i, u[5], u[2]) +
-          '<div class="ex-text"><span class="txt">' + esc(u[2]) + '</span>' +
+          '<div class="ex-text"><span class="txt">' + markTarget(u[2], u[0]) + '</span>' +
           '<span class="zh">' + esc(u[3]) + '</span></div></div></div>';
       });
       out += '</div>';
@@ -244,23 +293,32 @@
     return html;
   }
 
+  function groupHead(key, label, en) {
+    return '<div class="group-head"><button type="button" class="group-toggle" ' +
+      'data-group="' + esc(key) + '" aria-expanded="true">' +
+      '<span class="group-name">' + esc(label) + '</span>' +
+      (en ? '<span class="stage-en">' + esc(en) + '</span>' : '') +
+      '<span class="group-arw" aria-hidden="true">›</span></button></div><div class="group-body">';
+  }
+
   function sceneHtml() {
     return D.scene.map(function (g) {
-      return '<section class="group" data-cat="' + g.id + '">' + g.themes.map(function (t) {
-        var rows = sampleRows(t);
-        return '<h3 class="theme" data-theme="' + t.id + '">' + esc(t.zh) +
-          '<span class="stage-en">' + esc(t.en) + '</span></h3>' +
-          '<div class="list' + (rows === null ? '' : ' sample-list') + '">' +
-          (rows === null ? t.rows.map(rowButton).join('') : rows) + '</div>';
-      }).join('') + '</section>';
+      return '<section class="group" data-cat="' + g.id + '">' +
+        groupHead('s|' + g.id, g.zh, '') + g.themes.map(function (t) {
+          var rows = sampleRows(t);
+          return '<h3 class="theme" data-theme="' + t.id + '">' + esc(t.zh) +
+            '<span class="stage-en">' + esc(t.en) + '</span></h3>' +
+            '<div class="list' + (rows === null ? '' : ' sample-list') + '">' +
+            (rows === null ? t.rows.map(rowButton).join('') : rows) + '</div>';
+        }).join('') + '</div></section>';
     }).join('');
   }
 
   function partHtml() {
     return D.particle.map(function (g) {
-      return '<section class="group" data-particle="' + g.p + '"><h3 class="theme">' +
-        esc(g.label || g.p) + '</h3><div class="list">' + g.rows.map(rowButton).join('') +
-        '</div></section>';
+      return '<section class="group" data-particle="' + g.p + '">' +
+        groupHead('p|' + g.p, g.label || g.p, '') +
+        '<div class="list">' + g.rows.map(rowButton).join('') + '</div></div></section>';
     }).join('');
   }
 
@@ -348,6 +406,46 @@
     }
   }
 
+  function groupKeyOf(mode, el) {
+    return mode === 'scene'
+      ? 's|' + el.getAttribute('data-cat')
+      : 'p|' + el.getAttribute('data-particle');
+  }
+
+  function setGroupOpen(el, open) {
+    if (!el) return;
+    var mode = state.browse.mode;
+    var key = groupKeyOf(mode, el);
+    state.groups[key] = !!open;
+    var toggle = el.querySelector('.group-toggle');
+    var body = el.querySelector('.group-body');
+    if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (body) body.hidden = !open;
+  }
+
+  function applyGroupState() {
+    var mode = state.browse.mode;
+    var host = modeViews[mode];
+    if (!host) return;
+    var attr = mode === 'scene' ? 'cat' : 'particle';
+    var filter = state.browse.filter[mode];
+    var groups = Array.prototype.slice.call(host.querySelectorAll('.group'))
+      .filter(function (g) { return !g.hidden; });
+    for (var i = 0; i < groups.length; i++) {
+      var key = groupKeyOf(mode, groups[i]);
+      var open = state.groups[key];
+      // 明确选中某个分组时必须展开，避免从搜索或反义跳转后停在收起的组里。
+      if (filter !== 'all') {
+        open = groups[i].getAttribute('data-' + attr) === filter;
+        state.groups[key] = !!open;
+      } else if (open == null) {
+        open = i === 0;
+        state.groups[key] = !!open;
+      }
+      setGroupOpen(groups[i], open);
+    }
+  }
+
   function renderChips() {
     var m = state.browse.mode;
     var l3 = showThemeLevel();
@@ -392,6 +490,7 @@
   function render(opts) {
     opts = opts || {};
     renderResults(!!opts.results);
+    applyGroupState();
     renderChips();
     histbar.hidden = !state.opposite;
     renderDebugState();
@@ -875,7 +974,10 @@
     var cards = view.querySelectorAll('.card');
     for (var i = 0; i < cards.length; i++) cards[i].remove();
     var rows = view.querySelectorAll('.prow[aria-expanded="true"]');
-    for (var j = 0; j < rows.length; j++) rows[j].setAttribute('aria-expanded', 'false');
+    for (var j = 0; j < rows.length; j++) {
+      rows[j].setAttribute('aria-expanded', 'false');
+      rows[j].removeAttribute('aria-label');
+    }
     state.card.i = null;
     state.card.container = null;
     if (stopAudio !== false) resetPlayback(false);
@@ -892,6 +994,7 @@
     state.card.i = i;
     state.card.container = containerName;
     row.setAttribute('aria-expanded', 'true');
+    row.setAttribute('aria-label', '收起：' + D.entries[i].h);
     row.insertAdjacentHTML('afterend', card(i));
     if (focus) {
       var c = view.querySelector('.card[data-card="' + i + '"]');
@@ -1051,6 +1154,7 @@
       browse: clone(state.browse),
       search: clone(state.search),
       card: clone(state.card),
+      groups: clone(state.groups),
       opposite: state.opposite ? clone(state.opposite) : null,
       scroll: {
         positions: clone(state.scroll.positions),
@@ -1126,7 +1230,9 @@
       render();
       return;
     }
-    scrollToEl(view.querySelector('.theme[data-theme="' + b.getAttribute('data-theme') + '"]'));
+    var theme = view.querySelector('.theme[data-theme="' + b.getAttribute('data-theme') + '"]');
+    if (theme) setGroupOpen(theme.closest('.group'), true);
+    scrollToEl(theme);
   });
 
   for (var m = 0; m < modeBtns.length; m++) {
@@ -1143,6 +1249,15 @@
   }
 
   view.addEventListener('click', function (e) {
+    var groupBtn = e.target.closest('.group-toggle');
+    if (groupBtn) {
+      var group = groupBtn.closest('.group');
+      var open = groupBtn.getAttribute('aria-expanded') !== 'true';
+      if (!open && group.querySelector('.card')) closeCard(true);
+      setGroupOpen(group, open);
+      render();
+      return;
+    }
     var ret = e.target.closest('[data-opp-return-inline]');
     if (ret) { returnToOppOrigin(); return; }
     var ob = e.target.closest('.opp-btn');
@@ -1206,7 +1321,9 @@
         setMode('particle', 'all');
         scrollToY(0, false);
       } else {
-        scrollToEl(view.querySelector('.group[data-particle="' + d.group + '"]'));
+        var pGroup = view.querySelector('.group[data-particle="' + d.group + '"]');
+        setGroupOpen(pGroup, true);
+        scrollToEl(pGroup);
       }
       return;
     }
@@ -1216,7 +1333,9 @@
       scrollToY(0, false);
       return;
     }
-    scrollToEl(d.theme ? view.querySelector('.theme[data-theme="' + d.theme + '"]') : null);
+    var theme = d.theme ? view.querySelector('.theme[data-theme="' + d.theme + '"]') : null;
+    if (theme) setGroupOpen(theme.closest('.group'), true);
+    scrollToEl(theme);
   });
 
   window.addEventListener('scroll', function () {
