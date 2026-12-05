@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from copy_tree import sync_file, sync_tree  # noqa: E402
 from paths import (AUDIO_OUT, AUDIO_URL, CONVERSATION_APP, DRILL_APP,
                    IPA_APP, PHENOMENA_APP, PHONICS_APP, COLLOCATION_APP,
                    DATA_VIZ_APP, SITE_APP, SITE_OUT, SITE_URL, VISUAL_VOCAB_APP)
@@ -323,17 +324,15 @@ def main() -> int:
         built, skipped = vv_images[0]()
         print(f"  Visual Vocabulary 480px：生成 {built}，复用 {skipped}")
 
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    if AUDIO_OUT.exists():
-        shutil.rmtree(AUDIO_OUT)
-    OUT.mkdir(parents=True)
+    # 增量装配：不删目标树，按 sha256 只写有变化的文件，删除源里已不存在的。
+    # 首次装配（目标不存在）时 sync_tree 全部视为写入。
+    OUT.mkdir(parents=True, exist_ok=True)
 
     # 入口页与图标
     for name in ("index.html", "theme.css", "theme.js", "npesl-icon.png",
                  "apple-touch-icon.png", "favicon-32.png", "favicon-16.png",
                  "favicon.ico"):
-        shutil.copy2(SITE_SRC / name, OUT / name)
+        sync_file(SITE_SRC / name, OUT / name)
 
     # 自托管字体：Inter latin / latin-ext（可变字体）
     fonts_src = SITE_SRC / "fonts"
@@ -341,16 +340,16 @@ def main() -> int:
         print(f"错误：缺少 {fonts_src / 'inter-latin-wght-normal.woff2'}；"
               "先放回自托管字体再装配", file=sys.stderr)
         return 2
-    shutil.copytree(fonts_src, OUT / "fonts")
+    sync_tree(fonts_src, OUT / "fonts")
 
     site_back = BackLink("/", "NPESL")
 
     # 自然拼读：目录页 + 48 课
     phonics_out = OUT / "phonics"
-    phonics_out.mkdir()
-    shutil.copy2(PHONICS / "index.html", phonics_out / "index.html")
-    shutil.copytree(PHONICS / "lessons", phonics_out / "lessons")
-    shutil.copytree(PHONICS / "audio", phonics_out / "audio")
+    phonics_out.mkdir(exist_ok=True)
+    sync_file(PHONICS / "index.html", phonics_out / "index.html")
+    sync_tree(PHONICS / "lessons", phonics_out / "lessons")
+    sync_tree(PHONICS / "audio", phonics_out / "audio")
     finish_group(PageGroup(
         phonics_out, "index.html", lambda _: "phonics/", site_back))
     finish_group(PageGroup(
@@ -360,7 +359,7 @@ def main() -> int:
 
     # 美式英语音标表：单页 + 单词音频
     ipa_out = OUT / "ipa"
-    shutil.copytree(IPA, ipa_out, ignore=ipa_ignore)
+    sync_tree(IPA, ipa_out, ignore=ipa_ignore)
     finish_group(PageGroup(
         ipa_out, "index.html", lambda _: "ipa/", site_back))
 
@@ -370,9 +369,9 @@ def main() -> int:
     phenomena_audio = PHENOMENA / "audio"
     if (phenomena_dist / "index.html").exists():
         phenomena_out = OUT / "phenomena"
-        shutil.copytree(phenomena_dist, phenomena_out)
+        sync_tree(phenomena_dist, phenomena_out)
         if phenomena_audio.exists():
-            shutil.copytree(
+            sync_tree(
                 phenomena_audio, phenomena_out / "audio", ignore=phenomena_ignore)
         finish_group(PageGroup(
             phenomena_out, "index.html", lambda _: "phenomena/", site_back,
@@ -388,7 +387,7 @@ def main() -> int:
     # 短语搭配：主题页 + 每页一条 sprite
     if COLLOCATION.exists():
         collocation_out = OUT / "collocation"
-        shutil.copytree(COLLOCATION, collocation_out, ignore=collocation_ignore)
+        sync_tree(COLLOCATION, collocation_out, ignore=collocation_ignore)
         finish_group(PageGroup(
             collocation_out, "index.html", lambda _: "collocation/", site_back,
             font_preload=False))
@@ -402,11 +401,11 @@ def main() -> int:
 
     # Question Drill：目录页 + 男女音频
     drill_out = OUT / "drill"
-    drill_out.mkdir()
-    shutil.copy2(DRILL / "index.html", drill_out / "index.html")
+    drill_out.mkdir(exist_ok=True)
+    sync_file(DRILL / "index.html", drill_out / "index.html")
     for bank in DRILL.glob("bank.*.js"):
-        shutil.copy2(bank, drill_out / bank.name)
-    shutil.copytree(DRILL / "audio", drill_out / "audio", ignore=drill_ignore)
+        sync_file(bank, drill_out / bank.name)
+    sync_tree(DRILL / "audio", drill_out / "audio", ignore=drill_ignore)
     finish_group(PageGroup(
         drill_out, "index.html", lambda _: "drill/", site_back))
 
@@ -414,7 +413,7 @@ def main() -> int:
     charts_dist = DATA_VIZ / "dist"
     if (charts_dist / "index.html").exists():
         charts_out = OUT / "charts"
-        shutil.copytree(charts_dist, charts_out)
+        sync_tree(charts_dist, charts_out)
         finish_group(PageGroup(
             charts_out, "index.html", lambda _: "charts/", site_back))
         print("  数据图表英语：已包含 /charts/（首页不列入）")
@@ -431,11 +430,11 @@ def main() -> int:
         return skip
 
     if CONVERSATION.exists():
-        shutil.copytree(CONVERSATION, OUT / "conversation",
-                        ignore=conversation_ignore)
+        sync_tree(CONVERSATION, OUT / "conversation",
+                  ignore=conversation_ignore)
         audio_src = CONVERSATION / "audio"
         if audio_src.exists():
-            shutil.copytree(audio_src, AUDIO_OUT / "audio")
+            sync_tree(audio_src, AUDIO_OUT / "audio")
             (AUDIO_OUT / "_headers").write_text(AUDIO_HEADERS, encoding="utf-8")
         else:
             print("警告：conversation/audio 不存在，"
@@ -460,7 +459,7 @@ def main() -> int:
                 "source", "__pycache__", "*.py", "*.md", "*.pdf")(directory, names))
 
         vv_out = OUT / "visual-vocabulary"
-        shutil.copytree(VISUAL_VOCAB, vv_out, ignore=vv_ignore)
+        sync_tree(VISUAL_VOCAB, vv_out, ignore=vv_ignore)
         if vv_images:
             _, inject_lazy, overlay = vv_images
             copied = overlay(vv_out)

@@ -32,7 +32,6 @@ import hashlib
 import html
 import io
 import re
-import shutil
 import sys
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -506,10 +505,6 @@ def main() -> int:
         help="只重建页面和 sprite，不重新合成录音",
     )
     args = parser.parse_args()
-    # 每次重建都从干净的 sprite 目录开始：页面只有 40 张卡，全量生成。
-    sprites_dir = AUDIO_DIR / "sprites"
-    if sprites_dir.exists():
-        shutil.rmtree(sprites_dir)
     groups = parse_source()
     clips = extract_audio()
     if len(clips) != sum(len(words) for _, words in groups):
@@ -532,8 +527,20 @@ def main() -> int:
     pairs = build_voice_pairs(
         groups, clips, backend=args.tts, skip_audio=args.skip_audio)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    page_text = build_page(groups, pairs)
     with OUT_PAGE.open("w", encoding="utf-8", newline="") as fh:
-        fh.write(build_page(groups, pairs))
+        fh.write(page_text)
+
+    # 选择性清理：页面写完后再删无人引用的 sprite，而不是每次清空目录。
+    # 构建中途失败时旧 sprite 仍在，页面上不会出现断链。
+    referenced = set(re.findall(r"sprites/([0-9a-f]+-(?:f|m))\.mp3", page_text))
+    sprites_dir = AUDIO_DIR / "sprites"
+    if sprites_dir.is_dir():
+        stale = [p for p in sprites_dir.glob("*.mp3") if p.name not in referenced]
+        for path in stale:
+            path.unlink()
+        if stale:
+            print(f"清理无人引用的 sprite：{len(stale)} 个")
 
     used = {name for pair in pairs.values() for name in pair.values()}
     total = sum((AUDIO_DIR / name).stat().st_size for name in used)

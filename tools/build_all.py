@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_fingerprint import fingerprint, load, store  # noqa: E402
 from lib.cli import run_step, utf8_stdout  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -130,10 +131,21 @@ def main() -> int:
     if "phenomena" in names:
         ensure_phenomena_deps()
     for name in names:
+        # 指纹跳过：输入没变就不重建（--refresh-ipa-audio 重录音频时
+        # 强制重建，因为音频字节变了但页面输入没变，指纹会失效）。
+        if not args.refresh_ipa_audio or name != "ipa":
+            fp = fingerprint(name)
+            if load(name) == fp:
+                print(f"SKIP {name}（输入未变化）")
+                continue
+        built_any = False
         for step in plan[name]:
             label, argv = step[0], step[1]
             program = step[2] if len(step) > 2 else None
             run_step(label, argv, program=program)
+            built_any = True
+        if built_any:
+            store(name, fingerprint(name))
 
     print(f"\n完成：{', '.join(names)}")
     return 0
