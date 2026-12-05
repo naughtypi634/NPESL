@@ -44,14 +44,27 @@
     --blue-tint: var(--accent-surface, #efefef);
     --on-blue: var(--primary-foreground, #ffffff);
     --radius: var(--radius-card, 16px);
+    /* liquid-glass touch: faint blur, translucent fill, lit rim */
+    --glass-bg: color-mix(in srgb, var(--surface) 82%, transparent);
+    --glass-blur: 8px;
+    --glass-rim: color-mix(in srgb, var(--fg) 6%, transparent);
+    --glass-drop: color-mix(in srgb, var(--fg) 4%, transparent);
     color-scheme: light;
   }
-  html[data-theme="dark"] { color-scheme: dark; }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --glass-bg: color-mix(in srgb, var(--surface) 78%, transparent);
+    --glass-rim: color-mix(in srgb, var(--foreground) 10%, transparent);
+    --glass-drop: color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { margin: 0; }
   body {
-    background: var(--bg);
+    background:
+      radial-gradient(ellipse 900px 600px at 15% 10%, color-mix(in srgb, var(--blue-tint) 60%, transparent), transparent 70%),
+      radial-gradient(ellipse 700px 500px at 85% 90%, color-mix(in srgb, var(--blue-tint) 40%, transparent), transparent 70%),
+      var(--bg);
     color: var(--fg);
     font-family: var(--font, -apple-system, BlinkMacSystemFont, "Segoe UI",
       "PingFang SC", "Microsoft YaHei", sans-serif);
@@ -136,10 +149,14 @@
     height: min(84dvh, 760px);
     display: flex;
     flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--rule);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+    border: 1px solid var(--glass-rim);
     border-radius: 16px;
-    box-shadow: var(--shadow-popover, 0 24px 80px rgba(0, 0, 0, 0.28));
+    box-shadow:
+      inset 0 0 0 0.5px var(--glass-rim),
+      0 24px 80px color-mix(in srgb, var(--fg) 18%, transparent);
     overflow: hidden;
     animation: sheetIn 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
@@ -341,10 +358,15 @@
   }
   .stage { position: relative; margin-top: 24px; }
   .empty, .card {
-    background: var(--surface);
-    border: 1px solid var(--rule);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+    border: 1px solid var(--glass-rim);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-card, none);
+    box-shadow:
+      inset 0 0 0 0.5px var(--glass-rim),
+      inset 0 1px 0 color-mix(in srgb, var(--surface) 90%, transparent),
+      0 1px 3px var(--glass-drop);
   }
   .empty {
     min-height: 300px;
@@ -380,9 +402,11 @@
     font-size: 12px;
     font-weight: 600;
     color: var(--fg);
-    background: var(--surface-strong);
+    background: color-mix(in srgb, var(--surface-strong) 75%, transparent);
+    -webkit-backdrop-filter: blur(4px) saturate(1.2);
+    backdrop-filter: blur(4px) saturate(1.2);
     padding: 5px 10px;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--glass-rim);
     border-radius: 6px;
     letter-spacing: 0.02em;
   }
@@ -424,12 +448,14 @@
   .primary:hover { background: color-mix(in srgb, var(--fg) 88%, var(--bg)); }
   .ghost {
     min-height: 44px;
-    background: transparent;
+    background: color-mix(in srgb, var(--surface-strong) 70%, transparent);
+    -webkit-backdrop-filter: blur(4px) saturate(1.2);
+    backdrop-filter: blur(4px) saturate(1.2);
     color: var(--muted);
     font-size: 14px;
     font-weight: 500;
     padding: 11px 15px;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--glass-rim);
     border-radius: 10px;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
@@ -502,13 +528,15 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    background: var(--surface-strong);
+    background: color-mix(in srgb, var(--surface-strong) 70%, transparent);
+    -webkit-backdrop-filter: blur(4px) saturate(1.2);
+    backdrop-filter: blur(4px) saturate(1.2);
     color: var(--fg);
     font-size: 12px;
     font-weight: 600;
     line-height: 1;
     padding: 10px 12px;
-    border: 1px solid transparent;
+    border: 1px solid var(--glass-rim);
     border-radius: 8px;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
