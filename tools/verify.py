@@ -14,7 +14,9 @@ Four layers, all against the current build/cloudflare-site:
                  legacy hits live in tools/verify/british_baseline.json;
                  anything above that baseline fails.
   3. 内容校验    collocation / phonics / phenomena (/ data-viz) validators.
-  4. 运行时      one headless Edge opens every page at phone width (console
+  4. 回归属性    命名属性检查（防历史 bug 重犯；变异测试另见
+                 tools/regression/mutate.py）
+  5. 运行时      one headless Edge opens every page at phone width (console
                  errors, failed requests, blank pages, horizontal overflow)
                  and drives playback in every app from the local audio tree.
 
@@ -34,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_docs import check_docs  # noqa: E402
 from lib.cli import utf8_stdout  # noqa: E402
 from paths import AUDIO_OUT, SITE_OUT  # noqa: E402
+from regression.properties import CHECKS  # noqa: E402
 from verify.content import (  # noqa: E402
     ContentReport, load_baseline, save_baseline, scan,
 )
@@ -160,7 +163,17 @@ def main() -> int:
             for line in tail:
                 print(f"       {line}")
 
-    print("\n=== 4/4 运行时 ===")
+    print("\n=== 4/5 回归属性 ===")
+    for name in ("sprite-format", "timing-order", "voice-pairing",
+                 "no-silent-degradation", "titles-not-hardcoded",
+                 "hidden-beats-display"):
+        result = CHECKS[name]()
+        mark = "PASS" if result.ok else "FAIL"
+        print(f"  {mark} {result.name:<28} {result.detail}")
+        if not result.ok:
+            failures.append(f"回归属性 {result.name}")
+
+    print("\n=== 5/5 运行时 ===")
     if args.fast:
         print("  已跳过（--fast）")
     else:
