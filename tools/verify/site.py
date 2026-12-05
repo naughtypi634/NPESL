@@ -14,6 +14,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+try:  # reuse the content scan's stripping rules when the package is importable
+    from .content import COMMENT_RE, HEAD_RE, RAW_RE
+except ImportError:  # standalone use: same stripping as verify/content.py
+    HEAD_RE = re.compile(r"<head\b.*?</head>", re.S | re.I)
+    RAW_RE = re.compile(r"<(script|style|svg|math|template)\b.*?</\1>", re.S | re.I)
+    COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+
 AUDIO_HOST = "npesl-audio.pages.dev"
 IGNORED_HOSTS = {"www.w3.org"}  # SVG namespace, not a network fetch
 VOICE_DIRS = {"f": "h2", "m": "c", "female": "h2", "male": "c"}
@@ -29,6 +36,15 @@ IMG_RE = re.compile(r"<img\b[^>]*>", re.I | re.S)
 SPRITE_ATTR_RE = re.compile(r'data-sprite-[fm]="([^"]+)"')
 FONT_RE = re.compile(r"/fonts/[A-Za-z0-9._-]+\.woff2")
 TITLE_RE = re.compile(r"<title>\s*([^<]+?)\s*</title>", re.I | re.S)
+
+# 页面内部控件状态与无障碍提示必须成对：aria-expanded/selected/checked 的
+# 每个布尔值都要在同一标签上有同值的 data-open/expanded/selected。
+DATA_STATE_NAME = {"expanded": "expanded", "selected": "selected", "checked": "open"}
+STATE_ATTR_PAIRS = {
+    name: re.compile(rf'aria-{name}="(true|false)"')
+    for name in DATA_STATE_NAME
+}
+TAG_RE = re.compile(r"<[a-zA-Z][^>]*>")
 
 
 @dataclass
@@ -372,6 +388,35 @@ class SiteAudit:
                 if _resolve(page, mask, self.site) is None:
                     self.report.fail(rel, "VV", f"{slug} 遮罩不存在: {mask}")
 
+    # ------------------------------------------------------- state attributes
+    @staticmethod
+    def _strip_state_markup(text: str) -> str:
+        """Markup only: drop head, comments and script/style/svg blocks so
+        CSS selectors and JS string templates cannot masquerade as tags."""
+        text = HEAD_RE.sub(" ", text)
+        text = COMMENT_RE.sub(" ", text)
+        text = RAW_RE.sub(" ", text)
+        return text
+
+    def check_state_attrs(self) -> None:
+        """短语搭配：aria 状态布尔值必须同标签带同值 data 状态。"""
+        coll = self.site / "collocation"
+        if not coll.is_dir():
+            return
+        for page in sorted(coll.rglob("*.html")):
+            rel = page.relative_to(self.site).as_posix()
+            markup = self._strip_state_markup(
+                page.read_text(encoding="utf-8", errors="replace"))
+            for tag in TAG_RE.findall(markup):
+                for name, pattern in STATE_ATTR_PAIRS.items():
+                    data_name = DATA_STATE_NAME[name]
+                    for value in pattern.findall(tag):
+                        if f'data-{data_name}="{value}"' not in tag:
+                            snippet = re.sub(r"\s+", " ", tag)[:120]
+                            self.report.fail(
+                                rel, "状态属性",
+                                f"aria-{name}=\"{value}\" 缺同值 data-{data_name}：{snippet}")
+
     # --------------------------------------------------------------- drill
     def check_drill(self) -> None:
         drill = self.site / "drill"
@@ -429,4 +474,5 @@ def audit(site: Path, audio: Path | None) -> SiteReport:
     auditor = SiteAudit(site, audio)
     report = auditor.run()
     auditor.check_drill()
+    auditor.check_state_attrs()
     return report

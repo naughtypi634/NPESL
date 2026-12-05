@@ -107,6 +107,13 @@ def main() -> int:
                         help="额外的产物目录（相对库根），可重复")
     args = parser.parse_args()
 
+    # --target 边界：只允许 build/ 下的目录（相对库根）
+    bad = [t for t in args.target if not t.startswith("build/")]
+    if bad:
+        for t in bad:
+            print(f"拒绝：--target 只能指向 build/ 下的目录（收到：{t}）", file=sys.stderr)
+        return 2
+
     targets = DEFAULT_TARGETS + [ROOT / t for t in args.target]
 
     if args.label:

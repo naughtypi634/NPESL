@@ -29,7 +29,12 @@ FORBIDDEN = [
     re.compile(r"\d+\s*(?:个主题|种图表|条表达|条词条|条搭配)"),
     re.compile(r"·\s*\d+\s*条"),
     re.compile(r"已学|打卡|学习进度|完成度|标记已学"),
+    # 散点只能说明相关，不能断言因果；谨慎措辞 correlation is not causation 不算违规。
+    re.compile(r"show[s]? (a )?(clear|obvious)? (causal|correlation|correlational) (link|relationship|trend|pattern|causation)", re.I),
 ]
+
+# data-viz 页面必须带模拟数据声明
+DEMO_DATA_REQUIRED = re.compile(r"Demo data · 模拟数据|模拟数据")
 
 FIX_RULES = [(re.compile(p, re.I), rep, note) for p, rep, note in FIX]
 REVIEW_RULES = [(re.compile(p, re.I), rep, note) for p, rep, note in REVIEW]
@@ -66,6 +71,9 @@ def scan(site: Path, baseline: dict[str, int] | None = None) -> "ContentReport":
             for match in pattern.finditer(text):
                 around = text[max(0, match.start() - 24):match.end() + 16]
                 report.forbidden.append((rel, match.group(0), " ".join(around.split())))
+        if "data-viz" in rel or "/charts/" in rel:
+            if not DEMO_DATA_REQUIRED.search(text):
+                report.forbidden.append((rel, "缺少模拟数据声明", "data-viz 页面必须带 Demo data · 模拟数据"))
     report.fix_hits = hits
     report.review_hits = review
     report.baseline = baseline or {}
