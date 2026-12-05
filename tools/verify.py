@@ -166,7 +166,9 @@ def main() -> int:
     print("\n=== 4/5 回归属性 ===")
     for name in ("sprite-format", "timing-order", "voice-pairing",
                  "no-silent-degradation", "titles-not-hardcoded",
-                 "hidden-beats-display"):
+                 "hidden-beats-display", "drill-bank-schema",
+                 "ipa-source-table", "phonics-slug-files",
+                 "headers-single-star"):
         result = CHECKS[name]()
         mark = "PASS" if result.ok else "FAIL"
         print(f"  {mark} {result.name:<28} {result.detail}")

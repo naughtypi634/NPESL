@@ -282,6 +282,117 @@ def check_build_reproducible() -> CheckResult:
                        "防构建不可复现")
 
 
+def check_headers_single_star() -> CheckResult:
+    """P10 headers-single-star：_headers 里以 / 开头的规则至多一个 *。
+
+    防：多 * 规则被 Cloudflare 静默忽略（缓存头失效而不报错）。
+    """
+    bad: list[str] = []
+    for headers in SITE.rglob("_headers"):
+        for ln in headers.read_text(encoding="utf-8", errors="replace").splitlines():
+            if ln.startswith("/") and ln.count("*") > 1:
+                bad.append(f"{headers.relative_to(SITE)}: {ln.strip()}")
+    if bad:
+        return CheckResult("headers-single-star", False,
+                           f"{len(bad)} 条多 * 规则：{bad[:3]}",
+                           "防 _headers 规则被 Cloudflare 忽略")
+    return CheckResult("headers-single-star", True, "_headers 规则格式合法")
+
+
+def check_drill_bank_schema() -> CheckResult:
+    """P7 drill-bank-schema：题库每题必须有 zh、2-3 个答案、答案有 en+note。
+
+    防：assemble.py 的结构校验被绕过（直接改 bank.js 或渲染顺序变化）。
+    """
+    banks = sorted(SITE.glob("drill/bank.*.js"))
+    if not banks:
+        return CheckResult("drill-bank-schema", False, "找不到 bank.*.js",
+                           "防题库结构破坏")
+    bad: list[str] = []
+    for bank in banks:
+        text = bank.read_text(encoding="utf-8", errors="replace")
+        m = re.search(r"window\.NPESL_BANK\s*=\s*(\[.*?\])\s*;?\s*$",
+                      text, re.S)
+        if not m:
+            bad.append(f"{bank.name}: 解析不出 NPESL_BANK")
+            continue
+        try:
+            items = json.loads(m.group(1))
+        except json.JSONDecodeError as error:
+            bad.append(f"{bank.name}: JSON 解析失败 {error}")
+            continue
+        for i, item in enumerate(items):
+            if not str(item.get("zh", "")).strip():
+                bad.append(f"{bank.name}[{i}]: zh 为空")
+            answers = item.get("answers") or []
+            if not 2 <= len(answers) <= 3:
+                bad.append(f"{bank.name}[{i}]: 答案数 {len(answers)} 不在 2-3")
+            for a in answers:
+                if not str(a.get("en", "")).strip():
+                    bad.append(f"{bank.name}[{i}]: 答案 en 为空")
+                if not str(a.get("note", "")).strip():
+                    bad.append(f"{bank.name}[{i}]: 答案 note 为空")
+    if bad:
+        return CheckResult("drill-bank-schema", False,
+                           f"{len(bad)} 处：{bad[:3]}",
+                           "防题库结构破坏")
+    return CheckResult("drill-bank-schema", True,
+                       f"{len(banks)} 个题库文件结构合法")
+
+
+def check_ipa_source_table() -> CheckResult:
+    """P8 ipa-source-table：源 markdown 表格必须恰好 40 行音素。
+
+    防：源表增删行列后卡片数量漂移（构建器会 SystemExit，但没有
+    前置测试在提交前发现）。
+    """
+    src = ROOT / "content" / "phonetics" / "Pronunciation音标表.md"
+    if not src.is_file():
+        return CheckResult("ipa-source-table", False, "找不到 IPA 源 markdown",
+                           "防 IPA 源表漂移")
+    lines = [ln for ln in src.read_text(encoding="utf-8").splitlines()
+             if ln.strip()]
+    # 构建器口径：| /i/ | s**ee** | 两行一组，相邻同音符合并，每组 10 词。
+    groups: list[tuple[str, list[str]]] = []
+    for ln in lines:
+        if not ln.startswith("|"):
+            continue
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if len(cells) != 2 or not cells[0].startswith("/"):
+            continue
+        sound, word = cells
+        if groups and groups[-1][0] == sound:
+            groups[-1][1].append(word)
+        else:
+            groups.append((sound, [word]))
+    if len(groups) != 40 or any(len(w) != 10 for _, w in groups):
+        return CheckResult("ipa-source-table", False,
+                           f"{len(groups)} 组（应 40），"
+                           f"{sum(len(w) for _, w in groups)} 词（应 400）",
+                           "防 IPA 源表漂移")
+    return CheckResult("ipa-source-table", True, "40 行音素表格稳定")
+
+
+def check_phonics_slug_files() -> CheckResult:
+    """P9 phonics-slug-files：index 里每个 lessons/*.html 链接必须存在。
+
+    防：slug 生成规则变化后链接指向不存在的文件。
+    """
+    index = SITE / "phonics" / "index.html"
+    if not index.is_file():
+        return CheckResult("phonics-slug-files", False, "缺 phonics/index.html",
+                           "防 phonics 链接断裂")
+    text = index.read_text(encoding="utf-8", errors="replace")
+    hrefs = set(re.findall(r'href="(lessons/[^"]+)"', text))
+    base = SITE / "phonics"
+    missing = [h for h in hrefs if not (base / (h + ".html")).is_file()]
+    if missing:
+        return CheckResult("phonics-slug-files", False,
+                           f"{len(missing)} 个链接无文件：{missing[:3]}",
+                           "防 phonics 链接断裂")
+    return CheckResult("phonics-slug-files", True, f"{len(hrefs)} 个链接全部存在")
+
+
 CHECKS = {
     "sprite-format": check_sprite_digest,
     "timing-order": check_timing_order,
@@ -291,6 +402,10 @@ CHECKS = {
     "hidden-beats-display": check_hidden_beats_display,
     "british-english-decreasing": check_british_english_baseline,
     "build-reproducible": check_build_reproducible,
+    "drill-bank-schema": check_drill_bank_schema,
+    "ipa-source-table": check_ipa_source_table,
+    "phonics-slug-files": check_phonics_slug_files,
+    "headers-single-star": check_headers_single_star,
 }
 
 
