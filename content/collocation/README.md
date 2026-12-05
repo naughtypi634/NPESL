@@ -66,19 +66,13 @@
 
 ### 使用频率
 
-频率工具只生成建议，不会直接改内容：
-
-```powershell
-.venv\Scripts\python.exe -I tools\collocation/score_frequency.py
-.venv\Scripts\python.exe -I tools\collocation/apply_frequency.py
-.venv\Scripts\python.exe -I tools\collocation/apply_frequency.py --write
-```
-
-`apply_frequency.py` 默认只预览；必须加 `--write` 才写回主题文件。默认保留已有 `freq`，`--force` 才会覆盖；人工锁定值优先于报告建议。
+`freq` 已写入各主题文件的词条（维护入口工具随一次性迁移任务移除）。
+日常维护直接编辑主题 JSON，写入后运行 `validate.py`，再构建页面。
 
 ### 导入与批量维护
 
-- [import_phrasebook.py](../../tools/collocation/import_phrasebook.py) 从参考 PDF 提取候选短语、中文释义和话题，写入 `build/phrasebook/`；不把原书例句作为内容导入。
-- [add_entries.py](../../tools/collocation/add_entries.py) 与 [add_variants.py](../../tools/collocation/add_variants.py) 用于批量补词条或近义表达。
-- [build_anchor_candidates.py](../../tools/collocation/build_anchor_candidates.py) 生成近义锚点候选报告。
-- 这些工具是维护入口，不是每次构建的必经步骤。写入内容后仍须运行 `validate.py`，再构建页面。
+历史维护工具（`import_phrasebook.py`、`add_entries.py`、`add_variants.py`、
+`build_anchor_candidates.py`、`score_frequency.py`、`apply_frequency.py`）
+已完成其迁移使命：词条与频率数据均已写入主题文件，工具随一次性迁移
+任务一并移除。日常维护直接编辑主题 JSON，写入后运行 `validate.py`，
+再构建页面。
