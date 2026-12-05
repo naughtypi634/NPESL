@@ -533,7 +533,8 @@ def main() -> int:
 
     # 选择性清理：页面写完后再删无人引用的 sprite，而不是每次清空目录。
     # 构建中途失败时旧 sprite 仍在，页面上不会出现断链。
-    referenced = set(re.findall(r"sprites/([0-9a-f]+-(?:f|m))\.mp3", page_text))
+    referenced = {m + ".mp3" for m in re.findall(
+        r"sprites/([0-9a-f]+-(?:f|m))\.mp3", page_text)}
     sprites_dir = AUDIO_DIR / "sprites"
     if sprites_dir.is_dir():
         stale = [p for p in sprites_dir.glob("*.mp3") if p.name not in referenced]
