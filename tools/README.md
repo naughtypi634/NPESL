@@ -15,7 +15,7 @@
 | 脚本 | 输入 → 输出 | 使用时机与注意事项 |
 |---|---|---|
 | `build_all.py` | 各应用内容源与缓存 → 应用产物、`build/cloudflare-site/`、`build/cloudflare-audio/` | 日常统一构建入口，按依赖顺序执行。前端依赖缺失时自动安装；`--skip-site` 不装配部署暂存 |
-| `build_cloudflare_site.py` | 已构建应用 → 两个部署暂存目录 | 单独重新装配主站时使用。会删除并重建整个暂存目录；只携带明确列出的应用，旅行英语不在其中 |
+| `build_cloudflare_site.py` | 已构建应用 → 两个部署暂存目录 | 单独重新装配主站时使用。会删除并重建整个暂存目录；只携带明确列出的应用 |
 | `build_ipa_site.py` | 音标 Markdown、参考 PDF、已有录音 → `apps/ipa/index.html`、逐条录音与卡片 sprite | 单独执行时默认全量重录；复用录音必须加 `--skip-audio`。`build_all.py` 日常默认跳过重录。每次重建会清空旧 sprite |
 | `../apps/phonics/source/build.py` | 自然拼读内容与音频缓存 → 课程页、逐条录音与页面音频 | 修改自然拼读后使用；可按课、音色或跳过音频缩小范围 |
 | `../apps/phenomena/source/build.py` | 发音现象内容与音频缓存 → 逐条录音、每章 sprite、共用 JSON | 修改发音现象后先运行；不再生成 HTML |
@@ -30,7 +30,6 @@
 | `vv/build_actions_page.py` | 动作 JSON 与原图 → 动作页和派生图片 | 修改烹饪动作后使用；缺原图时会提示先运行生成脚本 |
 | `../apps/data-viz/web/` | 数据图鉴内容与 React 源码 → `public/data/`、静态预览、`apps/data-viz/dist/` | `npm run build` 依次校验内容、生成预览、检查类型并打包；缺少依赖时由统一构建自动安装 |
 | `build_vv_images.py` | 图解词汇词卡原图 → `build/vv-images-480/` 派生图 | 装配站点时自动调用；单独运行可用于预热，`--force` 会清空并重建派生缓存 |
-| `build_travel.py` | 旧旅行内容、模板与图片 → `apps/travel/` 旧页面 | 已退出构建、首页与部署。只保留备查，不要作为新方案继续开发 |
 
 ## 校验、预览与产物核对
 

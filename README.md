@@ -14,7 +14,7 @@
 
 数据图表英语（Data Visualization × English Expression Atlas）的内容在 `content/data-viz/atlas/`，前端在 `apps/data-viz/web/`，部署到主站 `/charts/`，首页不列入口。页面按 Charts、Expressions、Real-world Contexts 组织；详情页可以探索模拟数据，图表、英文和中文会同步更新。直接访问 https://npesl.pages.dev/charts/。
 
-旅行英语已从首页、构建顺序和部署内容中移除，但 `apps/travel/`、`content/travel/` 与 `tools/build_travel.py` 仍保留在仓库中。新方案确定前，不要恢复入口，也不要按旧架构继续开发。
+旅行英语已从首页、构建顺序和部署内容中移除，旧的 `apps/travel/`、`content/travel/` 与 `tools/build_travel.py` 也已删除。新方案确定前，不要恢复入口，也不要按旧架构继续开发。
 
 ## 目录
 
@@ -27,8 +27,6 @@
 | `content/drill/` | Question Drill 权威题库、补题、场景分类、翻译与修订表 |
 | `content/collocation/` | 短语搭配主题表、逐主题词条与反义关系 |
 | `content/data-viz/atlas/` | 数据图表课程、表达分类、模拟数据与场景范文 |
-| `content/visual-vocabulary/` | 图解词汇主题、场景坐标、词卡与动作数据 |
-| `content/travel/` | 已退出门禁的旅行英语旧内容，只保留备查 |
 | `apps/site/` | 主站入口、图标与全站主题切换 |
 | `apps/phonics/` | 自然拼读页面、内容源、构建器与音频 |
 | `apps/ipa/` | 音标表页面与音频 |
@@ -38,7 +36,6 @@
 | `apps/conversation/` | Conversation 页面与音频；`source/` 是构建器和内容接口 |
 | `apps/visual-vocabulary/` | 图解词汇生成页面与图片、音频资源 |
 | `apps/data-viz/` | 数据图表前端；`web/` 是源码，`dist/` 是部署产物 |
-| `apps/travel/` | 已退出门禁的旅行英语旧页面，只保留备查 |
 | `miniprogram/` | 微信小程序；数据与音频从已构建网页抽取 |
 | `tools/` | 构建、校验、预览与维护脚本，索引见 [tools/README.md](tools/README.md) |
 | `docs/status.md` | 当前数量、语音环境、门禁结果、部署授权与未完成事项 |
@@ -129,7 +126,7 @@ node apps\data-viz\web\scripts\build-content.mjs --check
 .venv\Scripts\python.exe -I tools\build_cloudflare_site.py
 ```
 
-`build_cloudflare_site.py` 会删除并重建两个部署暂存目录。它只装配明确列出的应用；旅行英语不会进入部署包。
+`build_cloudflare_site.py` 会删除并重建两个部署暂存目录。它只装配明确列出的应用。
 
 ### 题库维护
 
