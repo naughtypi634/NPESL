@@ -247,20 +247,17 @@ node tests\verify_runtime.mjs --only phonics
 
 当前部署授权与线上状态见 [docs/status.md](docs/status.md)。部署前先构建受影响应用和主站、完成自检，并人工检查手机宽度、深浅主题、点读与返回。
 
-主站：
+**音频产物已移出 Git（见 .gitignore）：音频可从内容 + TTS 缓存重建，部署从暂存区发。部署统一走守卫脚本——它校验暂存区存在且不比源旧，跳过构建直接发布会报错退出：**
 
 ```powershell
-.venv\Scripts\python.exe -I tools\build_cloudflare_site.py
-npx --yes wrangler pages deploy build\cloudflare-site --project-name npesl --branch main
+.venv\Scripts\python.exe -I tools\build_all.py        # 构建受影响应用
+.venv\Scripts\python.exe -I tools\build_cloudflare_site.py   # 装配暂存区
+.venv\Scripts\python.exe -I tools\deploy.py           # 带守卫的部署（主站 + 音频站）
 ```
 
 主站地址为 https://npesl.pages.dev/，数据图表随主站部署到 `/charts/`。
 
-**只有音频发生变化时，才额外部署音频站：**
-
-```powershell
-npx --yes wrangler pages deploy build\cloudflare-audio --project-name npesl-audio --branch main
-```
+**只有音频发生变化时，才额外部署音频站（`tools/deploy.py --audio`）：**
 
 音频站地址为 https://npesl-audio.pages.dev/audio/。Conversation 各级别统一引用这里的音频；主站和音频站分开部署，避免把大量音频文件放进主站发布包。
 
