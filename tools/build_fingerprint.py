@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paths import (BUILD, COLLOCATION_APP, COLLOCATION_CONTENT, CONVERSATION_APP,
                    CONVERSATION_CONTENT, DATA_VIZ_APP, DATA_VIZ_CONTENT, DRILL_APP,
                    DRILL_CONTENT, IPA_APP, PHENOMENA_APP, PHONICS_APP,
-                   ROOT, VISUAL_VOCAB_APP, VV_CONTENT)
+                   ROOT, TRAVEL_APP, TRAVEL_CONTENT, VISUAL_VOCAB_APP, VV_CONTENT)
 
 PHONETICS_SOURCE = PHONICS_APP / "source"
 
@@ -59,6 +59,13 @@ APP_INPUTS: dict[str, list[Path]] = {
         CONVERSATION_APP / "source" / "build_site.py",
         CONVERSATION_APP / "source" / "pron.py",
     ],
+    "travel": [
+        TRAVEL_CONTENT,
+        TRAVEL_APP / "source" / "build.py",
+        TRAVEL_APP / "source" / "validate.py",
+        TRAVEL_APP / "source" / "index_style.css",
+        TRAVEL_APP / "source" / "index_script.js",
+    ],
     "drill": [
         DRILL_CONTENT,
         ROOT / "tools" / "drill" / "make_audio.py",
@@ -87,7 +94,8 @@ APP_INPUTS: dict[str, list[Path]] = {
 UPSTREAM_OUTPUTS: dict[str, list[Path]] = {
     "site": [APPS for APPS in [
         IPA_APP, PHONICS_APP, PHENOMENA_APP, COLLOCATION_APP,
-        CONVERSATION_APP, DRILL_APP, VISUAL_VOCAB_APP, DATA_VIZ_APP,
+        CONVERSATION_APP, TRAVEL_APP, DRILL_APP, VISUAL_VOCAB_APP,
+        DATA_VIZ_APP,
     ]],
 }
 

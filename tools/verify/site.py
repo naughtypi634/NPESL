@@ -26,7 +26,7 @@ IGNORED_HOSTS = {"www.w3.org"}  # SVG namespace, not a network fetch
 VOICE_DIRS = {"f": "h2", "m": "c", "female": "h2", "male": "c"}
 APP_PREFIXES = (
     "/phonics/", "/ipa/", "/drill/", "/conversation/",
-    "/phenomena/", "/collocation/", "/visual-vocabulary/",
+    "/phenomena/", "/collocation/", "/visual-vocabulary/", "/travel/",
 )
 
 A_RE = re.compile(r"<a\b[^>]*?\bhref=\"([^\"]*)\"", re.I | re.S)

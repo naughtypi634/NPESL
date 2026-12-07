@@ -56,6 +56,8 @@ def run_all(with_data_viz: bool = False) -> list[ValidatorResult]:
                        "apps/phenomena/source/validate.py"]),
         ("visual-vocabulary", [PYTHON, "-I", "-X", "utf8",
                                "tools/vv/validate.py"]),
+        ("travel", [PYTHON, "-I", "-X", "utf8",
+                    "apps/travel/source/validate.py"]),
         # stress_coverage.py has no --check flag; its default mode is a
         # read-only coverage report that exits 1 while any sentence lacks
         # stress annotation.  Stress is optional per sentence (see

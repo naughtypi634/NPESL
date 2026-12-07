@@ -14,7 +14,7 @@
 
 数据图表英语（Data Visualization × English Expression Atlas）的内容在 `content/data-viz/atlas/`，前端在 `apps/data-viz/web/`，部署到主站 `/charts/`，首页不列入口。页面按 Charts、Expressions、Real-world Contexts 组织；详情页可以探索模拟数据，图表、英文和中文会同步更新。直接访问 https://npesl.pages.dev/charts/。
 
-旅行英语已从首页、构建顺序和部署内容中移除，旧的 `apps/travel/`、`content/travel/` 与 `tools/build_travel.py` 也已删除。新方案确定前，不要恢复入口，也不要按旧架构继续开发。
+旅行英语 Travel English 已按新架构重建：场景点读，15 个场景 × 三档难度（易 / 中 / 难），每场景一条 sprite（女 / 男声），内容源 `content/travel/`，页面 `apps/travel/`，部署到主站 `/travel/`，首页有入口。构建顺序 `conversation` 之后、`drill` 之前。
 
 ## 目录
 
@@ -82,7 +82,7 @@ Python 依赖版本以 [requirements.txt](requirements.txt) 为准，前端依�
 .venv\Scripts\python.exe -I tools\build_all.py --only collocation --skip-site
 ```
 
-`--only` 只运行列出的项目，不会自动补齐依赖；应用名顺序要符合上面的构建顺序。可选应用名包括 `ipa`、`phonics`、`phenomena`、`collocation`、`conversation`、`drill`、`visual-vocabulary`、`data-viz`、`site`。只构建应用而不带 `site` 时，不会更新 `build/cloudflare-site/`。
+`--only` 只运行列出的项目，不会自动补齐依赖；应用名顺序要符合上面的构建顺序。可选应用名包括 `ipa`、`phonics`、`phenomena`、`collocation`、`conversation`、`travel`、`drill`、`visual-vocabulary`、`data-viz`、`site`。只构建应用而不带 `site` 时，不会更新 `build/cloudflare-site/`。
 
 统一构建默认复用音标表已有录音；`--refresh-ipa-audio` 才会全量重新录制。单独运行音标表脚本则相反，默认全量重录，日常必须显式加 `--skip-audio`。
 

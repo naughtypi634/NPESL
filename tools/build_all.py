@@ -30,8 +30,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DV_WEB = ROOT / "apps" / "data-viz" / "web"
 PHEN_WEB = ROOT / "apps" / "phenomena" / "web"
 
-ORDER = ["ipa", "phonics", "phenomena", "collocation", "conversation", "drill",
-         "visual-vocabulary", "data-viz", "site"]
+ORDER = ["ipa", "phonics", "phenomena", "collocation", "conversation", "travel",
+         "drill", "visual-vocabulary", "data-viz", "site"]
 
 
 def npm_exe() -> str:
@@ -80,6 +80,10 @@ def steps(refresh_ipa_audio: bool) -> dict[str, list[tuple]]:
         "conversation": [
             ("Conversation Starters",
              ["-I", "apps/conversation/source/build_site.py"]),
+        ],
+        "travel": [
+            ("旅行英语内容校验", ["-I", "apps/travel/source/validate.py"]),
+            ("旅行英语页面", ["-I", "apps/travel/source/build.py"]),
         ],
         "drill": [
             ("Question Drill 语音", ["-I", "tools/drill/make_audio.py"]),

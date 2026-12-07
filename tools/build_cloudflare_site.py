@@ -42,7 +42,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from copy_tree import sync_file, sync_tree  # noqa: E402
 from paths import (AUDIO_OUT, AUDIO_URL, CONVERSATION_APP, DRILL_APP,
                    IPA_APP, PHENOMENA_APP, PHONICS_APP, COLLOCATION_APP,
-                   DATA_VIZ_APP, SITE_APP, SITE_OUT, SITE_URL, VISUAL_VOCAB_APP)
+                   DATA_VIZ_APP, SITE_APP, SITE_OUT, SITE_URL, TRAVEL_APP,
+                   VISUAL_VOCAB_APP)
 from themes import theme_boot
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,6 +54,7 @@ PHENOMENA = PHENOMENA_APP
 COLLOCATION = COLLOCATION_APP
 DRILL = DRILL_APP
 CONVERSATION = CONVERSATION_APP
+TRAVEL = TRAVEL_APP
 VISUAL_VOCAB = VISUAL_VOCAB_APP
 DATA_VIZ = DATA_VIZ_APP
 OUT = SITE_OUT
@@ -118,6 +120,15 @@ HEADERS = """/fonts/*
 
 /collocation/audio/*
   Cache-Control: public, max-age=31536000, immutable
+
+/travel/audio/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/travel/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/travel/data.*.js
+  Cache-Control: public, max-age=0, must-revalidate
 
 /conversation/eslse/audio/*
   Cache-Control: public, max-age=31536000, immutable
@@ -293,6 +304,15 @@ def collocation_ignore(directory, names):
     skip = set(shutil.ignore_patterns("source", "__pycache__", "*.py", "*.md", "*.pdf")(
         directory, names))
     if Path(directory) == COLLOCATION / "audio":
+        skip |= {"f", "m"}
+    return skip
+
+
+def travel_ignore(directory, names):
+    """只要拼好的 sprite；逐条录音（audio/f、audio/m）不进部署包。"""
+    skip = set(shutil.ignore_patterns("source", "__pycache__", "*.py", "*.md")(
+        directory, names))
+    if Path(directory) == TRAVEL / "audio":
         skip |= {"f", "m"}
     return skip
 
@@ -484,6 +504,17 @@ def main() -> int:
         print("  Visual Vocabulary：已包含")
     else:
         print("警告：Visual Vocabulary 目录不存在，未包含")
+
+    # 旅行英语：场景点读 + 每场景一条 sprite（女/男）
+    if TRAVEL.exists():
+        travel_out = OUT / "travel"
+        sync_tree(TRAVEL, travel_out, ignore=travel_ignore)
+        finish_group(PageGroup(
+            travel_out, "index.html", lambda _: "travel/", site_back))
+        # data.*.js 是纯数据脚本，不做页面注入（注入会破坏 JS 语法）
+        print("  旅行英语：已包含")
+    else:
+        print("警告：旅行英语目录不存在，未包含")
 
     # Cloudflare Pages 的 _headers 每条规则只允许一个 *；两个 * 的规则会被忽略。
     bad_rules = [
