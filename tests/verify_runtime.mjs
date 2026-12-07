@@ -533,7 +533,7 @@ async function probeTravel() {
   await click('.phrase .ic');
   const startedOk = await started();
   const a = await audioState();
-  const srcOk = !!a && /\/travel\/audio\/[0-9a-f]{64}\.mp3$/.test(a.src || '');
+  const srcOk = !!a && /\/__audio\/travel\/[0-9a-f]{64}\.mp3$/.test(a.src || '');
   const clean = !a || !a.errors || a.errors.length === 0;
   return {
     ok: startedOk && !!a && a.t > 0 && srcOk && declared && clean,

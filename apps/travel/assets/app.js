@@ -1098,11 +1098,17 @@ function createAudio(text, voice, rate, id) {
   return audio;
 }
 
+function audioBase() {
+  // 部署时指向音频站；直接打开本地文件时退回同目录 audio/。
+  if (location.protocol === 'file:') return 'audio/';
+  return window.TRAVEL_AUDIO_BASE || 'audio/';
+}
+
 function audioUrl(text, voice, rate, id) {
   if (state.staticMode) {
     const map = state.data.audioMap && state.data.audioMap['+0%'];
     const key = id && map ? map[id] : null;
-    if (key) return `audio/${key}.mp3`;
+    if (key) return `${audioBase()}${key}.mp3`;
   }
   const params = new URLSearchParams({ text, voice, rate });
   if (id) params.set('id', id);

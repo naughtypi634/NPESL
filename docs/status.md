@@ -3,7 +3,7 @@
 本文件只记录当前可核验事实。长期规范见 [AGENTS.md](../AGENTS.md)，命令见 [README.md](../README.md)，过去的决策、验收与变更见 [status-history.md](status-history.md)。
 
 - last_verified: 2026-12-07
-- 本次核验范围：旅行英语按五步场景重建并并入 `apps/travel/`——8 场景 × 五模块（怎么说 30+ 句 / 怎么问 21+ 句 / 别人怎么说 25+ 句 / 对话 4 段 / 特殊情况 17+ 句），817 句正文 + 259 轮对话，1298 条逐句音频（5 条新合成，其余复用缓存，0 失败），内容校验、页面重建、主站装配、完整自检（32/32 通过、287/287 页）、375px/桌面浅深主题与点读实测、线上 `/travel/` 复核与主站部署（部署 id `5902d6eb`）。音频并入主站，不额外部署音频站。
+- 本次核验范围：旅行英语按五步场景重建并并入 `apps/travel/`——8 场景 × 五模块（怎么说 30+ 句 / 怎么问 21+ 句 / 别人怎么说 25+ 句 / 对话 4 段 / 特殊情况 17+ 句），817 句正文 + 259 轮对话，1298 条逐句音频（5 条新合成，其余复用缓存，0 失败），内容校验、页面重建、两站装配、完整自检（32/32 通过、287/287 页）、375px/桌面浅深主题与点读实测、线上复核；页面进主站（部署 id `7323a8c6`），音频进音频站（部署 id `4aaf5f4f`）。
 - 2026-11-30 短语搭配页面内部一致性修订后的源改、页面重建、375px 浅色/深色与搜索/展开/反义返回实测、完整自检、线上页面复核与主站部署。
 - 2026-11-30 短语搭配二次视觉评审核验范围：修订项全部改正后的源改、页面重建、375px 浅色/深色实测、完整与快速自检、线上页面复核与主站部署。
 - 2026-11-30 数据图表补充核验范围：地址格式、表达筛选、正文显示态的规则化与主题监听收拢后的状态自检、内容校验、主站装配、完整自检、分析巡检与一次浏览器流程。
@@ -23,7 +23,7 @@
 | IPA | 40 个音标 × 10 个单词 × 男女两版 | `content/phonetics/Pronunciation音标表.md` |
 | Phenomena | 30 章 / 360 行 | `apps/phenomena/source/content/` → `apps/phenomena/web/`；地址为 `/phenomena/` 与 `/phenomena/<slug>.html` |
 | Visual Vocabulary | 7 主题 / 36 场景 / 266 热点 / 7 套词卡 | `content/visual-vocabulary/` → `tools/vv/` → `apps/visual-vocabulary/`。`room-bedroom` 的 `wardrobe` 热点为例外：轮廓图覆盖率不足，只用白点放大，不依赖轮廓图 |
-| 旅行英语 | 8 场景 / 817 句 / 259 轮对话 / 1298 条音频 | `content/travel/scenes.json`（唯一内容源）→ `apps/travel/`；每场景五块：怎么说 8 组、怎么问 7 组、别人怎么说 8 组、对话 4 段、特殊情况 5 组。音频随主站部署在 `/travel/audio/` |
+| 旅行英语 | 8 场景 / 817 句 / 259 轮对话 / 1298 条音频 | `content/travel/scenes.json`（唯一内容源）→ `apps/travel/`；每场景五块：怎么说 8 组、怎么问 7 组、别人怎么说 8 组、对话 4 段、特殊情况 5 组。页面在主站 `/travel/`（约 380 KB），音频在音频站 `/audio/travel/`，与 Conversation 同构 |
 
 ## 当前主题
 
@@ -64,6 +64,7 @@
 
 ## 当前部署与授权
 
+- 2026-12-07 旅行英语改为页面与音频分站后：主站部署 id `7323a8c6`（https://7323a8c6.npesl.pages.dev），音频站部署 id `4aaf5f4f`（https://4aaf5f4f.npesl-audio.pages.dev）；线上 `/travel/` 返回 200 且引用 `data.52e3573b09.js`，`npesl-audio.pages.dev/audio/travel/<sha256>.mp3` 返回 200 `audio/mpeg`，主站 `/travel/audio/*` 返回 301 指向音频站；无头 Edge 实测点读音频从音频站加载，控制台无报错。
 - 2026-12-07 旅行英语并入 NPESL 后：主站已部署到生产环境 main 分支，部署 id `0b747646`（https://0b747646.npesl.pages.dev）；线上 `/travel/` 返回 200，`/travel/data.1b66356acf.js` 返回 200，`/travel/audio/<sha256>.mp3` 返回 200 且 `Cache-Control: immutable`；无头 Edge 实测点读（状态「预置音频播放中」、音频 200、控制台无报错）与首页 8 个入口含 `travel/`。音频并入主站，音频站不部署。
 - 2026-11-30 短语搭配页面内部一致性修订后：主站已部署到生产环境 main 分支，部署 id `29cea1a6`（https://29cea1a6.npesl.pages.dev）；线上 `/collocation/` 返回 200，核对到 `npesl:view-change`、深色失败色令牌、`h2` 分组标题和加载态样式。完整自检 31/31 通过，375px 浅色/深色、搜索、展开卡、点读和反义返回实测通过。音频未变化，音频站不部署。
 - 2026-11-30 短语搭配二次视觉评审修订后：主站已部署到生产环境 main 分支，部署 id `d036ffb0`（https://d036ffb0.npesl.pages.dev）；线上 `/collocation/` 返回 200，核对到 `colloc-title`、`sense-num`、`conf-item`、`--sp-sticky-h`，无 Inter 预载，深色主色 `#6aa9c9`，数据 JS 含 `checked in`、`took off`、`handed himself in`。音频未变化，音频站不部署。

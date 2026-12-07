@@ -31,13 +31,15 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
-from paths import TRAVEL_APP, TRAVEL_AUDIO, TRAVEL_CONTENT  # noqa: E402
+from paths import AUDIO_URL, TRAVEL_APP, TRAVEL_AUDIO, TRAVEL_CONTENT  # noqa: E402
 
 CONTENT_JSON = TRAVEL_CONTENT / "scenes.json"
 TEMPLATE = TRAVEL_APP / "source" / "index.html"
 DATA_PREFIX = "data."
 RATE = "+0%"
 CONCURRENCY = 4
+# 音频和主站分开部署：页面只引用音频站，主站包体只装页面与数据。
+AUDIO_BASE = f"{AUDIO_URL}/audio/travel/"
 
 
 def audio_key(text: str, voice: str) -> str:
@@ -151,6 +153,7 @@ def main() -> int:
     scene_data["audioMap"] = {RATE: audio_map}
     payload = (
         "window.TRAVEL_RUNTIME = 'static';\n"
+        f"window.TRAVEL_AUDIO_BASE = {json.dumps(AUDIO_BASE)};\n"
         "window.TRAVEL_DATA = "
         + json.dumps(scene_data, ensure_ascii=False, separators=(",", ":"))
         + ";\n"
@@ -166,7 +169,7 @@ def main() -> int:
 
     scenes = scene_data["scenes"]
     print(f"场景 {len(scenes)} 个｜发音条目 {len(jobs)} 条｜音频 {len(set(audio_map.values()))} 条")
-    print(f"写出 apps/travel/{data_name} 与 index.html")
+    print(f"写出 apps/travel/{data_name} 与 index.html（音频前缀 {AUDIO_BASE}）")
     return 0
 
 

@@ -121,9 +121,6 @@ HEADERS = """/fonts/*
 /collocation/audio/*
   Cache-Control: public, max-age=31536000, immutable
 
-/travel/audio/*
-  Cache-Control: public, max-age=31536000, immutable
-
 /travel/index.html
   Cache-Control: public, max-age=0, must-revalidate
 
@@ -154,6 +151,7 @@ REDIRECTS = """/charts  /charts/  301
 /conversation/audio/Ava/*  https://npesl-audio.pages.dev/audio/ava/:splat  301
 /conversation/audio/ava/*  https://npesl-audio.pages.dev/audio/ava/:splat  301
 /conversation/eslse/audio/*  https://npesl-audio.pages.dev/audio/:splat  301
+/travel/audio/*  https://npesl-audio.pages.dev/audio/travel/:splat  301
 /visual-vocabulary/fit/*  /visual-vocabulary/clothing/  301
 /visual-vocabulary/fit  /visual-vocabulary/clothing/  301
 """
@@ -309,11 +307,11 @@ def collocation_ignore(directory, names):
 
 
 def travel_ignore(directory, names):
-    """只要拼好的 sprite；逐条录音（audio/f、audio/m）不进部署包。"""
+    """主站只装页面、静态数据与前端资源；逐句音频进音频站。"""
     skip = set(shutil.ignore_patterns("source", "__pycache__", "*.py", "*.md")(
         directory, names))
-    if Path(directory) == TRAVEL / "audio":
-        skip |= {"f", "m"}
+    if Path(directory) == TRAVEL:
+        skip |= {"audio"}
     return skip
 
 
@@ -505,7 +503,7 @@ def main() -> int:
     else:
         print("警告：Visual Vocabulary 目录不存在，未包含")
 
-    # 旅行英语：场景点读，每条发音一个音频文件
+    # 旅行英语：页面与静态数据进主站，逐句音频进音频站（与 Conversation 同构）
     if TRAVEL.exists():
         travel_out = OUT / "travel"
         sync_tree(TRAVEL, travel_out, ignore=travel_ignore)
@@ -513,8 +511,15 @@ def main() -> int:
         # 再套 Solid Glass 主题层会盖掉它自己的配色，所以 theme=False。
         finish_group(PageGroup(
             travel_out, "index.html", lambda _: "travel/", site_back, theme=False))
-        # data.*.js 是纯数据脚本，不做页面注入（注入会破坏 JS 语法）
-        print("  旅行英语：已包含")
+        travel_audio = TRAVEL / "audio"
+        if travel_audio.exists():
+            AUDIO_OUT.mkdir(parents=True, exist_ok=True)
+            sync_tree(travel_audio, AUDIO_OUT / "audio" / "travel")
+            (AUDIO_OUT / "_headers").write_text(AUDIO_HEADERS, encoding="utf-8")
+            print("  旅行英语：页面进主站，音频进音频站 /audio/travel/")
+        else:
+            print("警告：apps/travel/audio 不存在；先运行 build.py --audio",
+                  file=sys.stderr)
     else:
         print("警告：旅行英语目录不存在，未包含")
 

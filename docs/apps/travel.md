@@ -39,7 +39,7 @@ scenes[]
 - 一条文本一个文件：`apps/travel/audio/<sha256>.mp3`，哈希输入是 `音色|语速|文本`（语速固定 `+0%`），所以同一句话在不同场景复用同一个文件。
 - 音色固定两档：`A = en-US-JennyNeural`（旅客）、`B = en-US-GuyNeural`（对方 / 广播）。
 - 语速不重新合成：前端用 `playbackRate` 切换五档，避免同一句话存五份。
-- 音频不进 Git（`.gitignore` 已忽略 `apps/travel/audio/`），部署从 `build/cloudflare-site/travel/audio/` 发。
+- 音频不进 Git（`.gitignore` 已忽略 `apps/travel/audio/`）。和 Conversation 一样，**页面进主站、音频进音频站**：部署后音频地址是 `https://npesl-audio.pages.dev/audio/travel/<hash>.mp3`，构建把前缀写进 `data.<hash>.js` 的 `window.TRAVEL_AUDIO_BASE`；直接 `file://` 打开时退回同目录 `audio/`。
 - 缺音频时构建会直接报错退出，不会静默少声音；先跑 `build.py --audio` 用 Edge TTS 补齐。
 
 ## 构建
@@ -74,9 +74,11 @@ scenes[]
 
 ## 部署
 
-- 地址：主站 `/travel/`，音频同目录（`/travel/audio/*` 长缓存 immutable）。
-- 装配入口：`tools/build_cloudflare_site.py` 的 travel 段；构建顺序在 `tools/build_all.py` 的 `ORDER` 里（`conversation` 之后、`drill` 之前）。
-- 音频随主站一起发，不单独进音频站；音频变化时不额外发音频站。
+- 页面：主站 `https://npesl.pages.dev/travel/`（约 380 KB，只有 index.html、data.<hash>.js 与 assets/）。
+- 音频：音频站 `https://npesl-audio.pages.dev/audio/travel/<hash>.mp3`，`_headers` 里 `immutable` 长缓存。
+- 装配入口：`tools/build_cloudflare_site.py` 的 travel 段（`travel_ignore` 在主站跳过 `audio`，音频单独同步到 `build/cloudflare-audio/audio/travel/`）；构建顺序在 `tools/build_all.py` 的 `ORDER` 里（`conversation` 之后、`drill` 之前）。
+- 部署：`tools/deploy.py` 默认两站都发；只改了页面时可以只发主站（`--site`），只补了音频时用 `--audio`。
+- 旧链接：主站 `/travel/audio/*` 保留 301 到音频站对应文件，避免老缓存里的相对路径失效。
 
 ## 维护提醒
 
