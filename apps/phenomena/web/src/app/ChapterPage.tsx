@@ -1,5 +1,8 @@
 import { Play } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+// 音频在音频站：主站页面不带录音。
+const AUDIO_BASE = 'https://npesl-audio.pages.dev/audio/phenomena/';
+
 
 import { Button } from '@/components/ui/button';
 import {
@@ -155,7 +158,7 @@ export function ChapterPage({ lesson }: { lesson: Lesson }) {
   const getPlayer = useCallback((): CuePlayer => {
     if (!playerRef.current) {
       const player = new CuePlayer(
-        (v) => (lesson.sprites[v] ? `audio/${lesson.sprites[v]}` : null),
+        (v) => (lesson.sprites[v] ? `${AUDIO_BASE}${lesson.sprites[v]}` : null),
         {
           onFinish: () => {
             const at = queueRef.current;

@@ -15,7 +15,9 @@
 
 数据图表英语（Data Visualization × English Expression Atlas）的内容在 `content/data-viz/atlas/`，前端在 `apps/data-viz/web/`，部署到主站 `/charts/`，首页不列入口。页面按 Charts、Expressions、Real-world Contexts 组织；详情页可以探索模拟数据，图表、英文和中文会同步更新。直接访问 https://npesl.pages.dev/charts/。
 
-旅行英语 Travel English 按五步场景重建：8 个真实旅行场景，每个场景固定五块——我该怎么说、我该怎么问、别人怎么说、真实场景对话、特殊情况。每句话、每个听力关键词、每轮对话各有独立音频（文件名即 sha256(音色|语速|文本)），点读、整段连续播放、循环、语速调节都在前端完成，页面不调任何接口。内容源 `content/travel/scenes.json`，页面与数据 `apps/travel/`，部署到主站 `/travel/`，首页有入口；音频与 Conversation 一样放在音频站 `/audio/travel/`，主站包里只有页面与数据；构建顺序 `conversation` 之后、`drill` 之前。
+旅行英语 Travel English 按五步场景重建：8 个真实旅行场景，每个场景固定五块——我该怎么说、我该怎么问、别人怎么说、真实场景对话、特殊情况。每句话、每个听力关键词、每轮对话各有独立音频（文件名即 sha256(音色|语速|文本)），点读、整段连续播放、循环、语速调节都在前端完成，页面不调任何接口。内容源 `content/travel/scenes.json`，页面与数据 `apps/travel/`，部署到主站 `/travel/`，首页有入口；音频和 Conversation 一样放在音频站 `/audio/travel/`，主站包里只有页面与数据；构建顺序 `conversation` 之后、`drill` 之前。
+
+所有应用的音频都在音频站 `https://npesl-audio.pages.dev/audio/`，按应用分目录：`ipa/`、`phonics/`、`drill/`、`phenomena/`、`collocation/`、`visual-vocabulary/<theme>/`、`travel/`，以及 Conversation 的 `c/`、`h2/`。主站只放页面、图片、字体与数据文件，改文案只发主站，换录音才发音频站；主站旧路径（`/ipa/audio/*` 等）保留 301 到音频站。
 
 ## 目录
 

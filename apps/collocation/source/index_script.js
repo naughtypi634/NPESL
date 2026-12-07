@@ -868,11 +868,16 @@
     return p;
   }
 
+  // 音频在音频站；file:// 本地预览时退回同目录 audio/。
+  var AUDIO_HOST = location.protocol === 'file:'
+    ? 'audio/'
+    : 'https://npesl-audio.pages.dev/audio/collocation/';
+
   function chunkRel(i, v) {
     var rel = D.entries[i] && D.entries[i].sp;
     var row = rel && D.spr[rel - 1];
     var href = row && row[v || state.voice];
-    return href ? 'audio/' + href : '';
+    return href ? AUDIO_HOST + href : '';
   }
 
   function prefetchAt(i, v) {

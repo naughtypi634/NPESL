@@ -1019,7 +1019,11 @@ audio.on((state, event, payload) => {
     setPlayState(audioBtn, 'loading');
     audioStopAt = payload.at[1];
     const token = audioToken;
-    const url = 'audio/sprites/' + payload.sprite + '-' + payload.voice + '.mp3';
+    // 音频在音频站；file:// 打开时仍读同目录 audio/sprites/。
+    const audioBase = location.protocol === 'file:'
+      ? 'audio/sprites/'
+      : 'https://npesl-audio.pages.dev/audio/drill/sprites/';
+    const url = audioBase + payload.sprite + '-' + payload.voice + '.mp3';
     player.onerror = () => { if (audioAlive(token)) audio.send('fail'); };
     sourceFor(url).then((src) => {
       if (!audioAlive(token)) return;

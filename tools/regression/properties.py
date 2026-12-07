@@ -161,7 +161,10 @@ def check_no_silent_degradation() -> CheckResult:
             rels.append(m.group(1))
         for rel in rels:
             # 与 sprite-digest 相同的相对路径解析（应用目录为根）。
-            if rel.startswith(("/", "http")):
+            # 音频现在在音频站：绝对地址映射到 build/cloudflare-audio。
+            if rel.startswith("https://npesl-audio.pages.dev/audio/"):
+                path = AUDIO / "audio" / rel.split("/audio/", 1)[1]
+            elif rel.startswith(("/", "http")):
                 path = SITE / rel.lstrip("/")
             else:
                 path = page.parent / rel

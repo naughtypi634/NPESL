@@ -553,7 +553,8 @@ async function probeVisualVocabulary() {
   const ok2 = await started(8000);
   const a2 = await audioState();
   const ok = ok1 && ok2 && a1 && a2
-    && /\/audio\/h2\//.test(a1.src || '') && /\/audio\/c\//.test(a2.src || '')
+    && /\/__audio\/visual-vocabulary\/[^/]+\/h2\//.test(a1.src || '')
+    && /\/__audio\/visual-vocabulary\/[^/]+\/c\//.test(a2.src || '')
     && (!a1.errors || a1.errors.length === 0) && (!a2.errors || a2.errors.length === 0);
   return { ok, detail: `h2 t=${a1?.t?.toFixed(2)} · c t=${a2?.t?.toFixed(2)}` };
 }
@@ -1157,7 +1158,8 @@ async function probeCollocationVoiceRace() {
     const i = Number(document.querySelector('.card').dataset.card);
     const d = window.COLLOCATION_INDEX;
     const e = d.entries[i];
-    return 'audio/' + d.spr[e.sp - 1].m;
+    // 只取文件名：音频现在来自音频站，页面里的前缀会随部署环境变化。
+    return d.spr[e.sp - 1].m;
   })()`);
   await click('.card .say');
   const loading = await waitFor("document.querySelector('.card .say')?.getAttribute('aria-busy') === 'true'", 2000);
@@ -1174,7 +1176,8 @@ async function probeCollocationVoiceRace() {
   const played = await waitFor("(window.__playLog || []).length === 1 && !!document.querySelector('.card .say.on')", 4000);
   const urls = await evaluate('(window.__fetchUrls || []).slice()');
   const ok = loading && stale.plays === 0 && stale.voice === 'm' && stale.saved === 'm'
-    && played && urls.length > 0 && urls[urls.length - 1] === want;
+    && played && urls.length > 0
+    && urls[urls.length - 1].endsWith('/' + want);
   return { ok, detail: `load=${loading} stalePlay=${stale.plays} voice=${stale.voice} play=${played} want=${want}` };
 }
 

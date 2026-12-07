@@ -260,13 +260,21 @@ class SiteAudit:
 
     def _check_sprites(self, rel: str, page: Path, text: str) -> None:
         for raw in SPRITE_ATTR_RE.findall(text):
-            self._check_audio(rel, "sprite", _resolve(page, raw, self.site))
+            audio = self._audio_from_url(raw)
+            self._check_audio(
+                rel, "sprite",
+                audio if audio is not None else _resolve(page, raw, self.site))
 
     def _check_audio_map(self, rel: str, page: Path, text: str) -> None:
         if not rel.startswith("phonics/lessons/"):
             return
         for value in _json_script(text, "audioMap").values():
-            if isinstance(value, str) and value.startswith(("../audio/", "audio/")):
+            if not isinstance(value, str) or not value:
+                continue
+            audio = self._audio_from_url(value)
+            if audio is not None:
+                self._check_audio(rel, "audioMap", audio)
+            elif value.startswith(("../audio/", "audio/")):
                 self._check_audio(rel, "audioMap", _resolve(page, value, self.site))
 
     def _check_sprite_map(self, rel: str, page: Path, text: str) -> None:
@@ -277,7 +285,12 @@ class SiteAudit:
             if not isinstance(value, str):
                 continue
             if rel.startswith(("phenomena/", "collocation/")):
-                self._check_audio(rel, "spriteMap", _resolve(page, "audio/" + value, self.site))
+                app = rel.split("/", 1)[0]
+                if self.audio is None:
+                    self.report.fail(rel, "spriteMap", "音频站目录不存在")
+                    continue
+                self._check_audio(rel, "spriteMap",
+                                  self.audio / "audio" / app / value)
             else:
                 voice_dir = VOICE_DIRS.get(voice, voice)
                 if self.audio is None:
@@ -310,8 +323,12 @@ class SiteAudit:
         for k, row in enumerate(spr, 1):
             for voice, value in row.items():
                 if voice in ("f", "m") and value:
+                    if self.audio is None:
+                        self.report.fail(rel, "collocation", "音频站目录不存在")
+                        continue
                     self._check_audio(
-                        rel, "collocation", page.parent / "audio" / value)
+                        rel, "collocation",
+                        self.audio / "audio" / "collocation" / value)
         for entry in data.get("entries") or []:
             sp = entry.get("sp", 0)
             if not sp:
@@ -343,19 +360,25 @@ class SiteAudit:
                 alt = re.search(rf'data-src-{style}="([^"]+)"', tag)
                 if alt and _resolve(page, alt.group(1), self.site) is None:
                     self.report.fail(rel, "VV", f"{style} 场景图不存在: {alt.group(1)}")
+        theme = page.parent.name
+        audio_root = (self.audio / "audio" / "visual-vocabulary") if self.audio else None
+        if audio_root is None:
+            self.report.fail(rel, "VV", "音频站目录不存在")
+            return
         for voice in ("h2", "c"):
             for slug in re.findall(rf'data-audio-{voice}="([^"]+)"', text):
                 self._check_audio(
-                    rel, "VV", page.parent / "audio" / voice / f"{slug}.mp3")
+                    rel, "VV", audio_root / theme / voice / f"{slug}.mp3")
 
-        # 跨套借用的录音：路径相对当前页面解析
+        # 跨套借用的录音：data-audio-root="…/<theme>/audio"
         for tag in re.findall(r'<button\b[^>]*data-audio-root="[^"]+"[^>]*>', text):
             root = re.search(r'data-audio-root="([^"]+)"', tag).group(1)
             slug = re.search(r'data-vv-word="([^"]+)"', tag)
             if not slug:
                 continue
+            borrowed = root.replace("../", "").replace("/audio", "").strip("/") or theme
             for voice in ("h2", "c"):
-                p = (page.parent / root / voice / f"{slug.group(1)}.mp3").resolve()
+                p = audio_root / borrowed / voice / f"{slug.group(1)}.mp3"
                 if not p.is_file():
                     self.report.fail(rel, "VV", f"借用录音不存在: {p.name}")
 
@@ -431,9 +454,10 @@ class SiteAudit:
             text = bank.read_text(encoding="utf-8", errors="replace")
             for female, male in pattern.findall(text):
                 for voice, digest in (("f", female), ("m", male)):
+                    audio_dir = (self.audio / "audio" / "drill" / "sprites"
+                                 if self.audio else drill / "audio" / "sprites")
                     self._check_audio(
-                        "drill", "drill",
-                        drill / "audio" / "sprites" / f"{digest}-{voice}.mp3")
+                        "drill", "drill", audio_dir / f"{digest}-{voice}.mp3")
 
     # --------------------------------------------------------------- fonts
     def _check_fonts(self) -> None:

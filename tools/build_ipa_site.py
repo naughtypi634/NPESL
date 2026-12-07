@@ -42,7 +42,7 @@ import pymupdf
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from themes import theme_boot
-from paths import IPA_APP, PHONETICS_MD, PHONETICS_PDF, SITE_APP
+from paths import AUDIO_URL, IPA_APP, PHONETICS_MD, PHONETICS_PDF, SITE_APP
 import audio_sprite  # noqa: E402
 import azure_speech  # noqa: E402
 
@@ -346,7 +346,8 @@ def build_card(
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(blob)
         spans[voice] = card_spans
-        sprites[voice] = "audio/" + rel
+        # 音频放音频站：页面只引用绝对地址，主站包体不含录音。
+        sprites[voice] = f"{AUDIO_URL}/audio/ipa/" + rel
 
     buttons = []
     for index, marked in enumerate(words):

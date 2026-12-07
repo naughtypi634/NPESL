@@ -21,6 +21,9 @@ import edge_tts
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent.parent / "tools"))
 import azure_speech  # noqa: E402
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools"))
+from paths import AUDIO_URL  # noqa: E402
+
 ROOT = pathlib.Path(__file__).parent
 BASE = ROOT.parent
 LESSONS_DIR = BASE / "lessons"
@@ -318,7 +321,7 @@ def build_lesson(lesson):
         for stale in LESSON_AUDIO_DIR.glob(f"{lesson['num']:02d}-*-{voice}.mp3"):
             if stale.name != name:
                 stale.unlink()
-        audio_map[voice] = f"../audio/{name}"
+        audio_map[voice] = f"{AUDIO_URL}/audio/phonics/{name}"
 
     rows = []
     for sentence_index, sentence in enumerate(lesson["sentences"]):

@@ -176,17 +176,31 @@
     apply(style);
   }
 
-  /* 路径规则和主题页一致：有分音色的用 audio/<voice>/<slug>.mp3，
-     只有单音源的用 audio/<slug>.mp3。 */
+  /* 音频在音频站：主题页 -> /audio/visual-vocabulary/<theme>/，
+     借用别的词库（data-audio-root="../supermarket/audio"）时换成对应主题目录。
+     直接打开本地文件（file://）仍用同目录 audio/，方便离线核对。 */
+  var AUDIO_HOST = 'https://npesl-audio.pages.dev/audio/visual-vocabulary/';
+
+  function themeAudioBase() {
+    if (location.protocol === 'file:') return 'audio/';
+    var m = location.pathname.match(/\/visual-vocabulary\/([^/]+)\//);
+    return AUDIO_HOST + (m ? m[1] + '/' : '');
+  }
+
   function audioUrl(card, voiceKey) {
-    /* 借用别的词库（冰箱区借超市的食物词）：给一个音频根目录，按同样的
-       <root>/<voice>/<slug>.mp3 规则拼。 */
     var root = card.getAttribute('data-audio-root');
-    if (root) return root + '/' + voiceKey + '/' + card.getAttribute('data-vv-word') + '.mp3';
+    if (root) {
+      if (location.protocol === 'file:') {
+        return root + '/' + voiceKey + '/' + card.getAttribute('data-vv-word') + '.mp3';
+      }
+      var theme = root.replace(/^\.\.\//, '').replace(/\/?audio\/?$/, '');
+      var base = theme && theme !== '.' ? AUDIO_HOST + theme + '/' : themeAudioBase();
+      return base + voiceKey + '/' + card.getAttribute('data-vv-word') + '.mp3';
+    }
     var slug = card.getAttribute('data-audio-' + voiceKey);
-    if (slug) return 'audio/' + voiceKey + '/' + slug + '.mp3';
+    if (slug) return themeAudioBase() + voiceKey + '/' + slug + '.mp3';
     slug = card.getAttribute('data-audio');
-    if (slug) return 'audio/' + slug + '.mp3';
+    if (slug) return themeAudioBase() + slug + '.mp3';
     return null;
   }
 

@@ -109,18 +109,6 @@ HEADERS = """/fonts/*
 /theme.js
   Cache-Control: public, max-age=0, must-revalidate
 
-/drill/audio/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/ipa/audio/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/phenomena/audio/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/collocation/audio/*
-  Cache-Control: public, max-age=31536000, immutable
-
 /travel/index.html
   Cache-Control: public, max-age=0, must-revalidate
 
@@ -130,15 +118,13 @@ HEADERS = """/fonts/*
 /conversation/eslse/audio/*
   Cache-Control: public, max-age=31536000, immutable
 
-/visual-vocabulary/*.mp3
-  Cache-Control: public, max-age=31536000, immutable
-
 /npesl-icon.png
   Cache-Control: public, max-age=604800
 """
 
 AUDIO_HEADERS = """/*
   Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
 """
 
 # 旧页面缓存里还是主站下的 /conversation/audio/Ava/… 或 ESLSE 的相对
@@ -152,6 +138,19 @@ REDIRECTS = """/charts  /charts/  301
 /conversation/audio/ava/*  https://npesl-audio.pages.dev/audio/ava/:splat  301
 /conversation/eslse/audio/*  https://npesl-audio.pages.dev/audio/:splat  301
 /travel/audio/*  https://npesl-audio.pages.dev/audio/travel/:splat  301
+/ipa/audio/*  https://npesl-audio.pages.dev/audio/ipa/:splat  301
+/phonics/audio/*  https://npesl-audio.pages.dev/audio/phonics/:splat  301
+/drill/audio/*  https://npesl-audio.pages.dev/audio/drill/:splat  301
+/phenomena/audio/*  https://npesl-audio.pages.dev/audio/phenomena/:splat  301
+/collocation/audio/*  https://npesl-audio.pages.dev/audio/collocation/:splat  301
+/visual-vocabulary/home/audio/*  https://npesl-audio.pages.dev/audio/visual-vocabulary/home/:splat  301
+/visual-vocabulary/clothing/audio/*  https://npesl-audio.pages.dev/audio/visual-vocabulary/clothing/:splat  301
+/visual-vocabulary/packing/audio/*  https://npesl-audio.pages.dev/audio/visual-vocabulary/packing/:splat  301
+/visual-vocabulary/body-parts/audio/*  https://npesl-audio.pages.dev/audio/visual-vocabulary/body-parts/:splat  301
+/visual-vocabulary/cosmetics/audio/*  https://npesl-audio.pages.dev/audio/visual-vocabulary/cosmetics/:splat  301
+/visual-vocabulary/cosmetics-qwen21/audio/*  https://npesl-audio.pages.dev/audio/visual-vocabulary/cosmetics-qwen21/:splat  301
+/visual-vocabulary/my-home/audio/*  https://npesl-audio.pages.dev/audio/visual-vocabulary/my-home/:splat  301
+/visual-vocabulary/supermarket/audio/*  https://npesl-audio.pages.dev/audio/visual-vocabulary/supermarket/:splat  301
 /visual-vocabulary/fit/*  /visual-vocabulary/clothing/  301
 /visual-vocabulary/fit  /visual-vocabulary/clothing/  301
 """
@@ -298,12 +297,29 @@ def phenomena_ignore(directory, names):
 
 
 def collocation_ignore(directory, names):
-    """只要拼好的 sprite；逐条录音（audio/f、audio/m）不进部署包。"""
+    """主站只装页面；sprite 进音频站 /audio/collocation/。"""
     skip = set(shutil.ignore_patterns("source", "__pycache__", "*.py", "*.md", "*.pdf")(
         directory, names))
-    if Path(directory) == COLLOCATION / "audio":
-        skip |= {"f", "m"}
+    if Path(directory) == COLLOCATION:
+        skip |= {"audio"}
     return skip
+
+
+def collocation_audio_ignore(directory, names):
+    """逐条录音（audio/f、audio/m）留在应用目录，只发拼好的 sprite。"""
+    if Path(directory) == COLLOCATION / "audio":
+        return {"f", "m"}
+    return set()
+
+
+def send_audio(src: Path, dest: Path, label: str, ignore=None) -> None:
+    """把一个应用的音频目录同步进音频站；主站只留页面。"""
+    if not src.exists():
+        print(f"警告：{label} 音频目录不存在，音频站未包含：{src}", file=sys.stderr)
+        return
+    AUDIO_OUT.mkdir(parents=True, exist_ok=True)
+    sync_tree(src, dest, ignore=ignore)
+    (AUDIO_OUT / "_headers").write_text(AUDIO_HEADERS, encoding="utf-8")
 
 
 def travel_ignore(directory, names):
@@ -316,10 +332,10 @@ def travel_ignore(directory, names):
 
 
 def ipa_ignore(directory, names):
-    """部署只要页面、sprite 和必要资源，不搬逐词母版或说明文档。"""
+    """主站只要页面与必要资源；音频进音频站 /audio/ipa/。"""
     skip = set(shutil.ignore_patterns("*.md")(directory, names))
     if Path(directory).name == "audio":
-        skip |= {n for n in names if n.endswith(".mp3")}
+        skip |= set(names)
     return skip
 
 def main() -> int:
@@ -367,7 +383,7 @@ def main() -> int:
     phonics_out.mkdir(exist_ok=True)
     sync_file(PHONICS / "index.html", phonics_out / "index.html")
     sync_tree(PHONICS / "lessons", phonics_out / "lessons")
-    sync_tree(PHONICS / "audio", phonics_out / "audio")
+    send_audio(PHONICS / "audio", AUDIO_OUT / "audio" / "phonics", "自然拼读")
     finish_group(PageGroup(
         phonics_out, "index.html", lambda _: "phonics/", site_back))
     finish_group(PageGroup(
@@ -378,6 +394,9 @@ def main() -> int:
     # 美式英语音标表：单页 + 单词音频
     ipa_out = OUT / "ipa"
     sync_tree(IPA, ipa_out, ignore=ipa_ignore)
+    # 页面只引用 sprite；逐词原始录音留在应用目录作母版。
+    send_audio(IPA / "audio" / "sprites", AUDIO_OUT / "audio" / "ipa" / "sprites",
+               "美式英语音标表")
     finish_group(PageGroup(
         ipa_out, "index.html", lambda _: "ipa/", site_back))
 
@@ -389,8 +408,8 @@ def main() -> int:
         phenomena_out = OUT / "phenomena"
         sync_tree(phenomena_dist, phenomena_out)
         if phenomena_audio.exists():
-            sync_tree(
-                phenomena_audio, phenomena_out / "audio", ignore=phenomena_ignore)
+            send_audio(phenomena_audio, AUDIO_OUT / "audio" / "phenomena",
+                       "发音现象", ignore=phenomena_ignore)
         finish_group(PageGroup(
             phenomena_out, "index.html", lambda _: "phenomena/", site_back,
             theme=False))
@@ -406,6 +425,8 @@ def main() -> int:
     if COLLOCATION.exists():
         collocation_out = OUT / "collocation"
         sync_tree(COLLOCATION, collocation_out, ignore=collocation_ignore)
+        send_audio(COLLOCATION / "audio", AUDIO_OUT / "audio" / "collocation",
+                   "短语搭配", ignore=collocation_audio_ignore)
         finish_group(PageGroup(
             collocation_out, "index.html", lambda _: "collocation/", site_back,
             font_preload=False))
@@ -423,7 +444,8 @@ def main() -> int:
     sync_file(DRILL / "index.html", drill_out / "index.html")
     for bank in DRILL.glob("bank.*.js"):
         sync_file(bank, drill_out / bank.name)
-    sync_tree(DRILL / "audio", drill_out / "audio", ignore=drill_ignore)
+    send_audio(DRILL / "audio", AUDIO_OUT / "audio" / "drill", "Question Drill",
+               ignore=drill_ignore)
     finish_group(PageGroup(
         drill_out, "index.html", lambda _: "drill/", site_back))
 
@@ -452,7 +474,11 @@ def main() -> int:
                   ignore=conversation_ignore)
         audio_src = CONVERSATION / "audio"
         if audio_src.exists():
-            sync_tree(audio_src, AUDIO_OUT / "audio")
+            # 音频站根目录由多个应用共用：只同步本应用自己的子目录，
+            # 不能对整个 audio/ 做全覆盖同步，否则会把别家的目录删掉。
+            AUDIO_OUT.mkdir(parents=True, exist_ok=True)
+            for child in sorted(p for p in audio_src.iterdir() if p.is_dir()):
+                sync_tree(child, AUDIO_OUT / "audio" / child.name)
             (AUDIO_OUT / "_headers").write_text(AUDIO_HEADERS, encoding="utf-8")
         else:
             print("警告：conversation/audio 不存在，"
@@ -473,11 +499,20 @@ def main() -> int:
     # 五个卡片页；旧版 Cosmetics 与黑白 My Home 仍复制上线，只是不列入口。
     if VISUAL_VOCAB.exists():
         def vv_ignore(directory, names):
-            return set(shutil.ignore_patterns(
+            skip = set(shutil.ignore_patterns(
                 "source", "__pycache__", "*.py", "*.md", "*.pdf")(directory, names))
+            # 各主题下的 audio/ 进音频站，主站只留图片与页面。
+            if (Path(directory) / "audio").is_dir() and names and "audio" in names:
+                skip |= {"audio"}
+            return skip
 
         vv_out = OUT / "visual-vocabulary"
         sync_tree(VISUAL_VOCAB, vv_out, ignore=vv_ignore)
+        for theme_dir in sorted(VISUAL_VOCAB.iterdir()):
+            if theme_dir.is_dir() and (theme_dir / "audio").is_dir():
+                send_audio(theme_dir / "audio",
+                           AUDIO_OUT / "audio" / "visual-vocabulary" / theme_dir.name,
+                           f"图解词汇 {theme_dir.name}")
         if vv_images:
             _, inject_lazy, overlay = vv_images
             copied = overlay(vv_out)
@@ -522,6 +557,15 @@ def main() -> int:
                   file=sys.stderr)
     else:
         print("警告：旅行英语目录不存在，未包含")
+
+    # 音频已迁往音频站：主站里旧的音频目录显式清掉，
+    # 因为装配是增量同步，不再访问的目录不会自动消失。
+    for stale in (OUT / "phonics" / "audio", OUT / "drill" / "audio",
+                  OUT / "ipa" / "audio", OUT / "phenomena" / "audio",
+                  OUT / "collocation" / "audio"):
+        if stale.exists():
+            shutil.rmtree(stale)
+            print(f"  清理主站残留音频：{stale.relative_to(OUT)}")
 
     # Cloudflare Pages 的 _headers 每条规则只允许一个 *；两个 * 的规则会被忽略。
     bad_rules = [
