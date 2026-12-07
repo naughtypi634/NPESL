@@ -11,10 +11,11 @@
 | 常见发音现象 | https://npesl.pages.dev/phenomena/ | `apps/phenomena/` |
 | 短语搭配 Collocations | https://npesl.pages.dev/collocation/ | `content/collocation/` → `apps/collocation/` |
 | Visual Vocabulary 图解词汇 | https://npesl.pages.dev/visual-vocabulary/ | `content/visual-vocabulary/` → `apps/visual-vocabulary/` |
+| 旅行英语 Travel English | https://npesl.pages.dev/travel/ | `content/travel/scenes.json` → `apps/travel/` |
 
 数据图表英语（Data Visualization × English Expression Atlas）的内容在 `content/data-viz/atlas/`，前端在 `apps/data-viz/web/`，部署到主站 `/charts/`，首页不列入口。页面按 Charts、Expressions、Real-world Contexts 组织；详情页可以探索模拟数据，图表、英文和中文会同步更新。直接访问 https://npesl.pages.dev/charts/。
 
-旅行英语 Travel English 已按新架构重建：场景点读，15 个场景 × 三档难度（易 / 中 / 难），每场景一条 sprite（女 / 男声），内容源 `content/travel/`，页面 `apps/travel/`，部署到主站 `/travel/`，首页有入口。构建顺序 `conversation` 之后、`drill` 之前。
+旅行英语 Travel English 按五步场景重建：8 个真实旅行场景，每个场景固定五块——我该怎么说、我该怎么问、别人怎么说、真实场景对话、特殊情况。每句话、每个听力关键词、每轮对话各有独立音频（文件名即 sha256(音色|语速|文本)），点读、整段连续播放、循环、语速调节都在前端完成，页面不调任何接口。内容源 `content/travel/scenes.json`，页面与数据 `apps/travel/`，部署到主站 `/travel/`，首页有入口；构建顺序 `conversation` 之后、`drill` 之前。
 
 ## 目录
 
@@ -24,6 +25,7 @@
 |---|---|
 | `content/phonetics/` | 音标表 Markdown 源与参考 PDF；PDF 内嵌录音用于核对顺序，不是网页默认音源 |
 | `content/conversation/` | Conversation 分级正文、中文翻译、词汇释义与发音标注 |
+| `content/travel/` | 旅行英语权威内容 `scenes.json`（8 场景 × 五模块）；其余旧 JSON 保留但不参与构建 |
 | `content/drill/` | Question Drill 权威题库、补题、场景分类、翻译与修订表 |
 | `content/collocation/` | 短语搭配主题表、逐主题词条与反义关系 |
 | `content/data-viz/atlas/` | 数据图表课程、表达分类、模拟数据与场景范文 |
@@ -34,6 +36,7 @@
 | `apps/phenomena/` | 发音现象内容构建器、React 前端与音频 |
 | `apps/collocation/` | 短语搭配页面、内容构建器与音频 |
 | `apps/conversation/` | Conversation 页面与音频；`source/` 是构建器和内容接口 |
+| `apps/travel/` | 旅行英语页面、静态数据与逐句音频；`source/` 是校验器与构建器 |
 | `apps/visual-vocabulary/` | 图解词汇生成页面与图片、音频资源 |
 | `apps/data-viz/` | 数据图表前端；`web/` 是源码，`dist/` 是部署产物 |
 | `miniprogram/` | 微信小程序；数据与音频从已构建网页抽取 |
@@ -105,6 +108,10 @@ npm --prefix apps\phenomena\web run build
 
 # Conversation：页面与语音
 .venv\Scripts\python.exe -I apps\conversation\source\build_site.py
+
+# 旅行英语：先校验内容，再生成静态数据与页面（缺音频时先跑 build.py --audio）
+.venv\Scripts\python.exe -I apps\travel\source\validate.py
+.venv\Scripts\python.exe -I apps\travel\source\build.py
 
 # Question Drill：先补逐句录音，再合并题库、拼接音频并生成页面
 .venv\Scripts\python.exe -I tools\drill\make_audio.py

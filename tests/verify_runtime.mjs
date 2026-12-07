@@ -519,6 +519,28 @@ async function probePhenomena() {
   };
 }
 
+// 旅行英语：静态音频映射 + 点读。页面不带任何 API 调用，
+// 音频来自主站自己的 /travel/audio/<sha256>.mp3。
+async function probeTravel() {
+  await goto('/travel/#/shopping/hear');
+  if (!await waitFor("document.querySelectorAll('.phrase .ic').length > 0", 5000)) {
+    return { ok: false, detail: '没有点读按钮' };
+  }
+  const declared = await evaluate(`(() => {
+    const en = document.querySelector('.phrase .en-text');
+    return !!en && !!en.dataset.speak && !!en.dataset.voice;
+  })()`);
+  await click('.phrase .ic');
+  const startedOk = await started();
+  const a = await audioState();
+  const srcOk = !!a && /\/travel\/audio\/[0-9a-f]{64}\.mp3$/.test(a.src || '');
+  const clean = !a || !a.errors || a.errors.length === 0;
+  return {
+    ok: startedOk && !!a && a.t > 0 && srcOk && declared && clean,
+    detail: `t=${a?.t?.toFixed(2)} mp3=${srcOk} speak=${declared}`,
+  };
+}
+
 async function probeVisualVocabulary() {
   await goto('/visual-vocabulary/body-parts/');
   if (!await click('.card')) return { ok: false, detail: '没有词卡' };
@@ -1212,6 +1234,7 @@ if (!SKIP_PLAYBACK) {
   await probe('opposites', probeOpposites);
   await probe('collocation', probeCollocation);
   await probe('phenomena', probePhenomena);
+  await probe('travel', probeTravel);
   await probe('phenomena-all', probePhenomenaPlayAll);
   await probe('vv', probeVisualVocabulary);
   await probe('vv-scene', probeVisualVocabularyScene);

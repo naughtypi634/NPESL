@@ -1,38 +1,85 @@
 # Travel English · 旅行英语
 
-场景点读：15 个旅行场景，每个场景含情景对话、实用短语、核心词汇，全部单词/短语/句子支持音频点读。音频全部本地合成（Edge TTS 免费在线神经语音，AriaNeural / GuyNeural），每场景一条 sprite，女声男声各一。
+八个真实旅行场景，每个场景固定五块内容。学习者按「自己怎么说 → 自己怎么问 → 对方会怎么说 → 完整对话 → 出问题怎么办」的顺序练，全部句子、关键词、对话轮次都能点读。
+
+## 页面结构
+
+| 模块 | key | 内容形态 |
+|---|---|---|
+| 01 我该怎么说 | `say` | 8 个意图分组，每组 3–5 种**同一意思的不同说法**（结构、客套程度不同，不是换词凑数） |
+| 02 我该怎么问 | `ask` | 7 个提问目的分组 |
+| 03 别人怎么说 | `hear` | 8 个话题分组；每条带 `type`（提问 / 指示 / 陈述 / 广播 / 提醒）、`need`（需要回应 / 听懂即可）与关键词 |
+| 04 真实对话 | `conversations` | 每场景 4 段，每段 6–10 轮，旅客 / 工作人员 / 广播三种角色 |
+| 05 特殊情况 | `problems` | 5 类问题分组；每条带 `kind`（描述问题 / 请求帮助 / 解释说明 / 追问） |
+
+当前 8 个场景：Airport、Hotel、Restaurant、Transportation、Shopping、Asking for Directions、Immigration & Customs、Emergencies。合计 817 句正文、259 轮对话。
 
 ## 数据模型
 
+`content/travel/scenes.json` 是唯一权威内容源：
+
 ```
-content/travel/scenarios.json   注册表：id / 标题 / 分组
-content/travel/<id>.json        一个场景一个文件：
-  id / title_en / title_zh / group / group_zh
-  dialogue[]   {who, en, zh}     情景对话（You + 对方），支持循环朗读
-  phrases[]    {en, zh}          实用短语
-  vocabulary[] {en, zh}          核心词汇
+meta   voices{A,B} / rates[] / title / subtitle
+scenes[]
+  id / title{en,zh} / icon / status / summary / hint
+  modules
+    say|ask|hear|problems.groups[]
+      id / intent|purpose|topic|problem / items[]
+        en / zh / priority / recommended? / simple? / tip?
+        hear 额外：type / need / keywords[{en,zh}]
+        problems 额外：kind
+    conversations.items[]
+      id / title / situation / turns[{speaker,en,zh}]
 ```
 
-构建时 `build.py` 把每个场景的**全部条目**按顺序合成精灵（sprite），每条内容记录它在 sprite 里的 (start, end) span。切音色不换音频文件，DOM 里 span 是绝对时间，与渲染顺序无关。
+`content/travel/` 下其余旧 JSON（`airport.json`、`scenarios.json` 等）属于旧架构，随 Git 保留但不参与构建，也不要往里面加内容。
+
+## 音频
+
+- 一条文本一个文件：`apps/travel/audio/<sha256>.mp3`，哈希输入是 `音色|语速|文本`（语速固定 `+0%`），所以同一句话在不同场景复用同一个文件。
+- 音色固定两档：`A = en-US-JennyNeural`（旅客）、`B = en-US-GuyNeural`（对方 / 广播）。
+- 语速不重新合成：前端用 `playbackRate` 切换五档，避免同一句话存五份。
+- 音频不进 Git（`.gitignore` 已忽略 `apps/travel/audio/`），部署从 `build/cloudflare-site/travel/audio/` 发。
+- 缺音频时构建会直接报错退出，不会静默少声音；先跑 `build.py --audio` 用 Edge TTS 补齐。
 
 ## 构建
 
 ```powershell
-python -I apps/travel/source/build.py                       # 全部场景
-python -I apps/travel/source/build.py --only airport        # 单场景（调试）
-python -I apps/travel/source/build.py --skip-audio          # 跳过 TTS
+.venv\Scripts\python.exe -I apps\travel\source\validate.py   # 内容校验
+.venv\Scripts\python.exe -I apps\travel\source\build.py      # 数据 + 页面（不联网）
+.venv\Scripts\python.exe -I apps\travel\source\build.py --audio       # 顺带补录缺失音频
+.venv\Scripts\python.exe -I apps\travel\source\build.py --check-audio # 只查音频齐不齐
 ```
 
-TTS 后端固定 Edge TTS（`edge_worker.py`，系统 Python，免费在线）：女声 `en-US-AriaNeural`、男声 `en-US-GuyNeural`。
+构建产物两个，都不要手改：
 
-## 页面
+- `apps/travel/data.<hash>.js` —— `window.TRAVEL_DATA` + `window.TRAVEL_RUNTIME = 'static'`
+- `apps/travel/index.html` —— 由 `source/index.html` 填 `{{DATA_JS}}` 生成
 
-- 分组 chips（交通 / 住宿 / 餐饮 / …）→ 场景 chips → 场景详情
-- 详情内三块：情景对话（含循环朗读）、实用短语、核心词汇
-- 每条内容一个点读按钮；对话区"循环朗读"按顺序循环整段
-- 女声 / 男声切换，`localStorage` 记忆；状态 `sessionStorage` 记忆
-- `window.__travel.getState()` 只读快照，供 verify 自动化检查
+`source/index.html`、`assets/app.js`、`assets/styles.css` 是源文件，可以直接改。
+
+## 校验内容
+
+`validate.py` 拦这些错：场景 / 分组数量不对、缺 `en` / `zh`、听力条目缺 `type` / `need` / `keywords`、疑问句没有问号、特殊情况 `kind` 非法、**同一场景内英文句子重复**、对话少于 6 轮或旅客连续两轮、英式拼写与用词。
+
+跨场景重复同一句话是允许的（`Can I pay by card?` 在酒店、餐厅、购物都会用到），只有场景内重复算问题。
+
+## 页面行为
+
+- 静态直出：部署后不请求任何接口，音频走 `audio/<hash>.mp3`，语速用 `playbackRate`。
+- 深色 / 浅色两套主题，`localStorage` 记忆；字幕可选「英 + 中 / 仅英 / 仅中」。
+- 每个模块底部有连续播放（上一句 / 下一句 / 循环），对话段落可整段循环、可从句首播放。
+- 左侧栏顶部有返回 NPESL 的入口，手机端在顶栏显示「‹ NPESL」。
+- `apps/travel/` 不走主站 Solid Glass 主题层（装配时 `theme=False`），页面自带配色，避免两套主题互相覆盖。
 
 ## 部署
 
-主站 `/travel/`，音频在 `/travel/audio/sprites/…`，`_headers` 里长缓存。构建入口 `tools/build_all.py ORDER` 里 `"travel"`（conversation 之后、drill 之前）。
+- 地址：主站 `/travel/`，音频同目录（`/travel/audio/*` 长缓存 immutable）。
+- 装配入口：`tools/build_cloudflare_site.py` 的 travel 段；构建顺序在 `tools/build_all.py` 的 `ORDER` 里（`conversation` 之后、`drill` 之前）。
+- 音频随主站一起发，不单独进音频站；音频变化时不额外发音频站。
+
+## 维护提醒
+
+- 加句 / 改句后必须重跑 `build.py --audio`（或先 `--check-audio` 看缺几条），否则构建会报错——这是有意设计的硬门禁。
+- 改 `scenes.json` 后跑一次 `validate.py`，它能拦住绝大部分手误。
+- `apps/travel/audio/` 是本机母带，不要随手删；删了要重新联网合成 1298 条。

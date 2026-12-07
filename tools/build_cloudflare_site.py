@@ -505,12 +505,14 @@ def main() -> int:
     else:
         print("警告：Visual Vocabulary 目录不存在，未包含")
 
-    # 旅行英语：场景点读 + 每场景一条 sprite（女/男）
+    # 旅行英语：场景点读，每条发音一个音频文件
     if TRAVEL.exists():
         travel_out = OUT / "travel"
         sync_tree(TRAVEL, travel_out, ignore=travel_ignore)
+        # 页面自带深色/浅色两套主题与返回入口（.npesl-back），
+        # 再套 Solid Glass 主题层会盖掉它自己的配色，所以 theme=False。
         finish_group(PageGroup(
-            travel_out, "index.html", lambda _: "travel/", site_back))
+            travel_out, "index.html", lambda _: "travel/", site_back, theme=False))
         # data.*.js 是纯数据脚本，不做页面注入（注入会破坏 JS 语法）
         print("  旅行英语：已包含")
     else:

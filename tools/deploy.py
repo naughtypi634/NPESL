@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -67,9 +68,13 @@ def deploy(target: Path, project: str) -> None:
     if reason:
         print(f"FAIL  {reason}")
         sys.exit(1)
+    npx = shutil.which("npx") or shutil.which("npx.cmd")
+    if not npx:
+        print("FAIL  找不到 npx：先装 Node.js，再重开终端。")
+        sys.exit(1)
     print(f"部署 {project} ← {target}")
     subprocess.run(
-        ["npx", "--yes", "wrangler", "pages", "deploy",
+        [npx, "--yes", "wrangler", "pages", "deploy",
          str(target), "--project-name", project, "--branch", "main"],
         check=True)
 

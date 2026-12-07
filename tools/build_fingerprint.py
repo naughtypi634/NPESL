@@ -61,10 +61,8 @@ APP_INPUTS: dict[str, list[Path]] = {
     ],
     "travel": [
         TRAVEL_CONTENT,
-        TRAVEL_APP / "source" / "build.py",
-        TRAVEL_APP / "source" / "validate.py",
-        TRAVEL_APP / "source" / "index_style.css",
-        TRAVEL_APP / "source" / "index_script.js",
+        TRAVEL_APP / "source",
+        TRAVEL_APP / "assets",
     ],
     "drill": [
         DRILL_CONTENT,

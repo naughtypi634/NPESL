@@ -1,90 +1,147 @@
 # -*- coding: utf-8 -*-
-"""Validate content/travel before it reaches the build.
+"""Validate travel English content before building.
+
+Checks the shape the page depends on, and the content rules that are easy to
+break by hand:
+
+  * eight scenes, each with the five modules and 8 / 7 / 8 / 4 / 5 groupings;
+  * every item carries the fields its renderer reads;
+  * listening items declare type + need + at least one keyword;
+  * problems declare a kind the page knows how to label;
+  * no English sentence repeats inside one scene (repeats across scenes are
+    allowed: the same polite line is genuinely reused in different settings);
+  * dialogue turns alternate speaker and each scene has 4 conversations;
+  * no British spelling or vocabulary (repo-wide rule).
 
     python -I apps/travel/source/validate.py
-
-Checks the registry against the files on disk and field completeness.
-Exits 1 on problems so build_all.py and tools/verify.py can gate on it.
 """
 
 import json
-import pathlib
 import re
 import sys
+from pathlib import Path
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
-CONTENT = ROOT / "content" / "travel"
-KINDS = ("dialogue", "phrases", "vocabulary")
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tools"))
+from paths import TRAVEL_CONTENT  # noqa: E402
 
-# 明显英式拼写/用词：站点约定美式英语（validate 层拦截）。
+CONTENT_JSON = TRAVEL_CONTENT / "scenes.json"
+
+HEAR_TYPES = {"question", "instruction", "statement", "announcement",
+              "explanation", "warning", "answer"}
+HEAR_NEEDS = {"respond", "understand"}
+PROBLEM_KINDS = {"describe", "request", "explain", "ask", "respond", "strategy"}
+EXPECTED_GROUPS = {"say": 8, "ask": 7, "hear": 8, "problems": 5}
 BRITISH = re.compile(
-    r"\b(colour|colours|centre|realise|organise|apologise|recognise|"
-    r"travelled|travelling|programme|cheque|"
-    r"whilst|amongst|towards|autumn\s+holiday|boot\s+of\s+the\s+car|"
-    r"flat\s+to\s+let|post\s+code|tube|lorry)\b", re.I)
+    r"\b(colour|favour|behaviour|centre|theatre|organise|realise|travelling|"
+    r"luggage (?:is )?(?:on )?the|queue|underground|flat|chemist|holidaymakers|"
+    r"programme|licence|cheque|autumn)\b",
+    re.IGNORECASE,
+)
 
 
-def load_registry():
-    return json.loads(
-        (CONTENT / "scenarios.json").read_text(encoding="utf-8"))
+def norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9 ]", "", " ".join(text.lower().split()))
 
 
-def check_scenario(entry, path, problems):
-    sid = entry["id"]
-    prefix = f"{path.name}:"
-    for field in ("title_en", "title_zh"):
-        if not str(entry.get(field, "")).strip():
-            problems.append(f"{prefix} 缺少 {field}")
-    if "group" not in entry or not entry["group"]:
-        problems.append(f"{prefix} 缺少 group")
-    for kind in KINDS:
-        items = entry.get(kind, [])
-        if not items:
-            problems.append(f"{prefix} {kind} 为空")
-            continue
-        for item in items:
-            if not str(item.get("en", "")).strip():
-                problems.append(f"{prefix} {kind} 有空 en")
-            if not str(item.get("zh", "")).strip():
-                problems.append(f"{prefix} {kind} 有空 zh")
-    text = str(entry.get("phrases", "")) + str(entry.get("dialogue", ""))
-    m = BRITISH.search(text)
-    if m:
-        problems.append(f"{prefix} 疑似英式用词：{m.group(1)}")
-    dialogue = entry.get("dialogue", [])
-    speakers = {str(l.get("who", "")).strip() for l in dialogue}
-    if "You" not in speakers:
-        problems.append(f"{prefix} dialogue 缺少 You 行")
-    if len(speakers) < 2:
-        problems.append(f"{prefix} dialogue 需要两个说话人")
+def check(scene_data: dict) -> list[str]:
+    problems: list[str] = []
+    scenes = scene_data.get("scenes") or []
+    if len(scenes) != 8:
+        problems.append(f"场景数应为 8，实际 {len(scenes)}")
+
+    if not scene_data.get("meta", {}).get("rates"):
+        problems.append("meta.rates 为空")
+    if set(scene_data.get("meta", {}).get("voices", {})) != {"A", "B"}:
+        problems.append("meta.voices 必须正好是 A（旅客）与 B（对方）")
+
+    ids: list[str] = []
+    for scene in scenes:
+        sid = scene.get("id")
+        ids.append(sid)
+        modules = scene.get("modules") or {}
+        for module_key, expected in EXPECTED_GROUPS.items():
+            groups = (modules.get(module_key) or {}).get("groups") or []
+            if len(groups) != expected:
+                problems.append(f"{sid}.{module_key}：分组应为 {expected}，实际 {len(groups)}")
+        convs = (modules.get("conversations") or {}).get("items") or []
+        if len(convs) != 4:
+            problems.append(f"{sid}.conversations：对话应为 4 段，实际 {len(convs)}")
+
+        seen: dict[str, str] = {}
+        for module_key in ("say", "ask", "hear", "problems"):
+            title_key = {"say": "intent", "ask": "purpose",
+                         "hear": "topic", "problems": "problem"}[module_key]
+            for group in (modules.get(module_key) or {}).get("groups") or []:
+                if not group.get(title_key):
+                    problems.append(f"{sid}.{module_key}.{group.get('id')}：缺少 {title_key}")
+                for index, item in enumerate(group.get("items") or []):
+                    where = f"{sid}.{module_key}.{group['id']}.{index}"
+                    for field in ("en", "zh"):
+                        if not item.get(field):
+                            problems.append(f"{where}：缺少 {field}")
+                    if item.get("priority") != "learn":
+                        problems.append(f"{where}：priority 必须为 learn")
+                    if module_key == "hear":
+                        if item.get("type") not in HEAR_TYPES:
+                            problems.append(f"{where}：type 非法 {item.get('type')!r}")
+                        if item.get("need") not in HEAR_NEEDS:
+                            problems.append(f"{where}：need 非法 {item.get('need')!r}")
+                        if not item.get("keywords"):
+                            problems.append(f"{where}：听力条目缺少 keywords")
+                        if item.get("type") == "question" and not item["en"].endswith("?"):
+                            problems.append(f"{where}：question 缺少问号")
+                    if module_key == "problems" and item.get("kind") not in PROBLEM_KINDS:
+                        problems.append(f"{where}：kind 非法 {item.get('kind')!r}")
+                    text = norm(item["en"])
+                    if text in seen:
+                        problems.append(f"{where}：与本场景 {seen[text]} 重复")
+                    seen[text] = where
+                    match = BRITISH.search(item["en"])
+                    if match:
+                        problems.append(f"{where}：英式用法 {match.group(0)!r}")
+
+        for conv in convs:
+            turns = conv.get("turns") or []
+            if len(turns) < 6:
+                problems.append(f"{sid}.{conv.get('id')}：对话少于 6 轮")
+            last = None
+            for index, turn in enumerate(turns):
+                if turn.get("speaker") not in ("traveler", "staff", "system"):
+                    problems.append(f"{sid}.{conv.get('id')}.{index}：speaker 非法")
+                if not turn.get("en") or not turn.get("zh"):
+                    problems.append(f"{sid}.{conv.get('id')}.{index}：缺少文本")
+                if turn.get("speaker") == last and turn.get("speaker") == "traveler":
+                    problems.append(f"{sid}.{conv.get('id')}.{index}：旅客连续两轮")
+
+    if len(ids) != len(set(ids)):
+        problems.append(f"场景 id 重复：{ids}")
+    return problems
 
 
-def main():
-    problems = []
-    registry = load_registry()
-    seen = set()
-    for entry in registry["scenarios"]:
-        sid = entry["id"]
-        if sid in seen:
-            problems.append(f"注册表重复场景：{sid}")
-        seen.add(sid)
-        path = CONTENT / f"{sid}.json"
-        if not path.exists():
-            problems.append(f"注册表场景缺少文件：{sid}")
-            continue
-        data = json.loads(path.read_text(encoding="utf-8"))
-        check_scenario(data, path, problems)
-
-    extra = {p.stem for p in CONTENT.glob("*.json")} - seen - {"scenarios"}
-    for name in sorted(extra):
-        problems.append(f"孤儿场景文件：{name}.json（未注册）")
-
+def main() -> int:
+    if not CONTENT_JSON.exists():
+        print(f"缺少内容源：{CONTENT_JSON}", file=sys.stderr)
+        return 2
+    scene_data = json.loads(CONTENT_JSON.read_text(encoding="utf-8"))
+    problems = check(scene_data)
     if problems:
-        print(f"问题 {len(problems)} 处：")
-        for problem in problems:
-            print(f"  {problem}")
+        print(f"内容校验失败，{len(problems)} 个问题：", file=sys.stderr)
+        for line in problems[:40]:
+            print(" -", line, file=sys.stderr)
         return 1
-    print(f"content ok: {len(seen)} scenarios")
+    total = sum(
+        len(group["items"])
+        for scene in scene_data["scenes"]
+        for key in ("say", "ask", "hear", "problems")
+        for group in scene["modules"][key]["groups"]
+    )
+    turns = sum(
+        len(conv["turns"])
+        for scene in scene_data["scenes"]
+        for conv in scene["modules"]["conversations"]["items"]
+    )
+    print(f"旅行英语内容校验通过：8 场景 / {total} 句 / {turns} 轮对话")
     return 0
 
 
