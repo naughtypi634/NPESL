@@ -60,14 +60,14 @@ def load_scenarios():
 
 
 def scenario_texts(scenario):
-    """Every spoken string in reading order: (kind, index, text)."""
+    """Every spoken string in reading order: (kind, index, text, zh, who)."""
     out = []
     for kind in KINDS:
         items = scenario.get(kind, [])
         for item in items:
             text = str(item.get("en", "")).strip()
             if text:
-                out.append((kind, text))
+                out.append((kind, text, item.get("zh", ""), item.get("who", "")))
     return out
 
 
@@ -87,7 +87,7 @@ def synth_edge(missing):
 async def ensure_clips(scenarios):
     wanted = {}
     for scenario in scenarios:
-        for _kind, text in scenario_texts(scenario):
+        for _kind, text, _zh, _who in scenario_texts(scenario):
             for voice in VOICES:
                 rel = clip_rel(text, voice)
                 if rel:
@@ -109,7 +109,7 @@ def build_scenario_sprite(scenario):
     urls = {}
     for voice_index, voice in enumerate(VOICES):
         picks = []
-        for index, (_kind, text) in enumerate(texts):
+        for index, (_kind, text, _zh, _who) in enumerate(texts):
             rel = clip_rel(text, voice)
             path = AUDIO_DIR / rel
             if path.exists():
@@ -146,11 +146,11 @@ def build_data(scenarios):
             "group": scenario.get("group", ""),
             "group_zh": scenario.get("group_zh", ""),
         })
-        for index, (kind, text) in enumerate(scenario_texts(scenario)):
+        for index, (kind, text, zh, who) in enumerate(scenario_texts(scenario)):
             f_span, m_span = spans[index]
             items.append({
                 "sid": sid, "kind": kind,
-                "text": text,
+                "en": text, "zh": zh, "who": who,
                 "sp": len(spr) - 1,
                 "au": [f_span, m_span],
             })
@@ -237,7 +237,7 @@ async def main():
 
     missing = sum(
         1 for scenario in scenarios
-        for _kind, text in scenario_texts(scenario)
+        for _kind, text, _zh, _who in scenario_texts(scenario)
         for voice in VOICES
         if not (AUDIO_DIR / clip_rel(text, voice)).exists())
     if missing:

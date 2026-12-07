@@ -379,6 +379,12 @@
     return '<section class="block"><h3>' + esc(title) + '</h3>' + rowsHtml + '</section>';
   }
 
+  function itemsOf(sid, kind) {
+    return D.items.filter(function (it) {
+      return it.sid === sid && it.kind === kind;
+    });
+  }
+
   function rowsOf(kind, list) {
     if (!list || !list.length) return '';
     return list.map(function (it, n) {
@@ -391,12 +397,12 @@
     var html = '<div class="scenario-head"><h2>' + esc(s.zh) + '</h2>' +
       '<span class="en">' + esc(s.en) + '</span></div>';
 
-    var dialogue = s.dialogue || [];
+    var dialogue = itemsOf(s.id, 'dialogue');
     if (dialogue.length) {
       html += '<section class="block"><h3>' + esc(KIND_ZH.dialogue) + '</h3>' +
         '<ul class="dialogue">' +
         dialogue.map(function (line, n) {
-          var i = itemIndexOf(state.scenario, 'dialogue', n);
+          var i = itemIndexOf(s.id, 'dialogue', n);
           var who = line.who === 'You' ? 'you' : '';
           return '<li class="item"><span class="who ' + who + '">' +
             esc(line.who) + '</span>' +
@@ -409,8 +415,23 @@
         '<span class="hint">按顺序循环整段对话</span></div></section>';
     }
 
-    html += block(KIND_ZH.phrases, rowsOf('phrases', s.phrases));
-    html += block(KIND_ZH.vocabulary, rowsOf('vocabulary', s.vocabulary));
+    var phrases = itemsOf(s.id, 'phrases');
+    if (phrases.length) {
+      html += block(KIND_ZH.phrases,
+        phrases.map(function (it, n) {
+          var i = itemIndexOf(s.id, 'phrases', n);
+          return row(it.en || it.text, it.zh, i);
+        }).join(''));
+    }
+
+    var vocabulary = itemsOf(s.id, 'vocabulary');
+    if (vocabulary.length) {
+      html += block(KIND_ZH.vocabulary,
+        vocabulary.map(function (it, n) {
+          var i = itemIndexOf(s.id, 'vocabulary', n);
+          return row(it.en || it.text, it.zh, i);
+        }).join(''));
+    }
     return html;
   }
 
