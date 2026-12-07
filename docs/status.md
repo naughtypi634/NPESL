@@ -64,7 +64,7 @@
 
 ## 当前部署与授权
 
-- 2026-12-07 旅行英语并入 NPESL 后：主站已部署到生产环境 main 分支，部署 id `5902d6eb`（https://5902d6eb.npesl.pages.dev）；线上 `/travel/` 返回 200，`/travel/data.1b66356acf.js` 返回 200，`/travel/audio/<sha256>.mp3` 返回 200 且 `Cache-Control: immutable`；无头 Edge 实测点读（状态「预置音频播放中」、音频 200、控制台无报错）与首页 8 个入口含 `travel/`。音频并入主站，音频站不部署。
+- 2026-12-07 旅行英语并入 NPESL 后：主站已部署到生产环境 main 分支，部署 id `0b747646`（https://0b747646.npesl.pages.dev）；线上 `/travel/` 返回 200，`/travel/data.1b66356acf.js` 返回 200，`/travel/audio/<sha256>.mp3` 返回 200 且 `Cache-Control: immutable`；无头 Edge 实测点读（状态「预置音频播放中」、音频 200、控制台无报错）与首页 8 个入口含 `travel/`。音频并入主站，音频站不部署。
 - 2026-11-30 短语搭配页面内部一致性修订后：主站已部署到生产环境 main 分支，部署 id `29cea1a6`（https://29cea1a6.npesl.pages.dev）；线上 `/collocation/` 返回 200，核对到 `npesl:view-change`、深色失败色令牌、`h2` 分组标题和加载态样式。完整自检 31/31 通过，375px 浅色/深色、搜索、展开卡、点读和反义返回实测通过。音频未变化，音频站不部署。
 - 2026-11-30 短语搭配二次视觉评审修订后：主站已部署到生产环境 main 分支，部署 id `d036ffb0`（https://d036ffb0.npesl.pages.dev）；线上 `/collocation/` 返回 200，核对到 `colloc-title`、`sense-num`、`conf-item`、`--sp-sticky-h`，无 Inter 预载，深色主色 `#6aa9c9`，数据 JS 含 `checked in`、`took off`、`handed himself in`。音频未变化，音频站不部署。
 - 2026-11-30 短语搭配评审后修订：主站已部署到生产环境 main 分支，部署 id `4e8ee091`（https://4e8ee091.npesl.pages.dev）；线上 `/collocation/` 返回 200，已核对包含“收起词条”、分组折叠按钮、目标词加粗逻辑和新的吸顶主题/顶部按钮。音频未变化，音频站不部署。
